@@ -1,0 +1,167 @@
+# Opportunity Policy Twin
+
+**Evidence before allocation.**
+
+Built by Ajay Kasu as an independent data science and research engineering
+portfolio project.
+
+![Opportunity Policy Twin interface](public/og.png)
+
+I built Opportunity Policy Twin to explore one hard economic-mobility policy
+question: how should a constrained implementation budget be divided between:
+
+1. helping families move to high-opportunity neighborhoods,
+2. creating opportunity in place, and
+3. building the evaluation and privacy controls needed to learn credibly?
+
+The product deliberately keeps three evidence layers separate:
+
+- **Observed:** public Opportunity Atlas outcomes, covariates, and the January
+  2026 connection-based revitalization shortlist;
+- **Causal:** published evidence from CMTO and the HOPE VI study;
+- **Modeled:** editable cost and portfolio-planning assumptions.
+
+It never adds incomparable outcomes into a single synthetic “impact” number.
+
+The repository also contains **Opportunity Data Engine**, a reproducible
+national analytical subsystem that converts wide public research tables into
+validated value/standard-error/count records and exposes a model-agnostic,
+default-deny query contract. The browser’s “Ask the Data” lab is a compact,
+auditable surface over that engine, not a chatbot over serialized numeric rows.
+
+## What makes this a data-science project
+
+- Reproducible Python pipelines validate and transform four official public
+  tables into two browser-ready contracts: 1,448 Massachusetts Atlas tracts and
+  1,333 selected U.S. connection-based revitalization candidates.
+- A normal-normal empirical-Bayes model separates cross-tract signal from
+  sampling variance, estimates tract reliability, and exposes raw-versus-shrunk
+  rank sensitivity.
+- Missing values stay missing; tied observations receive average percentile
+  ranks; linear predictions are never silently rewritten in the stored data.
+- Source hashes make the exact inputs auditable.
+- A tested policy kernel implements scenario allocation, privacy–precision
+  diagnostics, and normalized descriptive scoring.
+- The interactive product exposes estimands, identification assumptions,
+  diagnostics, uncertainty, and limitations directly in the decision interface.
+- The deployment is optimized for keyboard, touch, responsive screens, and
+  reduced-motion preferences.
+- The national analytical build transforms 73,278 public source rows into
+  1,155,786 complete estimate records across 71,950 tracts and 24 subgroup
+  variables. Another 194 incomplete triplets are quarantined.
+- A typed `QuerySpec` is compiled to parameterized SQL only after registry
+  validation. The model never supplies identifiers or raw SQL directly.
+- Deterministic policy code outside the LLM applies minimum-cell thresholds,
+  mandatory uncertainty and provenance, causal-overreach refusals, session query
+  budgets, and confidence-interval checks before ranking.
+- Hybrid variable discovery fuses BM25 with a local dense latent-semantic index;
+  generated vectors are rebuildable Parquet rather than a hosted vector
+  database.
+- The v1 public-fixture evaluation reports 100% recall@5, numeric exact match,
+  refusal correctness, and provenance coverage across 14 cases; the smaller
+  sample size remains visible.
+
+## Reproduce the data
+
+Download these public files from the U.S. Census Bureau:
+
+- `tract_outcomes_simple.csv`
+- `tract_covariates.csv`
+
+Then run:
+
+```bash
+python3 analysis/build_policy_data.py \
+  --outcomes /path/to/tract_outcomes_simple.csv \
+  --covariates /path/to/tract_covariates.csv \
+  --output public/data/ma_opportunity_tracts.json
+```
+
+Download the January 2026 Opportunity Insights candidate files and run:
+
+```bash
+python3 analysis/build_connection_candidates.py \
+  --all /path/to/HOPEVI_All_Candidate_Neighborhoods.csv \
+  --selected /path/to/HOPEVI_Candidate_Neighborhoods_For_Connection_Based_Revitalization.csv \
+  --output public/data/connection_candidates.json
+```
+
+Validate the research kernel:
+
+```bash
+python3 -m unittest discover -s analysis -p "test_*.py"
+```
+
+Run the product:
+
+```bash
+npm install
+npm run dev
+```
+
+Build the complete national analytical subsystem:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r platform/requirements.txt
+make all
+```
+
+Large raw, DuckDB, Parquet, and synthetic files are ignored by Git. `make all`
+reconstructs them from the checksummed source registry and commits only the
+contracts, manifests, evaluation results, and browser catalog. See
+[platform/README.md](platform/README.md) and [docs/DATA.md](docs/DATA.md).
+
+## Evidence and assumptions
+
+- The Atlas outcomes are descriptive public estimates for children born
+  1978–1983 and use 2010 Census tract definitions.
+- The CMTO 15% control and 53% treatment rates are shown as a published
+  randomized benchmark. Applying the 38 percentage-point difference in a budget
+  sandbox is a scenario, not a forecast.
+- The default service cost ($4,000 per family) and place-based seed size
+  ($2 million per tract) are transparent planning assumptions.
+- The targeting priority ranks tracts for review. It does not estimate treatment
+  effects or prescribe an intervention.
+- The connection module starts from OI’s published January 2026 shortlist. Its
+  within-shortlist review score is this project’s transparent descriptive layer,
+  not an attempt to reproduce OI’s selection rule.
+- The Atlas module defaults to empirical-Bayes mobility estimates. At the
+  canonical 50% equity setting, the UI exactly reproduces the documented
+  40/25/20/15 score.
+- Negative incarceration predictions can occur because the source field is a
+  linear prediction. The interface bounds them at zero only for display and
+  labels that choice; the stored value remains unchanged.
+- The privacy console illustrates Laplace noise for a bounded mean. It is not a
+  disclosure authorization or a substitute for a data-governance review.
+- The data engine is demonstrated on public aggregate research outputs. Its
+  synthetic microdata fixture tests governance patterns but does not represent
+  experience with confidential Harvard, IRS, or Census microdata.
+- The default-deny rules are tested engineering controls, not a disclosure
+  certification. Restricted-data use would require the data owner’s reviewed
+  policy and governance process.
+
+See [METHODOLOGY.md](METHODOLOGY.md) for the full estimand and data-governance
+contract.
+
+## Development workflow
+
+This repository is designed for inspectable use with modern coding agents:
+
+- small, deterministic domain functions;
+- explicit data contracts and source hashes;
+- tests around causal-planning and privacy calculations;
+- human-readable evidence labels in the interface;
+- no secrets or confidential microdata in prompts or source.
+
+I used Codex for implementation support and Claude Code for an independent review
+of the data, methods, tests, external links, and running interface. I reproduced
+the review findings locally before incorporating corrections to scoring,
+linear-prediction labels, missingness, empirical-Bayes shrinkage, and tied ranks.
+The tools accelerated the work; I own the final design, decisions, and claims.
+
+## Independence
+
+This is an independent portfolio project. It is not affiliated with or endorsed
+by Harvard University, Opportunity Insights, or the U.S. Census Bureau.

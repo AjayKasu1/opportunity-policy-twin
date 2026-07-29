@@ -1,0 +1,58 @@
+PYTHON ?= python3
+RAW_DIR ?= platform/data/raw
+WAREHOUSE_DIR ?= platform/data/warehouse
+SYNTHETIC_DIR ?= platform/data/synthetic
+PLATFORM_ENV = PYTHONPATH=platform
+
+.PHONY: all platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke
+
+all: platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-evals platform-catalog platform-test
+
+platform-download:
+	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data download --manifest platform/registry/sources.json --raw-dir $(RAW_DIR)
+
+platform-warehouse:
+	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data build \
+		--outcomes $(RAW_DIR)/tract_outcomes_simple.csv \
+		--database $(WAREHOUSE_DIR)/opportunity.duckdb \
+		--parquet-dir $(WAREHOUSE_DIR)/parquet \
+		--registry platform/registry/variables.json
+
+platform-synthetic:
+	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data synthetic \
+		--output $(SYNTHETIC_DIR)/synthetic_program_microdata.parquet \
+		--rows 10000 \
+		--seed 20260728
+
+platform-index:
+	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data search \
+		--registry platform/registry/variables.json \
+		--question "upward mobility for children who grew up poor" \
+		--limit 1 \
+		--index-output $(WAREHOUSE_DIR)/metadata_vectors.parquet
+
+platform-schema:
+	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data schema \
+		--output platform/contracts/query_spec.schema.json
+
+platform-catalog:
+	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data catalog \
+		--database $(WAREHOUSE_DIR)/opportunity.duckdb \
+		--registry platform/registry/variables.json \
+		--output public/data/research_catalog.json
+
+platform-evals:
+	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data eval \
+		--database $(WAREHOUSE_DIR)/opportunity.duckdb \
+		--registry platform/registry/variables.json \
+		--output platform/evals/results.json
+
+platform-test:
+	$(PLATFORM_ENV) $(PYTHON) -m unittest discover -s platform/tests -p "test_*.py"
+
+platform-smoke: platform-test
+	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data build \
+		--outcomes platform/tests/fixtures/tract_outcomes_fixture.csv \
+		--database /tmp/opportunity-platform-smoke.duckdb \
+		--parquet-dir /tmp/opportunity-platform-smoke-parquet \
+		--registry /tmp/opportunity-platform-smoke-registry.json

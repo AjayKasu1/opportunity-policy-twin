@@ -1,0 +1,134 @@
+{
+  "additionalProperties": false,
+  "description": "The only query shape accepted by the analytical engine.",
+  "properties": {
+    "analysis": {
+      "default": "lookup",
+      "enum": [
+        "lookup",
+        "rank"
+      ],
+      "title": "Analysis",
+      "type": "string"
+    },
+    "county_fips": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{5}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "County Fips"
+    },
+    "descending": {
+      "default": false,
+      "title": "Descending",
+      "type": "boolean"
+    },
+    "geo_ids": {
+      "anyOf": [
+        {
+          "items": {
+            "pattern": "^\\d{11}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Geo Ids"
+    },
+    "geo_level": {
+      "const": "tract",
+      "default": "tract",
+      "title": "Geo Level",
+      "type": "string"
+    },
+    "limit": {
+      "default": 25,
+      "maximum": 500,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    },
+    "order_by": {
+      "default": "geo_id",
+      "enum": [
+        "geo_id",
+        "value",
+        "cell_count"
+      ],
+      "title": "Order By",
+      "type": "string"
+    },
+    "outcome": {
+      "title": "Outcome",
+      "type": "string"
+    },
+    "parent_percentile": {
+      "default": 25,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Parent Percentile",
+      "type": "integer"
+    },
+    "purpose": {
+      "default": "descriptive",
+      "enum": [
+        "descriptive",
+        "causal"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "race": {
+      "default": "pooled",
+      "enum": [
+        "pooled",
+        "black",
+        "hisp",
+        "white",
+        "asian",
+        "natam"
+      ],
+      "title": "Race",
+      "type": "string"
+    },
+    "sex": {
+      "default": "pooled",
+      "enum": [
+        "pooled",
+        "female",
+        "male"
+      ],
+      "title": "Sex",
+      "type": "string"
+    },
+    "state_fips": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{2}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "State Fips"
+    }
+  },
+  "required": [
+    "outcome"
+  ],
+  "title": "QuerySpec",
+  "type": "object"
+}

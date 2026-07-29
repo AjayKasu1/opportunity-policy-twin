@@ -1,0 +1,248 @@
+{
+  "$comment": "Opportunity Insights public data manifest. Every url below returned HTTP 200 on 2026-07-28; bytes are the observed content-length. Do NOT guess OI urls - the wordpress upload paths are date-prefixed and unguessable, and several plausible-looking variants 404 (see known_traps). Add sha256 after first successful download and pin thereafter.",
+  "verified_on": "2026-07-28",
+  "base": "https://opportunityinsights.org/wp-content/uploads/",
+  "datasets": {
+    "hopevi_candidates_selected": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2026/01/HOPEVI_Candidate_Neighborhoods_For_Connection_Based_Revitalization.csv",
+      "vintage": "2026-01",
+      "unit": "census_tract",
+      "priority": "primary",
+      "note": "OI's newest public release. The selected shortlist for Connection-Based Revitalization.",
+      "columns": ["tract_code_2010", "tract_code_2020", "lat", "lon", "city", "state", "msa_name", "opportunity_gap", "upward_mobility", "poverty_rate_2020", "median_household_income_2020"]
+    },
+    "hopevi_candidates_all": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2026/01/HOPEVI_All_Candidate_Neighborhoods.csv",
+      "vintage": "2026-01",
+      "unit": "census_tract",
+      "priority": "primary",
+      "note": "Full candidate universe with demographics 2010+2020 and selection flags.",
+      "columns": ["tract_code_2010", "tract_code_2020", "state", "msa_name", "city", "neighborhood", "lat", "lon", "land_area", "upward_mobility", "adult_income_nearest_10_tracts", "opportunity_gap", "total_pop_2020", "share_white_2020", "share_black_2020", "child_pop_2020", "share_children_2020", "share_adults_students_2020", "pop_density_2020", "poverty_rate_2020", "median_household_income_2020", "median_rent_2020", "total_pop_2010", "share_white_2010", "share_black_2010", "share_children_2010", "poverty_rate_2010", "median_household_income_2010", "median_rent_2010", "flag_residential_disadvantaged", "flag_selected", "flag_in_top_50_cities", "flag_in_top_100_msas"]
+    },
+    "tract_outcomes_late_simple": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2024/08/tract_outcomes_late_simple.csv",
+      "vintage": "2024-08",
+      "unit": "census_tract",
+      "priority": "primary",
+      "note": "Tract outcomes WITH standard errors and cell counts. Required for shrinkage and for the privacy work.",
+      "key_columns": ["state", "county", "tract", "cz", "czname", "kfr_pooled_pooled_p25", "kfr_pooled_pooled_p25_se", "pooled_pooled_count", "jail_pooled_pooled_p25"]
+    },
+    "county_trends_estimates": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2024/07/Table_1_county_trends_estimates.csv",
+      "vintage": "2024-07",
+      "unit": "county",
+      "priority": "primary",
+      "paper": "Changing Opportunity (Chetty, Dobbie, Goldman, Porter, Yang 2024)",
+      "note": "Change in mobility 1978 -> 1992 birth cohorts by race x sex, with SEs and reliability flags.",
+      "column_pattern": "kfr_{race}_{sex}_p{pctile}_{1978|1992}, change_kfr_*, change_kfr_*_se, kfr_*_reliab"
+    },
+    "county_by_cohort_estimates": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2024/07/Table_3_County_by_Cohort_Estimates.csv",
+      "vintage": "2024-07",
+      "unit": "county_x_cohort",
+      "priority": "primary",
+      "note": "A genuine county x birth-cohort PANEL. This is what enables event-study / DiD work."
+    },
+    "cz_by_cohort_estimates": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2024/07/Table_4_cz_by_cohort_estimates.csv",
+      "vintage": "2024-07",
+      "unit": "cz_x_cohort"
+    },
+    "percentile_dollar_crosswalk": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2024/07/Table_7_percentile_dollar_crosswalk.csv",
+      "vintage": "2024-07",
+      "priority": "primary",
+      "note": "REQUIRED to convert income ranks into dollars. Nothing in the MVPF chain works without it."
+    },
+    "county_covariates_2024": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2024/07/Table_8_county_covariates.csv",
+      "vintage": "2024-07",
+      "unit": "county",
+      "note": "Employment rates, college share, gini, median hh income, per-capita income by race for 1980/1990/2000/2009/2010. Community employment rate is the proposed mechanism in Changing Opportunity."
+    },
+    "cz_covariates_2024": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2024/07/Table_9_cz_covariates.csv",
+      "vintage": "2024-07",
+      "unit": "commuting_zone"
+    },
+    "credit_score_cz": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2025/07/avg_credit_score_2020_cz.csv",
+      "vintage": "2025-07",
+      "unit": "cz_x_race_x_parent_percentile",
+      "columns": ["par_cz", "kid_race", "par_pctile", "shrunk_xkid_vscore2020", "cz_name"],
+      "note": "Note the variable is already SHRUNK upstream - do not shrink twice."
+    },
+    "delinquency_rate_cz": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2025/07/avg_delinq_rate_2020_cz.csv",
+      "vintage": "2025-07"
+    },
+    "student_loan_balance_cz": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2025/07/avg_student_loan_balance_2020_cz.csv",
+      "vintage": "2025-07"
+    },
+    "mortgage_balance_cz": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2025/07/avg_mortgage_balance_2020_cz.csv",
+      "vintage": "2025-07"
+    },
+    "auto_loan_balance_cz": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2025/07/avg_auto_loan_balance_2020_cz.csv",
+      "vintage": "2025-07"
+    },
+    "credit_card_balance_cz": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2025/07/avg_credit_card_balance_2020_cz.csv",
+      "vintage": "2025-07"
+    },
+    "county_outcomes_simple": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/10/county_outcomes_simple.csv",
+      "bytes": 1731009,
+      "vintage": "2018-10",
+      "unit": "county"
+    },
+    "cz_outcomes_simple": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/10/cz_outcomes_simple.csv",
+      "vintage": "2018-10",
+      "unit": "commuting_zone"
+    },
+    "tract_outcomes_simple": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/10/tract_outcomes_simple.csv",
+      "bytes": 34406499,
+      "vintage": "2018-10",
+      "unit": "census_tract"
+    },
+    "tract_covariates": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/10/tract_covariates.csv",
+      "bytes": 24898454,
+      "vintage": "2018-10",
+      "unit": "census_tract"
+    },
+    "county_covariates_2018": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/12/cty_covariates.csv",
+      "vintage": "2018-12",
+      "unit": "county"
+    },
+    "cz_covariates_2018": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/12/cz_covariates.csv",
+      "vintage": "2018-12",
+      "unit": "commuting_zone"
+    },
+    "county_outcomes_full": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/10/county_outcomes.zip",
+      "bytes": 74285718,
+      "vintage": "2018-10",
+      "note": "Full version with all race x sex x percentile subgroups. Only pull if you need subgroups."
+    },
+    "cty_cz_st_crosswalk": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/04/cty_cz_st_crosswalk.csv",
+      "vintage": "2018-04",
+      "note": "county -> commuting zone -> state crosswalk"
+    },
+    "tract_2010_2020_crosswalk": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2021/05/us_tract_2010_2020_crosswalk.csv",
+      "vintage": "2021-05",
+      "note": "REQUIRED to join the 2026 HOPE VI file (2020 tracts) to the older Atlas files (2010 tracts)."
+    },
+    "cz1990_shapefile": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/07/cz1990_shapefile.zip",
+      "vintage": "2018-07",
+      "note": "Commuting zone geography for maps."
+    },
+    "mrc_table1": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/03/mrc_table1.csv",
+      "vintage": "2018-03",
+      "unit": "college",
+      "note": "Under 2018/03 - the 2018/04 path 404s."
+    },
+    "mrc_table2": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/04/mrc_table2.csv",
+      "bytes": 1842351,
+      "vintage": "2018-04",
+      "unit": "college",
+      "note": "Core college-level mobility statistics. mobility_rate = access x success_rate."
+    },
+    "mrc_table3": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/04/mrc_table3.csv",
+      "bytes": 21754519,
+      "vintage": "2018-04",
+      "unit": "college_x_cohort"
+    },
+    "mrc_table10": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/04/mrc_table10.csv",
+      "bytes": 884970,
+      "vintage": "2018-04",
+      "unit": "college",
+      "note": "College characteristics."
+    },
+    "mrc_table15": {
+      "url": "https://opportunityinsights.org/wp-content/uploads/2020/06/mrc_table15.csv",
+      "vintage": "2020-06",
+      "unit": "college"
+    },
+    "social_capital_county": {
+      "url": "https://data.humdata.org/dataset/85ee8e10-0c66-4635-b997-79b6fad44c71/resource/ec896b64-c922-4737-b759-e4bd7f73b8cc/download/social_capital_county.csv",
+      "bytes": 717799,
+      "unit": "county",
+      "paper": "Chetty et al., Social Capital I & II, Nature 2022",
+      "note": "Hosted on HDX, not opportunityinsights.org. Honor the bundled LICENSE.pdf."
+    },
+    "social_capital_zip": {
+      "url": "https://data.humdata.org/dataset/85ee8e10-0c66-4635-b997-79b6fad44c71/resource/ab878625-279b-4bef-a2b3-c132168d536e/download/social_capital_zip.csv",
+      "bytes": 4052257,
+      "unit": "zip",
+      "priority": "primary",
+      "note": "Finest geography for economic connectedness. Join to HOPE VI tracts via a ZIP<->tract crosswalk."
+    },
+    "social_capital_college": {
+      "url": "https://data.humdata.org/dataset/85ee8e10-0c66-4635-b997-79b6fad44c71/resource/7bd697cf-c572-47a6-b15b-8450cc5c7ef8/download/social_capital_college.csv",
+      "bytes": 516511,
+      "unit": "college"
+    },
+    "social_capital_high_school": {
+      "url": "https://data.humdata.org/dataset/85ee8e10-0c66-4635-b997-79b6fad44c71/resource/0de85271-031d-4849-bda8-c8582a67e11b/download/social_capital_high_school.csv",
+      "bytes": 2903410,
+      "unit": "high_school"
+    },
+    "social_capital_readme": {
+      "url": "https://data.humdata.org/dataset/85ee8e10-0c66-4635-b997-79b6fad44c71/resource/fbe5b0b9-e81c-41c7-a9f2-3ebf8212cf64/download/data_release_readme_31_07_2022_nomatrix.pdf",
+      "bytes": 310184,
+      "note": "Read this. It defines EC, cohesiveness, civic engagement, exposure and friending bias."
+    },
+    "social_capital_license": {
+      "url": "https://data.humdata.org/dataset/85ee8e10-0c66-4635-b997-79b6fad44c71/resource/eea36412-034c-4c86-b85c-9e4171aa580a/download/license.pdf",
+      "bytes": 33178
+    }
+  },
+  "discovery": {
+    "hdx_package_api": "https://data.humdata.org/api/3/action/package_show?id=social-capital-atlas",
+    "oi_data_portal": "https://opportunityinsights.org/data/?geographic_level=0&topic=0&paper_id=0#resource-listing",
+    "note": "The OI portal page is scrapeable for the full url list; every .csv/.zip/.dta href is a direct download."
+  },
+  "known_traps": {
+    "404_do_not_use": [
+      "https://opportunityinsights.org/wp-content/uploads/2018/04/mrc_table1.csv",
+      "https://opportunityinsights.org/wp-content/uploads/2018/10/cty_covariates.csv",
+      "https://opportunityinsights.org/wp-content/uploads/2019/07/cty_covariates.csv",
+      "https://opportunityinsights.org/wp-content/uploads/2018/10/county_covariates.csv",
+      "https://opportunityinsights.org/wp-content/uploads/2018/10/cty_kfr_rP_gP_p25.csv"
+    ],
+    "redirects": [
+      "https://opportunityinsights.org/wp-content/uploads/2018/10/tract_outcomes.zip returns 301 - follow redirects or prefer tract_outcomes_simple.csv"
+    ],
+    "parsing": [
+      "poverty_rate_2020 is a string with a percent sign, e.g. \"36%\"",
+      "median_household_income_2020 / median_rent_2020 are strings with $ and thousands commas, e.g. \"$35,336\"",
+      "total_pop_2020 and total_pop_2010 are comma-formatted strings, e.g. \"3,423\"",
+      "tract codes are zero-padded 11-char strings, e.g. \"01073002303\" - never parse as int",
+      "missing values are empty strings, including opportunity_gap for low-count rural tracts"
+    ],
+    "data_quality": [
+      "HOPEVI_All_Candidate_Neighborhoods.csv: tract 02016000100 (Aleutians West, AK) has lon=-86.89277, which is in Alabama, not Alaska. Write a geographic sanity check that flags coordinates outside the state bounding box, and document any hits in docs/DATA.md."
+    ]
+  },
+  "usage_rules": [
+    "Public files only. Never attempt to obtain restricted IRS/Census microdata.",
+    "Pin sha256 after first download; verify on every subsequent fetch.",
+    "Record url + sha256 + license + citation + vintage for every file in the code registry.",
+    "Cache downloads locally and gitignore the raw data; commit only checksums and derived outputs.",
+    "Cite the source paper for every dataset used."
+  ]
+}

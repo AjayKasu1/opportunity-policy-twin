@@ -1,0 +1,5 @@
+state,county,tract,cz,czname,kfr_pooled_pooled_p25,kfr_pooled_pooled_p25_se,jail_pooled_pooled_p25,jail_pooled_pooled_p25_se,pooled_pooled_count,kfr_black_male_p25,kfr_black_male_p25_se,jail_black_male_p25,jail_black_male_p25_se,black_male_count
+25,17,353101,20500,Boston,0.511,0.021,0.013,0.008,240,0.421,0.040,0.041,0.018,94
+25,25,10101,20500,Boston,0.487,0.025,-0.004,0.010,180,0.398,0.060,0.053,0.021,49
+36,61,16500,19600,New York,0.462,0.019,0.021,0.009,310,0.377,0.035,0.067,0.019,121
+06,75,10100,37800,San Francisco,0.535,0.018,0.009,0.006,290,0.442,,0.032,0.015,110

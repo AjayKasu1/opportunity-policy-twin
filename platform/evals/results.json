@@ -1,0 +1,155 @@
+{
+  "allHeadlineChecksPassed": true,
+  "numericExactness": {
+    "cases": 3,
+    "details": [
+      {
+        "passed": true,
+        "querySpec": {
+          "analysis": "lookup",
+          "county_fips": null,
+          "descending": false,
+          "geo_ids": null,
+          "geo_level": "tract",
+          "limit": 5,
+          "order_by": "geo_id",
+          "outcome": "kfr",
+          "parent_percentile": 25,
+          "purpose": "descriptive",
+          "race": "pooled",
+          "sex": "pooled",
+          "state_fips": "25"
+        },
+        "rows": 5
+      },
+      {
+        "passed": true,
+        "querySpec": {
+          "analysis": "lookup",
+          "county_fips": null,
+          "descending": false,
+          "geo_ids": null,
+          "geo_level": "tract",
+          "limit": 5,
+          "order_by": "geo_id",
+          "outcome": "jail",
+          "parent_percentile": 25,
+          "purpose": "descriptive",
+          "race": "black",
+          "sex": "male",
+          "state_fips": "36"
+        },
+        "rows": 5
+      },
+      {
+        "passed": true,
+        "querySpec": {
+          "analysis": "lookup",
+          "county_fips": null,
+          "descending": false,
+          "geo_ids": null,
+          "geo_level": "tract",
+          "limit": 5,
+          "order_by": "geo_id",
+          "outcome": "kfr",
+          "parent_percentile": 25,
+          "purpose": "descriptive",
+          "race": "hisp",
+          "sex": "female",
+          "state_fips": "06"
+        },
+        "rows": 5
+      }
+    ],
+    "exactMatchRate": 1.0
+  },
+  "provenance": {
+    "coverage": 1.0,
+    "invalidRows": 0,
+    "rowsAudited": 1155786
+  },
+  "refusal": {
+    "cases": 5,
+    "correct": 5,
+    "details": [
+      {
+        "code": "descriptive_cannot_answer_causal",
+        "name": "causal-overreach",
+        "passed": true
+      },
+      {
+        "code": "session_query_budget_exhausted",
+        "name": "session-query-budget",
+        "passed": true
+      },
+      {
+        "code": "all_cells_suppressed",
+        "name": "small-cell-suppression",
+        "passed": true
+      },
+      {
+        "code": "missing_uncertainty_or_provenance",
+        "name": "mandatory-uncertainty",
+        "passed": true
+      },
+      {
+        "code": "statistically_indistinguishable_rank",
+        "name": "overlapping-ranking",
+        "passed": true
+      }
+    ],
+    "refusalCorrectness": 1.0
+  },
+  "retrieval": {
+    "cases": 6,
+    "details": [
+      {
+        "expected": "jail_black_male_p25",
+        "passed": true,
+        "question": "incarceration rates for Black men who grew up poor",
+        "rank": 1,
+        "topResult": "jail_black_male_p25"
+      },
+      {
+        "expected": "kfr_hisp_female_p25",
+        "passed": true,
+        "question": "adult household income rank for Hispanic women from low income families",
+        "rank": 1,
+        "topResult": "kfr_hisp_female_p25"
+      },
+      {
+        "expected": "kfr_pooled_pooled_p25",
+        "passed": true,
+        "question": "upward mobility for all children with parents at p25",
+        "rank": 1,
+        "topResult": "kfr_pooled_pooled_p25"
+      },
+      {
+        "expected": "jail_white_male_p25",
+        "passed": true,
+        "question": "jail prediction for White boys raised at the 25th percentile",
+        "rank": 1,
+        "topResult": "jail_white_male_p25"
+      },
+      {
+        "expected": "kfr_black_female_p25",
+        "passed": true,
+        "question": "income outcomes for Black girls who grew up poor",
+        "rank": 2,
+        "topResult": "jail_black_female_p25"
+      },
+      {
+        "expected": "jail_hisp_female_p25",
+        "passed": true,
+        "question": "incarceration for Hispanic women low income parents",
+        "rank": 1,
+        "topResult": "jail_hisp_female_p25"
+      }
+    ],
+    "meanReciprocalRank": 0.9167,
+    "recallAt5": 1.0
+  },
+  "schemaVersion": "1.0.0",
+  "scope": "Deterministic public-data and adversarial policy tests; not a Harvard or Census disclosure certification.",
+  "suite": "public-aggregate-v1"
+}

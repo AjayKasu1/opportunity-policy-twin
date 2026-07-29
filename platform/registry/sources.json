@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "verifiedOn": "2026-07-28",
+  "scope": "Public aggregate research outputs only; never restricted microdata.",
+  "sources": [
+    {
+      "name": "tract_outcomes_simple",
+      "filename": "tract_outcomes_simple.csv",
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/10/tract_outcomes_simple.csv",
+      "vintage": "2018-10",
+      "sha256": "d246a041179cac832983f1814725e91c8f99adc41d31b06ee3ac9b4f662be10b",
+      "requiredFor": ["warehouse", "registry", "evals"]
+    },
+    {
+      "name": "tract_covariates",
+      "filename": "tract_covariates.csv",
+      "url": "https://opportunityinsights.org/wp-content/uploads/2018/10/tract_covariates.csv",
+      "vintage": "2018-10",
+      "sha256": "69c158b7cf6e6cd0ce432de3dca4b0c326ab3b34c4a1a9fe8c76933561a25b54",
+      "requiredFor": ["policy-twin"]
+    },
+    {
+      "name": "hopevi_candidates_all",
+      "filename": "HOPEVI_All_Candidate_Neighborhoods.csv",
+      "url": "https://opportunityinsights.org/wp-content/uploads/2026/01/HOPEVI_All_Candidate_Neighborhoods.csv",
+      "vintage": "2026-01",
+      "sha256": "ee7f2bf8acec30dd966684df03bd042d11cd95e7fc8590e7da4e6e84c53bddad",
+      "requiredFor": ["policy-twin"]
+    },
+    {
+      "name": "hopevi_candidates_selected",
+      "filename": "HOPEVI_Candidate_Neighborhoods_For_Connection_Based_Revitalization.csv",
+      "url": "https://opportunityinsights.org/wp-content/uploads/2026/01/HOPEVI_Candidate_Neighborhoods_For_Connection_Based_Revitalization.csv",
+      "vintage": "2026-01",
+      "sha256": "3796b3d096031005dd9c8641324e3dc94dd43dc9ffb9365c46387b509482be9b",
+      "requiredFor": ["policy-twin"]
+    }
+  ]
+}
