@@ -6,7 +6,7 @@
     {
       "name": "tract_outcomes_simple",
       "filename": "tract_outcomes_simple.csv",
-      "url": "https://opportunityinsights.org/wp-content/uploads/2018/10/tract_outcomes_simple.csv",
+      "url": "https://www2.census.gov/ces/opportunity/tract_outcomes_simple.csv",
       "vintage": "2018-10",
       "sha256": "d246a041179cac832983f1814725e91c8f99adc41d31b06ee3ac9b4f662be10b",
       "requiredFor": ["warehouse", "registry", "evals"]
@@ -14,7 +14,7 @@
     {
       "name": "tract_covariates",
       "filename": "tract_covariates.csv",
-      "url": "https://opportunityinsights.org/wp-content/uploads/2018/10/tract_covariates.csv",
+      "url": "https://www2.census.gov/ces/opportunity/tract_covariates.csv",
       "vintage": "2018-10",
       "sha256": "69c158b7cf6e6cd0ce432de3dca4b0c326ab3b34c4a1a9fe8c76933561a25b54",
       "requiredFor": ["policy-twin"]

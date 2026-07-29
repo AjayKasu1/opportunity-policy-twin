@@ -1,12 +1,24 @@
-PYTHON ?= python3
+SYSTEM_PYTHON ?= python3
+VENV_DIR ?= .venv
+PYTHON ?= $(VENV_DIR)/bin/python
+INSTALL_STAMP = $(VENV_DIR)/.opportunity-data-installed
 RAW_DIR ?= platform/data/raw
 WAREHOUSE_DIR ?= platform/data/warehouse
 SYNTHETIC_DIR ?= platform/data/synthetic
 PLATFORM_ENV = PYTHONPATH=platform
 
-.PHONY: all platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke
+.PHONY: all install platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke
 
 all: platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-evals platform-catalog platform-test
+
+install: $(INSTALL_STAMP)
+
+$(INSTALL_STAMP): platform/requirements.txt
+	$(SYSTEM_PYTHON) -m venv $(VENV_DIR)
+	$(VENV_DIR)/bin/python -m pip install --disable-pip-version-check -r platform/requirements.txt
+	touch $(INSTALL_STAMP)
+
+platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test: | install
 
 platform-download:
 	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data download --manifest platform/registry/sources.json --raw-dir $(RAW_DIR)

@@ -1,15 +1,20 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from math import inf
+from math import inf, isfinite
+import re
 from typing import Any, Iterable
 
 from .models import QuerySpec
 
 
+DEFAULT_MIN_CELL_COUNT = 50.0
+SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+
+
 @dataclass(frozen=True)
 class PolicyConfig:
-    min_cell_count: float = 50
+    min_cell_count: float = DEFAULT_MIN_CELL_COUNT
     max_rows: int = 500
     max_geo_ids: int = 100
     max_queries_per_session: int = 25
@@ -103,6 +108,7 @@ def enforce_result_policy(
         "cell_count",
         "source_table",
         "source_sha256",
+        "source_url",
         "vintage",
     }
     for row in materialized:
@@ -113,6 +119,38 @@ def enforce_result_policy(
                     False,
                     "missing_uncertainty_or_provenance",
                     "A result lacked mandatory uncertainty or provenance fields.",
+                ),
+                [],
+                {"inputRows": len(materialized), "suppressedRows": 0},
+            )
+        try:
+            value = float(row["value"])
+            standard_error = float(row["standard_error"])
+            cell_count = float(row["cell_count"])
+        except (TypeError, ValueError):
+            value = standard_error = cell_count = float("nan")
+        text_fields_valid = all(
+            isinstance(row[key], str) and bool(str(row[key]).strip())
+            for key in ("source_table", "source_url", "vintage")
+        )
+        sha256 = row["source_sha256"]
+        sha256_valid = isinstance(sha256, str) and bool(
+            SHA256_PATTERN.fullmatch(sha256)
+        )
+        if (
+            not isfinite(value)
+            or not isfinite(standard_error)
+            or standard_error < 0
+            or not isfinite(cell_count)
+            or cell_count < 0
+            or not text_fields_valid
+            or not sha256_valid
+        ):
+            return (
+                PolicyDecision(
+                    False,
+                    "invalid_uncertainty_or_provenance",
+                    "A result contained malformed uncertainty or provenance fields.",
                 ),
                 [],
                 {"inputRows": len(materialized), "suppressedRows": 0},

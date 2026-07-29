@@ -9,13 +9,13 @@ from typing import Any
 import duckdb
 
 from .models import VariableSpec
+from .policy import DEFAULT_MIN_CELL_COUNT
 from .registry import build_registry, estimate_specs, write_registry
 
 
 SOURCE_NAME = "tract_outcomes_simple"
 SOURCE_URL = (
-    "https://opportunityinsights.org/wp-content/uploads/2018/10/"
-    "tract_outcomes_simple.csv"
+    "https://www2.census.gov/ces/opportunity/tract_outcomes_simple.csv"
 )
 SOURCE_VINTAGE = "2018-10"
 
@@ -365,7 +365,7 @@ def build_warehouse(
             "CREATE INDEX estimates_geo_idx ON estimates (geo_id)"
         )
         connection.execute(
-            """
+            f"""
             CREATE VIEW safe_estimates AS
             SELECT
               geo_level, geo_id, state_fips, county_fips,
@@ -374,6 +374,7 @@ def build_warehouse(
               published_reliability, source_variable, source_table,
               vintage, source_url, source_sha256
             FROM estimates
+            WHERE cell_count >= {DEFAULT_MIN_CELL_COUNT}
             """
         )
         connection.execute("COMMIT")
@@ -388,6 +389,9 @@ def build_warehouse(
         distinct_geographies = connection.execute(
             "SELECT count(DISTINCT geo_id) FROM estimates"
         ).fetchone()[0]
+        query_eligible_rows = connection.execute(
+            "SELECT count(*) FROM safe_estimates"
+        ).fetchone()[0]
         benchmark = benchmark_warehouse(connection)
         result = {
             "schemaVersion": "1.0.0",
@@ -395,6 +399,7 @@ def build_warehouse(
             "sourceColumns": int(registry["source"]["columns"]),
             "parsedEstimateVariables": len(complete_specs),
             "completeEstimateRows": int(estimate_rows),
+            "queryEligibleEstimateRows": int(query_eligible_rows),
             "quarantinedEstimateRows": int(quarantine_rows),
             "distinctGeographies": int(distinct_geographies),
             "sourceSha256": source_sha256,

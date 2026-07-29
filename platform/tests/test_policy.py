@@ -17,6 +17,7 @@ def row(value: float, se: float | None, count: float) -> dict[str, object]:
         "cell_count": count,
         "source_table": "fixture",
         "source_sha256": "a" * 64,
+        "source_url": "https://example.test/fixture.csv",
         "vintage": "fixture",
     }
 
@@ -49,6 +50,16 @@ class PolicyTests(unittest.TestCase):
             PolicyConfig(),
         )
         self.assertEqual(decision.code, "missing_uncertainty_or_provenance")
+
+    def test_refuses_malformed_provenance(self) -> None:
+        malformed = row(0.4, 0.1, 120)
+        malformed["source_sha256"] = "not-a-sha256"
+        decision, _, _ = enforce_result_policy(
+            [malformed],
+            QuerySpec(outcome="kfr"),
+            PolicyConfig(),
+        )
+        self.assertEqual(decision.code, "invalid_uncertainty_or_provenance")
 
     def test_refuses_overlapping_rank(self) -> None:
         decision, _, _ = enforce_result_policy(

@@ -164,8 +164,10 @@ The national data-engine build begins from the public
 - a zero-padded 11-character tract identifier.
 
 The measured build contains 1,155,786 valid estimate rows across 71,950 tracts.
-It quarantines 146 source values missing a matching count and 48 missing a
-matching standard error. Missing fields are never converted to zero.
+The protected query view exposes 936,979 rows meeting its fixed public-fixture
+threshold of `n >= 50`. It quarantines 146 source values missing a matching count
+and 48 missing a matching standard error. Missing fields are never converted to
+zero.
 
 The model-facing boundary is the versioned `QuerySpec` JSON Schema. Outcome and
 subgroup combinations must exist in the registry; geography identifiers are
@@ -188,6 +190,8 @@ and rebuilt from the registry; persistent experimental DuckDB HNSW indexes are
 not required.
 
 The v1 evaluation suite contains six variable-discovery cases, three numeric
-exactness cases, and five adversarial refusal cases. It also audits provenance
-over every warehouse record. Percentages are reported with their denominators;
-the suite is a regression baseline, not evidence of general model accuracy.
+exactness cases, and 21 adversarial refusal cases spanning preflight policy,
+result validation, and the typed query contract. It also audits provenance over
+every validated warehouse record. Percentages are reported with their
+denominators; the suite is a regression baseline, not evidence of general model
+accuracy or a disclosure certification.

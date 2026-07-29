@@ -48,7 +48,8 @@ auditable surface over that engine, not a chatbot over serialized numeric rows.
   reduced-motion preferences.
 - The national analytical build transforms 73,278 public source rows into
   1,155,786 complete estimate records across 71,950 tracts and 24 subgroup
-  variables. Another 194 incomplete triplets are quarantined.
+  variables. The protected query view exposes the 936,979 records meeting the
+  default `n >= 50` rule. Another 194 incomplete triplets are quarantined.
 - A typed `QuerySpec` is compiled to parameterized SQL only after registry
   validation. The model never supplies identifiers or raw SQL directly.
 - Deterministic policy code outside the LLM applies minimum-cell thresholds,
@@ -58,8 +59,9 @@ auditable surface over that engine, not a chatbot over serialized numeric rows.
   generated vectors are rebuildable Parquet rather than a hosted vector
   database.
 - The v1 public-fixture evaluation reports 100% recall@5, numeric exact match,
-  refusal correctness, and provenance coverage across 14 cases; the smaller
-  sample size remains visible.
+  refusal correctness, and provenance coverage. It includes 30 targeted cases:
+  6 retrieval, 3 numeric exactness, and 21 adversarial refusal checks. The
+  smaller sample size remains visible.
 
 ## Reproduce the data
 
@@ -102,15 +104,13 @@ npm run dev
 Build the complete national analytical subsystem:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r platform/requirements.txt
 make all
 ```
 
-Large raw, DuckDB, Parquet, and synthetic files are ignored by Git. `make all`
-reconstructs them from the checksummed source registry and commits only the
-contracts, manifests, evaluation results, and browser catalog. See
+`make all` creates or updates the local `.venv`, installs the pinned Python
+dependencies, reconstructs ignored data artifacts from the checksummed source
+registry, and runs the platform tests. Only the contracts, manifests,
+evaluation results, and browser catalog are committed. See
 [platform/README.md](platform/README.md) and [docs/DATA.md](docs/DATA.md).
 
 ## Evidence and assumptions

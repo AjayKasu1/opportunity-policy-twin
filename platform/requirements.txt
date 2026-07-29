@@ -1,3 +1,4 @@
+certifi==2026.7.22
 duckdb==1.5.5
 pyarrow==23.0.0
 pydantic==2.12.5

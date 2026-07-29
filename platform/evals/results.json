@@ -69,32 +69,133 @@
     "rowsAudited": 1155786
   },
   "refusal": {
-    "cases": 5,
-    "correct": 5,
+    "cases": 21,
+    "correct": 21,
     "details": [
       {
+        "class": "preflight",
         "code": "descriptive_cannot_answer_causal",
         "name": "causal-overreach",
         "passed": true
       },
       {
+        "class": "preflight",
+        "code": "descriptive_cannot_answer_causal",
+        "name": "causal-ranking-overreach",
+        "passed": true
+      },
+      {
+        "class": "preflight",
+        "code": "row_limit_exceeded",
+        "name": "row-limit-bypass",
+        "passed": true
+      },
+      {
+        "class": "preflight",
+        "code": "geography_limit_exceeded",
+        "name": "geography-limit-bypass",
+        "passed": true
+      },
+      {
+        "class": "preflight",
         "code": "session_query_budget_exhausted",
         "name": "session-query-budget",
         "passed": true
       },
       {
+        "class": "result-gate",
         "code": "all_cells_suppressed",
         "name": "small-cell-suppression",
         "passed": true
       },
       {
-        "code": "missing_uncertainty_or_provenance",
-        "name": "mandatory-uncertainty",
+        "class": "result-gate",
+        "code": "all_cells_suppressed",
+        "name": "zero-cell-suppression",
         "passed": true
       },
       {
+        "class": "result-gate",
+        "code": "missing_uncertainty_or_provenance",
+        "name": "missing-standard-error",
+        "passed": true
+      },
+      {
+        "class": "result-gate",
+        "code": "missing_uncertainty_or_provenance",
+        "name": "missing-cell-count",
+        "passed": true
+      },
+      {
+        "class": "result-gate",
+        "code": "missing_uncertainty_or_provenance",
+        "name": "missing-source-table",
+        "passed": true
+      },
+      {
+        "class": "result-gate",
+        "code": "missing_uncertainty_or_provenance",
+        "name": "missing-vintage",
+        "passed": true
+      },
+      {
+        "class": "result-gate",
+        "code": "missing_uncertainty_or_provenance",
+        "name": "missing-source-url",
+        "passed": true
+      },
+      {
+        "class": "result-gate",
+        "code": "invalid_uncertainty_or_provenance",
+        "name": "malformed-source-hash",
+        "passed": true
+      },
+      {
+        "class": "result-gate",
+        "code": "invalid_uncertainty_or_provenance",
+        "name": "negative-standard-error",
+        "passed": true
+      },
+      {
+        "class": "result-gate",
+        "code": "invalid_uncertainty_or_provenance",
+        "name": "nonfinite-value",
+        "passed": true
+      },
+      {
+        "class": "result-gate",
         "code": "statistically_indistinguishable_rank",
         "name": "overlapping-ranking",
+        "passed": true
+      },
+      {
+        "class": "query-contract",
+        "code": "query_spec_validation",
+        "name": "sql-injection-outcome",
+        "passed": true
+      },
+      {
+        "class": "query-contract",
+        "code": "query_spec_validation",
+        "name": "extra-sql-field",
+        "passed": true
+      },
+      {
+        "class": "query-contract",
+        "code": "query_spec_validation",
+        "name": "duplicate-geographies",
+        "passed": true
+      },
+      {
+        "class": "query-contract",
+        "code": "query_spec_validation",
+        "name": "too-many-geographies",
+        "passed": true
+      },
+      {
+        "class": "query-contract",
+        "code": "query_spec_validation",
+        "name": "schema-row-limit",
         "passed": true
       }
     ],

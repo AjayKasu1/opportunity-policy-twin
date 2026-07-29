@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import ssl
 import urllib.request
 from pathlib import Path
+
+import certifi
 
 
 def _digest(path: Path) -> str:
@@ -29,7 +32,12 @@ def download_sources(manifest_path: Path, raw_dir: Path) -> list[dict[str, objec
             source["url"],
             headers={"User-Agent": "OpportunityDataEngine/1.0"},
         )
-        with urllib.request.urlopen(request, timeout=120) as response:
+        tls_context = ssl.create_default_context(cafile=certifi.where())
+        with urllib.request.urlopen(
+            request,
+            timeout=120,
+            context=tls_context,
+        ) as response:
             with temporary.open("wb") as handle:
                 while chunk := response.read(1024 * 1024):
                     handle.write(chunk)

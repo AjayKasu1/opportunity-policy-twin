@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import duckdb
+
 from opportunity_data.models import QuerySpec
 from opportunity_data.query import QueryEngine
 from opportunity_data.warehouse import build_warehouse
@@ -61,6 +63,20 @@ class QueryEngineTests(unittest.TestCase):
         self.assertEqual(result["status"], "ok")
         self.assertEqual(len(result["rows"]), 1)
         self.assertEqual(result["audit"]["suppressedRows"], 0)
+
+    def test_safe_view_enforces_default_cell_threshold(self) -> None:
+        connection = duckdb.connect(str(self.database), read_only=True)
+        try:
+            source_small_cells = connection.execute(
+                "SELECT count(*) FROM estimates WHERE cell_count < 50"
+            ).fetchone()[0]
+            safe_small_cells = connection.execute(
+                "SELECT count(*) FROM safe_estimates WHERE cell_count < 50"
+            ).fetchone()[0]
+        finally:
+            connection.close()
+        self.assertGreater(source_small_cells, 0)
+        self.assertEqual(safe_small_cells, 0)
 
     def test_missing_standard_error_is_quarantined(self) -> None:
         report = json.loads(

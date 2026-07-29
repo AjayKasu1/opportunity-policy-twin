@@ -33,6 +33,7 @@ reuses a cached file only when its digest still matches.
 | Household-income-rank rows | 587,319 |
 | Incarceration-prediction rows | 568,467 |
 | Quarantined triplets | 194 |
+| Query-eligible rows in `safe_estimates` | 936,979 |
 | Records below demo threshold `n < 50` | 218,807 |
 
 No melted-row count is presented as new information. The warehouse makes the
@@ -48,7 +49,9 @@ statistical information content.
 
 The build never replaces these missing fields with zero. Quarantined rows are
 written to a separate table and Parquet artifact, and the supported query view
-cannot access them.
+cannot access them. The `safe_estimates` view also enforces `cell_count >= 50`
+before the query compiler runs, so the 218,807 valid rows below that public
+fixture threshold remain available for all-row audits but not supported queries.
 
 ## Important interpretation rule
 
@@ -70,8 +73,8 @@ Thirty warm iterations on the build machine:
 
 | Query | Median | p95 |
 |---|---:|---:|
-| Indexed Massachusetts lookup | 8.808 ms | 18.306 ms |
-| Grouped national scan | 16.617 ms | 32.659 ms |
+| Indexed Massachusetts lookup | 11.907 ms | 39.869 ms |
+| Grouped national scan | 16.455 ms | 24.921 ms |
 
 These measurements are for reproducibility and regression detection, not
 production service-level guarantees.

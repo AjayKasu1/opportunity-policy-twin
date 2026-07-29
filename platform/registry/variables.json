@@ -4,7 +4,7 @@
     "columns": 65,
     "name": "tract_outcomes_simple",
     "sha256": "d246a041179cac832983f1814725e91c8f99adc41d31b06ee3ac9b4f662be10b",
-    "url": "https://opportunityinsights.org/wp-content/uploads/2018/10/tract_outcomes_simple.csv",
+    "url": "https://www2.census.gov/ces/opportunity/tract_outcomes_simple.csv",
     "vintage": "2018-10"
   },
   "summary": {

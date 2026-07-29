@@ -40,13 +40,13 @@ depend on persistent DuckDB VSS indexes or a hosted vector database.
 Python 3.11+ is required.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r platform/requirements.txt
 make all
 ```
 
-`make all`:
+`make all` first creates or updates `.venv` and installs the pinned requirements.
+`make install` can run that bootstrap step by itself.
+
+The full target then:
 
 1. downloads the four public files in `platform/registry/sources.json`;
 2. verifies every SHA-256 before use;
@@ -118,12 +118,16 @@ The current national build from `tract_outcomes_simple.csv` produced:
 - 71,950 distinct census tracts;
 - 194 quarantined triplets;
 - 1,155,786 rows with complete uncertainty and provenance; and
-- 218,807 records below the demo disclosure threshold, filtered before query
-  results are created.
+- 936,979 rows exposed by `safe_estimates` after applying the demo `n >= 50`
+  threshold.
 
-On the build machine, the 30-iteration warm benchmark measured an 8.8 ms median
-for an indexed Massachusetts lookup and 16.6 ms for a grouped national scan.
-These are machine-specific observations, not service-level guarantees.
+The remaining 218,807 valid records stay in the base `estimates` table for
+all-row quality and provenance audits, but the query compiler cannot retrieve
+them through `safe_estimates`.
+
+On the build machine, the 30-iteration warm benchmark measured an 11.907 ms
+median for an indexed Massachusetts lookup and 16.455 ms for a grouped national
+scan. These are machine-specific observations, not service-level guarantees.
 
 See [`docs/DATA.md`](../docs/DATA.md) for the data report and
 [`METHODOLOGY.md`](../METHODOLOGY.md) for the design rationale and statistical

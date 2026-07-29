@@ -59,10 +59,13 @@ def build_public_catalog(
             """
         ).fetchone()
         estimate_rows = connection.execute(
-            "SELECT count(*) FROM safe_estimates"
+            "SELECT count(*) FROM estimates"
         ).fetchone()[0]
         geographies = connection.execute(
-            "SELECT count(DISTINCT geo_id) FROM safe_estimates"
+            "SELECT count(DISTINCT geo_id) FROM estimates"
+        ).fetchone()[0]
+        query_eligible_rows = connection.execute(
+            "SELECT count(*) FROM safe_estimates"
         ).fetchone()[0]
         quarantine_rows = connection.execute(
             "SELECT count(*) FROM quarantined_estimates"
@@ -113,6 +116,7 @@ def build_public_catalog(
             "sourceRows": int(source[4]),
             "sourceColumns": int(source[5]),
             "estimateRows": int(estimate_rows),
+            "queryEligibleRows": int(query_eligible_rows),
             "quarantinedRows": int(quarantine_rows),
             "geographies": int(geographies),
             "variables": len(complete),
