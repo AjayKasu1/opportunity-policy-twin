@@ -12,6 +12,7 @@ import {
   type Tract,
 } from "./atlasManifest";
 import { DataEngineLab } from "./DataEngineLab";
+import { PolicySpace } from "./PolicySpace";
 type Design = "randomized" | "stepped" | "matched";
 type TargetMode = "connection" | "atlas";
 
@@ -326,41 +327,11 @@ export function OpportunityTwin() {
             </div>
           </div>
 
-          <div className="hero-visual" aria-label="Abstract policy frontier">
-            <div className="coordinate-grid">
-              <div className="frontier-curve" />
-              <div className="frontier-node node-one">
-                <span>MOVE</span>
-              </div>
-              <div className="frontier-node node-two">
-                <span>MAKE</span>
-              </div>
-              <div className="frontier-node node-three">
-                <span>MEASURE</span>
-              </div>
-              {Array.from({ length: 18 }).map((_, index) => (
-                <i
-                  className="data-speck"
-                  key={index}
-                  style={
-                    {
-                      "--x": `${10 + ((index * 37) % 80)}%`,
-                      "--y": `${12 + ((index * 23) % 73)}%`,
-                    } as React.CSSProperties
-                  }
-                />
-              ))}
-              <p className="axis-y">confidence-adjusted reach</p>
-              <p className="axis-x">policy commitment →</p>
-            </div>
-            <div className="visual-caption">
-              <span>Policy frontier / 01</span>
-              <p>
-                The optimum is a research question,
-                <br />
-                not a dashboard default.
-              </p>
-            </div>
+          <div
+            className="hero-visual"
+            aria-label="Interactive conceptual policy space"
+          >
+            <PolicySpace />
           </div>
         </section>
 

@@ -33,6 +33,11 @@ test("renders the complete policy product with production metadata", async () =>
   const html = await response.text();
   assert.match(html, /<title>Opportunity Policy Twin<\/title>/i);
   assert.match(html, /Evidence before/);
+  assert.match(html, /Interactive conceptual policy space/);
+  assert.match(html, /Illustrative only/);
+  assert.match(html, /Help families move/);
+  assert.match(html, /Create opportunity in place/);
+  assert.match(html, /Build credible evaluation/);
   assert.match(html, /Build the policy portfolio/);
   assert.match(html, /Interrogate the priority frontier/);
   assert.match(html, /2026 connection candidates/);
