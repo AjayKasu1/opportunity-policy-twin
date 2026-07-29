@@ -101,6 +101,18 @@ npm install
 npm run dev
 ```
 
+Deploy to Cloudflare Workers:
+
+```bash
+npm run build
+npx wrangler deploy
+```
+
+For Cloudflare Workers Builds, keep the root directory as `/`, the build command
+as `npm run build`, and the deploy command as `npx wrangler deploy`. The
+repository pins npm 10.9.2 to match the Workers build image and commits the
+Wrangler configuration and generated binding types used by the Worker.
+
 Build the complete national analytical subsystem:
 
 ```bash

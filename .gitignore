@@ -30,6 +30,7 @@ __pycache__/
 # misc
 .DS_Store
 *.pem
+*.cpuprofile
 
 # debug
 npm-debug.log*
@@ -48,6 +49,7 @@ yarn-error.log*
 
 # typescript
 next-env.d.ts
+*.tsbuildinfo
 /dist/
 /.wrangler/
 /outputs/
