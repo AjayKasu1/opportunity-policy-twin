@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0.0",
+  "baselines": [
+    {
+      "label": "pre_tuning_v2",
+      "commit": "28f465f",
+      "corpusVersion": "2.0.0",
+      "promptVersion": "claim-compiler-v2",
+      "providerId": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "measuredAt": "2026-07-30T09:30:51.489Z",
+      "translationAccuracy": {
+        "correct": 37,
+        "denominator": 40,
+        "value": 0.925
+      },
+      "clarificationRate": {
+        "clarifications": 10,
+        "denominator": 48,
+        "value": 0.20833333333333334
+      },
+      "expectedClarificationReasonAccuracy": {
+        "correct": 7,
+        "denominator": 8,
+        "value": 0.875
+      },
+      "note": "Clean pre-v3-tuning measurement. The complete per-case artifact is preserved in git commit 28f465f."
+    }
+  ]
+}

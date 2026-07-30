@@ -308,7 +308,7 @@ translation digest and provider token usage. Exact replay begins only at:
 \]
 
 The replaceable provider adapter currently uses Groq model
-`openai/gpt-oss-120b`, prompt version `claim-compiler-v2`,
+`openai/gpt-oss-120b`, prompt version `claim-compiler-v3`,
 `reasoning_effort = low`, and a 512-token completion cap. The stable system
 prefix contains the reviewed 24-variable registry as metadata only. The user's
 sentence is the final message so Groq's automatic exact-prefix cache can reuse
@@ -354,18 +354,35 @@ The versioned ground-truth corpus contains 48 hand-labeled utterances:
 - 40 have an exact ClaimSpec target;
 - 8 should request clarification.
 
-Translation accuracy is exact structural equality over the 40 ClaimSpec cases.
-Clarification rate is the number of model clarification responses over all 48
-cases. Both metrics are reported with denominators. A complete Groq run on July
-30, 2026 bound corpus `2.0.0`, prompt `claim-compiler-v2`, the requested model,
-and the observed model in one result artifact. It recorded 37/40 exact
-ClaimSpecs, 38/40 compile coverage, 10/48 clarifications, and 7/8 exact
-clarification reasons. All 8 intended ambiguous cases received a clarification.
-The artifact retains every expected and actual output, translation digest, and
-token count. This is a small development evaluation and a single
-non-deterministic run, not an unbiased estimate of general model accuracy. CI
-validates the corpus and denominators; it does not substitute fixture validation
-for model evaluation.
+Translation accuracy is exact structural equality over complete ClaimSpec
+cases. Clarification rate is the number of model clarification responses over
+all cases. Every metric retains its denominator.
+
+Three results are kept distinct:
+
+- The clean pre-tuning prompt-v2 baseline is preserved in commit `28f465f`. It
+  recorded 37/40 exact ClaimSpecs on corpus v2.
+- Prompt v3 recorded 35/40 exact ClaimSpecs on the 48-case corpus v3. This is
+  labeled `tuned_regression` because predecessor failures informed the prompt.
+- Holdout v1 was authored in commit `9f6fddd`, after prompt v3 was frozen in
+  commit `865b677`. Prompt v3 recorded 8/11 exact ClaimSpecs. All 4 ambiguous
+  cases received the expected clarification reason, while 3 complete claims
+  were over-clarified.
+
+The held-out estimate is 14.8 percentage points below the tuned regression
+score. The prompt and holdout remain frozen after measurement. The holdout is
+uncontaminated by output-driven prompt tuning, but it remains a small
+hand-authored set rather than a random sample of user traffic. Each result is
+one non-deterministic run.
+
+The result artifacts bind the evaluator, corpus or holdout, prompt, requested
+model, and observed model versions. They retain every expected and actual
+output, translation digest, and available token count. Two regression outputs
+passed the strict generated JSON schema but failed deterministic semantic
+ClaimSpec validation; they count as incorrect translations. Their provider
+usage was unavailable, so the regression token aggregate is explicitly marked
+incomplete. CI validates fixtures and denominators; it does not substitute
+fixture validation for model evaluation.
 
 Variable discovery does not embed numeric rows. It indexes registry descriptions
 with BM25 and a local TF-IDF/truncated-SVD dense representation, then combines

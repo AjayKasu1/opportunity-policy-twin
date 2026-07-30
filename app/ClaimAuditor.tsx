@@ -1,7 +1,13 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import compilerBaselines from
+  "../platform/evals/claim_compiler_baselines.json";
 import compilerEvaluation from "../platform/evals/claim_compiler_results.json";
+import compilerHoldout from
+  "../platform/evals/claim_compiler_holdout_results.json";
+
+const compilerV2Baseline = compilerBaselines.baselines[0];
 
 type ClaimCatalogVariable = {
   key: string;
@@ -422,7 +428,32 @@ export function ClaimAuditor({
           </p>
           <div className="compiler-eval-strip">
             <div>
-              <span>Exact-spec accuracy</span>
+              <span>Held-out exact</span>
+              <strong>
+                {compilerHoldout.translationAccuracy.measured
+                  ? `${Math.round(compilerHoldout.translationAccuracy.value * 100)}%`
+                  : "Pending"}
+              </strong>
+              <small>
+                {compilerHoldout.translationAccuracy.correct}/
+                {compilerHoldout.translationAccuracy.denominator} exact ·{" "}
+                {
+                  compilerHoldout.expectedClarificationReasonAccuracy
+                    .correct
+                }
+                /
+                {
+                  compilerHoldout.expectedClarificationReasonAccuracy
+                    .denominator
+                }{" "}
+                ambiguity checks ·{" "}
+                {compilerHoldout.compileCoverage.denominator -
+                  compilerHoldout.compileCoverage.compiled}{" "}
+                over-clarified
+              </small>
+            </div>
+            <div>
+              <span>Tuned regression</span>
               <strong>
                 {compilerEvaluation.translationAccuracy.measured
                   ? `${Math.round(compilerEvaluation.translationAccuracy.value * 100)}%`
@@ -430,25 +461,23 @@ export function ClaimAuditor({
               </strong>
               <small>
                 {compilerEvaluation.translationAccuracy.correct}/
-                {compilerEvaluation.translationAccuracy.denominator} measured
+                {compilerEvaluation.translationAccuracy.denominator} exact ·{" "}
+                prompt v3
               </small>
             </div>
             <div>
-              <span>Clarification rate</span>
+              <span>Pre-tuning baseline</span>
               <strong>
-                {compilerEvaluation.clarificationRate.measured
-                  ? `${Math.round(compilerEvaluation.clarificationRate.value * 100)}%`
-                  : "Pending"}
+                {Math.round(
+                  compilerV2Baseline.translationAccuracy.value * 100,
+                )}
+                %
               </strong>
               <small>
-                {compilerEvaluation.clarificationRate.clarifications}/
-                {compilerEvaluation.clarificationRate.denominator} measured
+                {compilerV2Baseline.translationAccuracy.correct}/
+                {compilerV2Baseline.translationAccuracy.denominator} exact ·{" "}
+                prompt v2
               </small>
-            </div>
-            <div>
-              <span>Ground truth</span>
-              <strong>{compilerEvaluation.groundTruthCases}</strong>
-              <small>hand-labeled utterances</small>
             </div>
           </div>
         </div>

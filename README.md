@@ -87,11 +87,13 @@ statistical, disclosure, evaluation, and deployment boundaries.
   exactness, 22 shared policy cases, and 7 shared claim cases. Twenty-one of the
   policy cases are expected refusals. A separate Claim Compiler corpus contains
   48 hand-labeled utterances, including 40 exact ClaimSpec targets and 8
-  expected clarifications. One complete Groq run of prompt v2 on corpus v2
-  recorded 37/40 exact ClaimSpecs, compiled 38/40 complete claims, and requested
-  clarification on 10/48 inputs. All 8 intended ambiguous cases were clarified;
-  the expected clarification reason matched 7/8. Every output and denominator
-  is committed in `platform/evals/claim_compiler_results.json`.
+  expected clarifications. The clean pre-tuning v2 baseline recorded 37/40 exact
+  ClaimSpecs. Prompt v3 recorded 35/40 on that now-tuned regression corpus and
+  8/11 exact ClaimSpecs on a separately versioned holdout authored only after
+  the v3 prompt was frozen in commit `865b677`. All 4 ambiguous holdout cases
+  received the expected clarification reason; 3 of 11 complete holdout claims
+  were over-clarified. The regression, holdout, baseline, outputs, and
+  denominators are committed separately under `platform/evals/`.
 
 ## Reproduce the data
 

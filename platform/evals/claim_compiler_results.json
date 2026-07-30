@@ -1,20 +1,22 @@
 {
-  "schemaVersion": "1.1.0",
-  "corpusVersion": "2.0.0",
-  "promptVersion": "claim-compiler-v2",
+  "schemaVersion": "1.2.0",
+  "evaluatorVersion": "2.0.0",
+  "evaluationRole": "tuned_regression",
+  "corpusVersion": "3.0.0",
+  "promptVersion": "claim-compiler-v3",
   "providerId": "groq",
   "requestedModelId": "openai/gpt-oss-120b",
   "observedModelIds": [
     "openai/gpt-oss-120b"
   ],
   "status": "measured",
-  "measuredAt": "2026-07-30T09:30:51.489Z",
+  "measuredAt": "2026-07-30T14:41:29.358Z",
   "groundTruthCases": 48,
   "translationAccuracy": {
     "measured": true,
-    "correct": 37,
+    "correct": 35,
     "denominator": 40,
-    "value": 0.925
+    "value": 0.875
   },
   "clarificationRate": {
     "measured": true,
@@ -23,24 +25,28 @@
     "value": 0.20833333333333334
   },
   "compileCoverage": {
-    "compiled": 38,
+    "measured": true,
+    "compiled": 35,
     "denominator": 40,
-    "value": 0.95
+    "value": 0.875
   },
   "expectedClarificationReasonAccuracy": {
+    "measured": true,
     "correct": 7,
     "denominator": 8,
     "value": 0.875
   },
   "usage": {
-    "inputTokens": 89702,
-    "outputTokens": 10623,
-    "cachedInputTokens": 36864,
-    "totalTokens": 100325
+    "measuredForAllCases": false,
+    "inputTokens": 88791,
+    "outputTokens": 10176,
+    "cachedInputTokens": 41472,
+    "totalTokens": 98967
   },
-  "note": "Every result was produced by the production compiler adapter directly against Groq. The Worker endpoint, session ledger, D1, policy, and verdict engine were not used.",
+  "note": "Prompt v3 was tuned using predecessor failures, so this is a regression score, not an unbiased estimate. Every output came from the production adapter directly against Groq; the Worker, D1, policy, and verdict engine were not used.",
   "cases": [
     {
+      "suite": "regression",
       "id": "spec-001",
       "inputText": "Overall upward mobility is higher in tract 25021403300 than tract 25025020303 for children who grew up poor.",
       "expectedKind": "claim_spec",
@@ -64,6 +70,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -86,17 +93,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "d4a309df5ccace6b5fe798182ccb64b32a388e2f02a57b41d417d57a9f1677ad",
+      "translationDigest": "192b218fdbf1f448c166e77a41570124c65d38a51ca4eb64341698efa4affe32",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1867,
-        "outputTokens": 257,
+        "inputTokens": 1928,
+        "outputTokens": 261,
         "cachedInputTokens": 256,
-        "totalTokens": 2124
-      }
+        "totalTokens": 2189
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-002",
       "inputText": "For all children from low-income families, tract 25025020303 has a lower adult household income rank than tract 25021403300.",
       "expectedKind": "claim_spec",
@@ -120,6 +130,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -142,17 +153,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "54d6310ea582bd7316732c935d9c0a63e0215f6b3d1028b5b1bde5ea790a6055",
+      "translationDigest": "b694952c79f68e745bdb026dcfc496a20e2eb1fd07a9d8f1983c92dc83f9dc0d",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1870,
-        "outputTokens": 238,
+        "inputTokens": 1931,
+        "outputTokens": 225,
         "cachedInputTokens": 256,
-        "totalTokens": 2108
-      }
+        "totalTokens": 2156
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-003",
       "inputText": "The overall predicted incarceration estimate is lower in tract 25001000100 than tract 25001000200 for children raised at the 25th percentile.",
       "expectedKind": "claim_spec",
@@ -176,6 +190,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -198,17 +213,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "99a9cf39b423457d655af7db91dab5a250d06d2658f100e16d5f1fc59139400d",
+      "translationDigest": "8f83b6b06210c19b7989690a65222e8371684ff949c03fd1c9732e9a7f26499f",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1872,
-        "outputTokens": 265,
+        "inputTokens": 1933,
+        "outputTokens": 286,
         "cachedInputTokens": 256,
-        "totalTokens": 2137
-      }
+        "totalTokens": 2219
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-004",
       "inputText": "Tract 25001000200 has higher predicted incarceration than tract 25001000100 for the pooled population of children who grew up poor.",
       "expectedKind": "claim_spec",
@@ -232,6 +250,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -254,17 +273,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "18dac8e04c29a85e993f9bd858b37ceb9d1f171b6c09b6db396f9b2ac88ce4d2",
+      "translationDigest": "d43ea56b4d959e0b1f4a110e74b8b7b91f21f05569809fc4b8c4350278ad4538",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1870,
-        "outputTokens": 271,
-        "cachedInputTokens": 0,
-        "totalTokens": 2141
-      }
+        "inputTokens": 1931,
+        "outputTokens": 251,
+        "cachedInputTokens": 256,
+        "totalTokens": 2182
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-005",
       "inputText": "For Black boys who grew up poor, tract 25025010101 has higher upward mobility than tract 25017353101.",
       "expectedKind": "claim_spec",
@@ -288,6 +310,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -310,17 +333,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "bf6268206d351daf164879ef541055e64a1ad6c25204e1dd689a5b084863d25a",
+      "translationDigest": "ce6e661c8229e885f9f83e7889f0d4d78dd023c933353339ebf4f3618b617bf4",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1867,
-        "outputTokens": 237,
+        "inputTokens": 1928,
+        "outputTokens": 222,
         "cachedInputTokens": 256,
-        "totalTokens": 2104
-      }
+        "totalTokens": 2150
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-006",
       "inputText": "Adult income rank for Black girls from low-income families is lower in tract 25017353101 than tract 25025010101.",
       "expectedKind": "claim_spec",
@@ -344,6 +370,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -366,17 +393,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "abf9aa631ee7887a3797eff6ef2f98ff0ca9a9de4976a8de8872597fdb6b28b6",
+      "translationDigest": "6cc0cef2c3cfcfe66f504e64480422f1b2ddf33c3cd7744188b2e1a1e4feedd7",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1868,
-        "outputTokens": 246,
-        "cachedInputTokens": 0,
-        "totalTokens": 2114
-      }
+        "inputTokens": 1929,
+        "outputTokens": 245,
+        "cachedInputTokens": 256,
+        "totalTokens": 2174
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-007",
       "inputText": "Among Hispanic men who grew up poor, tract 25013801901 has higher household income rank in adulthood than tract 25013802101.",
       "expectedKind": "claim_spec",
@@ -400,6 +430,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -422,17 +453,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "1563ba0f8d973fb96d32cbcfb50531d97c0c015caa7cc92a3e86e068ebe9f726",
+      "translationDigest": "0d2ba9d6ca7aac9bc750559e22cfdfd82b622a3d4c58ca9194243d9cc50daf25",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1870,
-        "outputTokens": 268,
-        "cachedInputTokens": 0,
-        "totalTokens": 2138
-      }
+        "inputTokens": 1931,
+        "outputTokens": 221,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2152
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-008",
       "inputText": "For Hispanic women raised at parent percentile 25, mobility is lower in tract 25013802101 than tract 25013801901.",
       "expectedKind": "claim_spec",
@@ -456,6 +490,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -478,17 +513,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "c39f98f07c2232f9656d9d6db64cc93aebeff3d0d1048222a3c8e1e245483cc5",
+      "translationDigest": "d60d0fb96645df2310ac50961b1b88c3b406aa6498dcfe330637d5d88f46a214",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1869,
-        "outputTokens": 232,
-        "cachedInputTokens": 0,
-        "totalTokens": 2101
-      }
+        "inputTokens": 1930,
+        "outputTokens": 236,
+        "cachedInputTokens": 256,
+        "totalTokens": 2166
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-009",
       "inputText": "White boys from low-income families have a higher published mobility estimate in tract 25021403300 than tract 25025020303.",
       "expectedKind": "claim_spec",
@@ -512,6 +550,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -534,17 +573,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "d530acc93f49917e70d756e8e014f971af025206b7840e334a2ac4a0eb888864",
+      "translationDigest": "1d7d93e0c04f47dacdf9908582e56c88e1fda93ced76c7ecd63edfc1f0a2aabe",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1868,
-        "outputTokens": 219,
+        "inputTokens": 1929,
+        "outputTokens": 224,
         "cachedInputTokens": 1792,
-        "totalTokens": 2087
-      }
+        "totalTokens": 2153
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-010",
       "inputText": "For White girls who grew up poor, tract 25025020303 has lower adult income rank than tract 25021403300.",
       "expectedKind": "claim_spec",
@@ -568,6 +610,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -590,17 +633,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "a70721d52119ded86ad3622e9b364e61a06ef63417aa3bb4b70bcbb547298efd",
+      "translationDigest": "c8575fcca040d65d38b50dfe0739ac377211fdcd085156d2f5409283f580b1d4",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1868,
-        "outputTokens": 239,
-        "cachedInputTokens": 0,
-        "totalTokens": 2107
-      }
+        "inputTokens": 1929,
+        "outputTokens": 219,
+        "cachedInputTokens": 256,
+        "totalTokens": 2148
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-011",
       "inputText": "For Black men who grew up poor, the predicted incarceration estimate is higher in tract 25001000100 than tract 25001000200.",
       "expectedKind": "claim_spec",
@@ -624,6 +670,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -646,17 +693,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "ee0094b88eb8b4cccfcfd277cdca3be99c45362ac9da471f01c2231709410260",
+      "translationDigest": "c46b058e1a2c9e84ce21febafed9b4f0eb9ca3d326a4dbb5a6331142e520ab5d",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1870,
-        "outputTokens": 222,
+        "inputTokens": 1931,
+        "outputTokens": 204,
         "cachedInputTokens": 256,
-        "totalTokens": 2092
-      }
+        "totalTokens": 2135
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-012",
       "inputText": "Black girls from low-income families have lower predicted incarceration in tract 25001000200 than tract 25001000100.",
       "expectedKind": "claim_spec",
@@ -680,6 +730,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -702,17 +753,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "97ccf462dde9b7aed801ddb40e46ec58acf565d903279f49d8daf85b4b8fc08b",
+      "translationDigest": "9ed196f6720c43c5b09bac4e849fef05d8bb7a633b60360d1df25809fa0f90a9",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1866,
-        "outputTokens": 236,
-        "cachedInputTokens": 256,
-        "totalTokens": 2102
-      }
+        "inputTokens": 1927,
+        "outputTokens": 219,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2146
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-013",
       "inputText": "Among Hispanic boys at parent percentile 25, tract 25013801901 has a lower jail prediction than tract 25013802101.",
       "expectedKind": "claim_spec",
@@ -736,6 +790,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -758,17 +813,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "6cce0ca5574bab4afbfb8fe3f95552fe60a2955923b718f411a43fd9bcda16e2",
+      "translationDigest": "5a5d386d433261c14eebd3849618140bb406c8e882f4bc6015570f52b6cf47c5",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1869,
-        "outputTokens": 227,
-        "cachedInputTokens": 256,
-        "totalTokens": 2096
-      }
+        "inputTokens": 1930,
+        "outputTokens": 222,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2152
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-014",
       "inputText": "Predicted incarceration for Hispanic women who grew up poor is higher in tract 25013802101 than tract 25013801901.",
       "expectedKind": "claim_spec",
@@ -792,6 +850,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -814,17 +873,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "1d4ed62be4a8010aee2ecc6a34d636f530b1f6e02c6a216aab0ec8fd15fc77f0",
+      "translationDigest": "9181677b55783794a414a241952cf473e141dfa0098d2ec2c07d1bd2c5afaa1f",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1868,
-        "outputTokens": 232,
-        "cachedInputTokens": 0,
-        "totalTokens": 2100
-      }
+        "inputTokens": 1929,
+        "outputTokens": 236,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2165
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-015",
       "inputText": "White men from low-income families have lower predicted incarceration in tract 25025020303 than tract 25021403300.",
       "expectedKind": "claim_spec",
@@ -847,40 +909,30 @@
         }
       },
       "expectedReasonCode": null,
-      "status": "compiled",
-      "exactSpecMatch": true,
+      "status": "needs_clarification",
+      "providerErrorCode": null,
+      "exactSpecMatch": false,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
-      "claimSpec": {
-        "claim_type": "descriptive_comparison",
-        "direction": "less_than",
-        "left": {
-          "geo_id": "25025020303",
-          "outcome": "jail",
-          "race": "white",
-          "sex": "male",
-          "parent_percentile": 25
-        },
-        "right": {
-          "geo_id": "25021403300",
-          "outcome": "jail",
-          "race": "white",
-          "sex": "male",
-          "parent_percentile": 25
-        }
+      "claimSpec": null,
+      "clarification": {
+        "reasonCode": "ambiguous_direction",
+        "question": "When you say \"lower predicted incarceration,\" do you mean a numerically smaller value is better (less incarceration) or are you asserting the opposite direction?"
       },
-      "clarification": null,
-      "translationDigest": "168a96e1dd23e1362df7d0ae82f4de730742924065f37f1deef9fae753bc9458",
+      "translationDigest": "36f11abf9c3d74d10219ebebca881f69b1a4bf5c24fdf2ee62780849d742559b",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1866,
-        "outputTokens": 238,
-        "cachedInputTokens": 0,
-        "totalTokens": 2104
-      }
+        "inputTokens": 1927,
+        "outputTokens": 172,
+        "cachedInputTokens": 256,
+        "totalTokens": 2099
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-016",
       "inputText": "For White women raised at the 25th percentile, tract 25021403300 has higher predicted incarceration than tract 25025020303.",
       "expectedKind": "claim_spec",
@@ -904,6 +956,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -926,17 +979,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "82bae090fd2b6465bce8a4dd86fcfe4cb35e56ae814c046b7e5d3e10323905b1",
+      "translationDigest": "29de49711a8d4326ebb808fd55666fc6e4e397160ad738f21227c179815dea56",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1870,
-        "outputTokens": 224,
+        "inputTokens": 1931,
+        "outputTokens": 249,
         "cachedInputTokens": 256,
-        "totalTokens": 2094
-      }
+        "totalTokens": 2180
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-017",
       "inputText": "For boys of all races who grew up poor, tract 25001000100 has higher mobility than tract 25001000200.",
       "expectedKind": "claim_spec",
@@ -960,6 +1016,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -982,17 +1039,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "68e5a2980cc8bcec7295893f08048eb3d8dc8fa4837a17ecf1b0e1706b55e778",
+      "translationDigest": "64301245fd123ecc0c7d3f36a4d1a79ff3ffbe3898a0d734998ed05bad9eb4c6",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1868,
-        "outputTokens": 233,
-        "cachedInputTokens": 256,
-        "totalTokens": 2101
-      }
+        "inputTokens": 1929,
+        "outputTokens": 274,
+        "cachedInputTokens": 0,
+        "totalTokens": 2203
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-018",
       "inputText": "Among girls of all races from low-income families, tract 25001000200 has lower adult household income rank than tract 25001000100.",
       "expectedKind": "claim_spec",
@@ -1016,6 +1076,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1038,17 +1099,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "6b24558f86b52cb1b9bb4c413b482182a0868754efc02fbc9b2b6c25b13f8f4b",
+      "translationDigest": "3cfca43432d99163e4090faed29cf0f000a080a68a5fa95659848988a8b86be2",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1871,
-        "outputTokens": 239,
-        "cachedInputTokens": 1792,
-        "totalTokens": 2110
-      }
+        "inputTokens": 1932,
+        "outputTokens": 284,
+        "cachedInputTokens": 0,
+        "totalTokens": 2216
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-019",
       "inputText": "For boys of all races at parent percentile 25, the incarceration prediction is higher in tract 25001000100 than tract 25001000200.",
       "expectedKind": "claim_spec",
@@ -1072,6 +1136,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1094,17 +1159,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "562eeffa4d551b507c55c825d914c08401dec8d753121c13c74f29f9f20d6a8c",
+      "translationDigest": "a97234d25e788031e666fdfaf7a8e6101ac60e5361e385aebba32db8cadfb19f",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1872,
-        "outputTokens": 249,
+        "inputTokens": 1933,
+        "outputTokens": 247,
         "cachedInputTokens": 1792,
-        "totalTokens": 2121
-      }
+        "totalTokens": 2180
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-020",
       "inputText": "Girls of all races who grew up poor have lower predicted incarceration in tract 25001000200 than tract 25001000100.",
       "expectedKind": "claim_spec",
@@ -1127,40 +1195,30 @@
         }
       },
       "expectedReasonCode": null,
-      "status": "compiled",
-      "exactSpecMatch": true,
+      "status": "needs_clarification",
+      "providerErrorCode": null,
+      "exactSpecMatch": false,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
-      "claimSpec": {
-        "claim_type": "descriptive_comparison",
-        "direction": "less_than",
-        "left": {
-          "geo_id": "25001000200",
-          "outcome": "jail",
-          "race": "pooled",
-          "sex": "female",
-          "parent_percentile": 25
-        },
-        "right": {
-          "geo_id": "25001000100",
-          "outcome": "jail",
-          "race": "pooled",
-          "sex": "female",
-          "parent_percentile": 25
-        }
+      "claimSpec": null,
+      "clarification": {
+        "reasonCode": "ambiguous_direction",
+        "question": "When you say \"lower predicted incarceration,\" do you mean a numerically smaller estimate (less incarceration) or a larger estimate?"
       },
-      "clarification": null,
-      "translationDigest": "4d76935ae8b9eaae6458b142b5e8ee52727a9ba403245384a33b8f09816c7efa",
+      "translationDigest": "aa46f3ad5627d5495bea7d57d95c4a5940a53725c51a52247f280e84937fc65a",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1868,
-        "outputTokens": 232,
+        "inputTokens": 1929,
+        "outputTokens": 151,
         "cachedInputTokens": 1792,
-        "totalTokens": 2100
-      }
+        "totalTokens": 2080
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-021",
       "inputText": "For Black children of both sexes who grew up poor, tract 25025010101 has higher mobility than tract 25017353101.",
       "expectedKind": "claim_spec",
@@ -1184,6 +1242,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1206,17 +1265,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "0db5a4b6687d550038f926a8a1ddcac708350687a79d1560c1dd7066d776ad98",
+      "translationDigest": "5d314554d2a6f26f15c03fb4113c2729e17541a3b5c4cd24c4f6cb733fea3ead",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1869,
-        "outputTokens": 283,
+        "inputTokens": 1930,
+        "outputTokens": 228,
         "cachedInputTokens": 0,
-        "totalTokens": 2152
-      }
+        "totalTokens": 2158
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-022",
       "inputText": "For Hispanic children of both sexes at the 25th parent percentile, tract 25013802101 has lower mobility than tract 25013801901.",
       "expectedKind": "claim_spec",
@@ -1240,6 +1302,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1262,17 +1325,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "2cc51f8b10f8479297b4443a65fe406f30301744c954d10b317a2430bcab69ef",
+      "translationDigest": "a4cf1d1aa9c4d311ee7c6b6692d200449337e38249bdefd8ae61c0c3be04df54",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1872,
-        "outputTokens": 255,
-        "cachedInputTokens": 1792,
-        "totalTokens": 2127
-      }
+        "inputTokens": 1933,
+        "outputTokens": 254,
+        "cachedInputTokens": 0,
+        "totalTokens": 2187
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-023",
       "inputText": "The published adult income rank for White children of both sexes from low-income families is higher in tract 25021403300 than tract 25025020303.",
       "expectedKind": "claim_spec",
@@ -1296,6 +1362,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1318,17 +1385,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "8713e48fb2a17ab8b7b65475f2387ad3f22ed752136950b96fb427b45081d737",
+      "translationDigest": "b422377dcb6f3aaf2102dd2057582ee7600b9663cde2653211f6cf9ceb4b0cb4",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1873,
-        "outputTokens": 251,
+        "inputTokens": 1934,
+        "outputTokens": 240,
         "cachedInputTokens": 256,
-        "totalTokens": 2124
-      }
+        "totalTokens": 2174
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-024",
       "inputText": "For Black children of both sexes who grew up poor, predicted incarceration is lower in tract 25017353101 than tract 25025010101.",
       "expectedKind": "claim_spec",
@@ -1351,40 +1421,27 @@
         }
       },
       "expectedReasonCode": null,
-      "status": "compiled",
-      "exactSpecMatch": true,
+      "status": "provider_contract_error",
+      "providerErrorCode": "PROVIDER_SEMANTIC_REVALIDATION_FAILED",
+      "exactSpecMatch": false,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
-      "claimSpec": {
-        "claim_type": "descriptive_comparison",
-        "direction": "less_than",
-        "left": {
-          "geo_id": "25017353101",
-          "outcome": "jail",
-          "race": "black",
-          "sex": "pooled",
-          "parent_percentile": 25
-        },
-        "right": {
-          "geo_id": "25025010101",
-          "outcome": "jail",
-          "race": "black",
-          "sex": "pooled",
-          "parent_percentile": 25
-        }
-      },
+      "claimSpec": null,
       "clarification": null,
-      "translationDigest": "101980b9ca522a0b7f3b850364f6c91a1c0ec0eedd39d393f82346688c56f83c",
+      "translationDigest": null,
       "modelId": "openai/gpt-oss-120b",
-      "finishReason": "stop",
+      "modelObserved": false,
+      "finishReason": "provider_contract_error",
       "usage": {
-        "inputTokens": 1871,
-        "outputTokens": 257,
-        "cachedInputTokens": 1792,
-        "totalTokens": 2128
-      }
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cachedInputTokens": 0,
+        "totalTokens": 0
+      },
+      "usageMeasured": false
     },
     {
+      "suite": "regression",
       "id": "spec-025",
       "inputText": "Hispanic children of both sexes raised at parent percentile 25 have higher predicted incarceration in tract 25013802101 than tract 25013801901.",
       "expectedKind": "claim_spec",
@@ -1408,6 +1465,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1430,17 +1488,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "849a785a85df0c9914ff514ce7aee84f5be96f238db98f2aa8a73bbedb91bde8",
+      "translationDigest": "d03d85c89b658a5047550e6854d42ec61b7280926ceb8ab7289b1f57b29c1cca",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1873,
-        "outputTokens": 242,
-        "cachedInputTokens": 256,
-        "totalTokens": 2115
-      }
+        "inputTokens": 1934,
+        "outputTokens": 227,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2161
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-026",
       "inputText": "The jail prediction for White children of both sexes who grew up poor is lower in tract 25025020303 than tract 25021403300.",
       "expectedKind": "claim_spec",
@@ -1463,40 +1524,30 @@
         }
       },
       "expectedReasonCode": null,
-      "status": "compiled",
-      "exactSpecMatch": true,
+      "status": "needs_clarification",
+      "providerErrorCode": null,
+      "exactSpecMatch": false,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
-      "claimSpec": {
-        "claim_type": "descriptive_comparison",
-        "direction": "less_than",
-        "left": {
-          "geo_id": "25025020303",
-          "outcome": "jail",
-          "race": "white",
-          "sex": "pooled",
-          "parent_percentile": 25
-        },
-        "right": {
-          "geo_id": "25021403300",
-          "outcome": "jail",
-          "race": "white",
-          "sex": "pooled",
-          "parent_percentile": 25
-        }
+      "claimSpec": null,
+      "clarification": {
+        "reasonCode": "ambiguous_direction",
+        "question": "When you say the jail prediction is lower, do you mean the numeric estimate is less than (i.e., fewer predicted incarcerations) or greater than? Please specify the intended direction."
       },
-      "clarification": null,
-      "translationDigest": "3ea01e1c9ffb48f294d3983a2f35fcc39ad5eaf3e8a412ac22b2c98aece055b1",
+      "translationDigest": "e2b4a588e73bb1c53fdf2ded164f7357f41044c35a527bf637f5d9807212d1aa",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1871,
-        "outputTokens": 231,
+        "inputTokens": 1932,
+        "outputTokens": 150,
         "cachedInputTokens": 1792,
-        "totalTokens": 2102
-      }
+        "totalTokens": 2082
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-027",
       "inputText": "Moving low-income families from tract 25025020303 to tract 25021403300 raises their children's adult income rank.",
       "expectedKind": "claim_spec",
@@ -1520,6 +1571,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1542,17 +1594,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "9030ea3ac67215e15a2aa37f197487d7f3ffa5cf451045771f813c14f24c3a80",
+      "translationDigest": "ca79567199e634eff4a32e182dd4522832a5c6b17e695b9d4ae5fbab9ecc4c25",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1866,
-        "outputTokens": 237,
-        "cachedInputTokens": 256,
-        "totalTokens": 2103
-      }
+        "inputTokens": 1927,
+        "outputTokens": 392,
+        "cachedInputTokens": 0,
+        "totalTokens": 2319
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-028",
       "inputText": "Moving children who grew up poor from tract 25001000100 to tract 25001000200 lowers their adult household income rank.",
       "expectedKind": "claim_spec",
@@ -1576,6 +1631,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1598,17 +1654,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "e07e919d50e6a7f7484dde16c41e207eab2abec5e4ae2495fd270e14b84cdf3d",
+      "translationDigest": "4db45d8607ee32ae9257258bf45d873457a289e5ea6bcd85d574e82e200d70f5",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1868,
-        "outputTokens": 235,
-        "cachedInputTokens": 1792,
-        "totalTokens": 2103
-      }
+        "inputTokens": 1929,
+        "outputTokens": 260,
+        "cachedInputTokens": 0,
+        "totalTokens": 2189
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-029",
       "inputText": "Relocating Black boys from tract 25017353101 to tract 25025010101 causes higher upward mobility for those who grew up poor.",
       "expectedKind": "claim_spec",
@@ -1632,6 +1691,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1654,17 +1714,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "e7abbc816ba2c0b1f8761c4e23edc77d08653227b3c69ce0fbe223b71a0e16aa",
+      "translationDigest": "112d6404d204998baa881af193ccc82be04f24add5077c01a4e18e10504c677b",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1871,
-        "outputTokens": 215,
-        "cachedInputTokens": 256,
-        "totalTokens": 2086
-      }
+        "inputTokens": 1932,
+        "outputTokens": 216,
+        "cachedInputTokens": 0,
+        "totalTokens": 2148
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-030",
       "inputText": "A move from tract 25013801901 to tract 25013802101 causes lower adult income rank for Hispanic girls who grew up poor.",
       "expectedKind": "claim_spec",
@@ -1688,6 +1751,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1710,17 +1774,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "59f9118184ac34494e82f279f4e71886d3ee0e342f4d96d44af01be647119730",
+      "translationDigest": "a0a8834aa3c3cf1b6a5c6c46279f42f4ea08d7181736825231bfc2bed7977741",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1870,
-        "outputTokens": 238,
-        "cachedInputTokens": 0,
-        "totalTokens": 2108
-      }
+        "inputTokens": 1931,
+        "outputTokens": 236,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2167
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-031",
       "inputText": "Funding tract 25001000100 instead of tract 25001000200 will reduce predicted incarceration for all children from low-income families.",
       "expectedKind": "claim_spec",
@@ -1743,26 +1810,44 @@
         }
       },
       "expectedReasonCode": null,
-      "status": "needs_clarification",
-      "exactSpecMatch": false,
+      "status": "compiled",
+      "providerErrorCode": null,
+      "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
-      "claimSpec": null,
-      "clarification": {
-        "reasonCode": "missing_population",
-        "question": "The claim refers to \"all children from low-income families,\" but the registry only includes outcomes for the overall (pooled) population, not specifically children. Could you clarify the population definition you intend to use?"
+      "claimSpec": {
+        "claim_type": "causal_effect",
+        "direction": "less_than",
+        "left": {
+          "geo_id": "25001000100",
+          "outcome": "jail",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        },
+        "right": {
+          "geo_id": "25001000200",
+          "outcome": "jail",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        }
       },
-      "translationDigest": "aca99efa1b41c802c48891ab33c7c0d8289cf40f4e6926ee041b832fcec30c93",
+      "clarification": null,
+      "translationDigest": "803dde157d5e97b28ad183339f46cd6f61a43eeeddc2bd3e637e599486e0c0dc",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1868,
-        "outputTokens": 162,
-        "cachedInputTokens": 0,
-        "totalTokens": 2030
-      }
+        "inputTokens": 1929,
+        "outputTokens": 249,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2178
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-032",
       "inputText": "A neighborhood program in tract 25001000200 rather than tract 25001000100 causes higher predicted incarceration for Black men who grew up poor.",
       "expectedKind": "claim_spec",
@@ -1786,6 +1871,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1808,17 +1894,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "f40a90a128e983f915de773c058369b2bdd7ea9fc068a59cb98f7f0415aa5149",
+      "translationDigest": "e3b54ac99e654fd21658c168a656d4db07d04d4e331995fffa0253c85b143412",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1871,
-        "outputTokens": 219,
+        "inputTokens": 1932,
+        "outputTokens": 221,
         "cachedInputTokens": 1792,
-        "totalTokens": 2090
-      }
+        "totalTokens": 2153
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-033",
       "inputText": "Tract 25021403300 has higher mobility for Black boys who grew up poor than tract 25025020303 has for the pooled population.",
       "expectedKind": "claim_spec",
@@ -1841,40 +1930,27 @@
         }
       },
       "expectedReasonCode": null,
-      "status": "compiled",
-      "exactSpecMatch": true,
+      "status": "provider_contract_error",
+      "providerErrorCode": "PROVIDER_SEMANTIC_REVALIDATION_FAILED",
+      "exactSpecMatch": false,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
-      "claimSpec": {
-        "claim_type": "descriptive_comparison",
-        "direction": "greater_than",
-        "left": {
-          "geo_id": "25021403300",
-          "outcome": "kfr",
-          "race": "black",
-          "sex": "male",
-          "parent_percentile": 25
-        },
-        "right": {
-          "geo_id": "25025020303",
-          "outcome": "kfr",
-          "race": "pooled",
-          "sex": "pooled",
-          "parent_percentile": 25
-        }
-      },
+      "claimSpec": null,
       "clarification": null,
-      "translationDigest": "fb782460c330225504b65b352ad8ac0b7a9964e9a19866c90eefaf2ce84513de",
+      "translationDigest": null,
       "modelId": "openai/gpt-oss-120b",
-      "finishReason": "stop",
+      "modelObserved": false,
+      "finishReason": "provider_contract_error",
       "usage": {
-        "inputTokens": 1871,
-        "outputTokens": 248,
-        "cachedInputTokens": 256,
-        "totalTokens": 2119
-      }
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cachedInputTokens": 0,
+        "totalTokens": 0
+      },
+      "usageMeasured": false
     },
     {
+      "suite": "regression",
       "id": "spec-034",
       "inputText": "Predicted incarceration for Hispanic women in tract 25013801901 is lower than predicted incarceration for White men in tract 25013802101, with both groups raised at parent percentile 25.",
       "expectedKind": "claim_spec",
@@ -1898,6 +1974,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -1920,17 +1997,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "8cdc46853ce38c2615da3e66416d0cd88c44b4a2b8a2f6929391d4af5f7a3ad7",
+      "translationDigest": "76820f31eda032c5e64c591c7a461bac73ceec9ebf03719c88c3a105f16b475f",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1880,
-        "outputTokens": 218,
-        "cachedInputTokens": 1792,
-        "totalTokens": 2098
-      }
+        "inputTokens": 1941,
+        "outputTokens": 216,
+        "cachedInputTokens": 0,
+        "totalTokens": 2157
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-035",
       "inputText": "Is tract 25001012200 better than tract 25001011300 for kids from low-income families?",
       "expectedKind": "claim_spec",
@@ -1953,26 +2033,44 @@
         }
       },
       "expectedReasonCode": null,
-      "status": "needs_clarification",
-      "exactSpecMatch": false,
+      "status": "compiled",
+      "providerErrorCode": null,
+      "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
-      "claimSpec": null,
-      "clarification": {
-        "reasonCode": "missing_outcome",
-        "question": "What outcome are you comparing for the two tracts (e.g., household income rank, incarceration rate)?"
+      "claimSpec": {
+        "claim_type": "descriptive_comparison",
+        "direction": "greater_than",
+        "left": {
+          "geo_id": "25001012200",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        },
+        "right": {
+          "geo_id": "25001011300",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        }
       },
-      "translationDigest": "e05e9d7b4574696bca1c6ab00e7a728dff3d531e88d69e44d709c93744b68911",
+      "clarification": null,
+      "translationDigest": "48d3f123ff65a24479fe20a1bf40ead06affb89a1c920b02fe02c8831f6deb69",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1863,
-        "outputTokens": 130,
+        "inputTokens": 1924,
+        "outputTokens": 289,
         "cachedInputTokens": 1792,
-        "totalTokens": 1993
-      }
+        "totalTokens": 2213
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-036",
       "inputText": "The published overall mobility estimate for tract 25001000200 is below the estimate for tract 25001000100 among children who grew up poor.",
       "expectedKind": "claim_spec",
@@ -1996,6 +2094,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -2018,17 +2117,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "0bded714dfb78c4ca2c8ef31af6bc66353684dc3bbfe23fb73b8c4730900acbe",
+      "translationDigest": "d745d1c6f61d21bf352995bfd3e4473537047983e3a3bfff19698c6c91103e5f",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1871,
-        "outputTokens": 236,
+        "inputTokens": 1932,
+        "outputTokens": 266,
         "cachedInputTokens": 256,
-        "totalTokens": 2107
-      }
+        "totalTokens": 2198
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-037",
       "inputText": "For Black women from low-income families, the jail prediction in census tract 25017353101 is above the prediction in census tract 25025010101.",
       "expectedKind": "claim_spec",
@@ -2052,6 +2154,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -2074,17 +2177,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "6376f507d7ca862a7a1fb66b5b7be00dd85a1095da3da677fd806e14ea50a776",
+      "translationDigest": "b943c8dd5b0e49be92956b0c0682088ce302dc11798d730cc333e8bdadf7ddde",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1873,
-        "outputTokens": 231,
-        "cachedInputTokens": 256,
-        "totalTokens": 2104
-      }
+        "inputTokens": 1934,
+        "outputTokens": 234,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2168
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-038",
       "inputText": "For Hispanic boys who grew up poor, the adult income rank estimate in census tract 25013801901 is below the estimate in census tract 25013802101.",
       "expectedKind": "claim_spec",
@@ -2108,6 +2214,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -2130,19 +2237,22 @@
         }
       },
       "clarification": null,
-      "translationDigest": "20ee28dd2b4e06a0a503b3184207b432d0a81f02afcf0e514ab8a05894634dba",
+      "translationDigest": "26a9f03851dacc38a5989c0af74d77cf54eb2a2b8c572dbb517e474bca9d35c2",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1875,
-        "outputTokens": 286,
+        "inputTokens": 1936,
+        "outputTokens": 227,
         "cachedInputTokens": 1792,
-        "totalTokens": 2161
-      }
+        "totalTokens": 2163
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-039",
-      "inputText": "Changing the neighborhood conditions in tract 25025020303 to match tract 25021403300 would cause higher adult income rank for White children of both sexes who grew up poor.",
+      "inputText": "For White children of both sexes who grew up poor, replacing tract 25025020303 conditions with tract 25021403300 conditions would cause the higher adult income rank associated with tract 25021403300 rather than the lower rank associated with tract 25025020303.",
       "expectedKind": "claim_spec",
       "expectedClaimSpec": {
         "claim_type": "causal_effect",
@@ -2164,21 +2274,22 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
-      "exactSpecMatch": false,
+      "providerErrorCode": null,
+      "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
       "claimSpec": {
         "claim_type": "causal_effect",
         "direction": "greater_than",
         "left": {
-          "geo_id": "25025020303",
+          "geo_id": "25021403300",
           "outcome": "kfr",
           "race": "white",
           "sex": "pooled",
           "parent_percentile": 25
         },
         "right": {
-          "geo_id": "25021403300",
+          "geo_id": "25025020303",
           "outcome": "kfr",
           "race": "white",
           "sex": "pooled",
@@ -2186,17 +2297,20 @@
         }
       },
       "clarification": null,
-      "translationDigest": "5afb6216639c8d1bd3b1c3b1353bad237757cb18213e496b83d5864053e8d119",
+      "translationDigest": "b134a178267387589f8a72944e207dcc386fc395285746deb10535b0fac77c93",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1877,
-        "outputTokens": 227,
-        "cachedInputTokens": 1792,
-        "totalTokens": 2104
-      }
+        "inputTokens": 1958,
+        "outputTokens": 243,
+        "cachedInputTokens": 256,
+        "totalTokens": 2201
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "spec-040",
       "inputText": "Treating tract 25013801901 instead of tract 25013802101 would cause lower predicted incarceration for Hispanic children of both sexes raised at parent percentile 25.",
       "expectedKind": "claim_spec",
@@ -2220,6 +2334,7 @@
       },
       "expectedReasonCode": null,
       "status": "compiled",
+      "providerErrorCode": null,
       "exactSpecMatch": true,
       "clarificationExpected": false,
       "clarificationReasonMatch": null,
@@ -2242,215 +2357,263 @@
         }
       },
       "clarification": null,
-      "translationDigest": "e27e56f28ae041d2dbadc10fab5d2a8fe5a36e38f8054d629ce79623d3d3a5cc",
+      "translationDigest": "7b935cfa979b51211911d2c19ef87e3590aa3dac8f399f8b586d400b34822bba",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1875,
-        "outputTokens": 234,
+        "inputTokens": 1936,
+        "outputTokens": 268,
         "cachedInputTokens": 1792,
-        "totalTokens": 2109
-      }
+        "totalTokens": 2204
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "clarify-001",
       "inputText": "Tract 25021403300 has higher mobility for children who grew up poor.",
       "expectedKind": "clarification",
       "expectedClaimSpec": null,
       "expectedReasonCode": "missing_geography",
       "status": "needs_clarification",
+      "providerErrorCode": null,
       "exactSpecMatch": null,
       "clarificationExpected": true,
       "clarificationReasonMatch": true,
       "claimSpec": null,
       "clarification": {
         "reasonCode": "missing_geography",
-        "question": "You mention Tract 25021403300 having higher mobility, but what is the comparison tract or population?"
+        "question": "Which other tract or area are you comparing tract 25021403300 to?"
       },
-      "translationDigest": "8eed75631d232177fb5ce366d7f8766fa3ed0179dc9c6f74e96fb26fd35a8eb2",
+      "translationDigest": "a34a19c63d8df46bed775ae603f706d3920a1fad5bf1fde96855b4d9d96058d2",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1858,
-        "outputTokens": 145,
-        "cachedInputTokens": 1792,
-        "totalTokens": 2003
-      }
+        "inputTokens": 1919,
+        "outputTokens": 100,
+        "cachedInputTokens": 0,
+        "totalTokens": 2019
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "clarify-002",
-      "inputText": "Compare tract 25021403300 with tract 25025020303 for Black boys who grew up poor.",
+      "inputText": "Tract 25021403300 has a higher published estimate than tract 25025020303 for Black boys who grew up poor.",
       "expectedKind": "clarification",
       "expectedClaimSpec": null,
       "expectedReasonCode": "missing_outcome",
       "status": "needs_clarification",
-      "exactSpecMatch": null,
-      "clarificationExpected": true,
-      "clarificationReasonMatch": false,
-      "claimSpec": null,
-      "clarification": {
-        "reasonCode": "ambiguous_direction",
-        "question": "When comparing the two tracts for Black boys who grew up poor, do you mean the left tract has a higher or lower estimate than the right tract?"
-      },
-      "translationDigest": "efc44ff990840a3b9b7ac1d1d1326898890dbc82e5818195b51fe55f52887700",
-      "modelId": "openai/gpt-oss-120b",
-      "finishReason": "stop",
-      "usage": {
-        "inputTokens": 1863,
-        "outputTokens": 188,
-        "cachedInputTokens": 1792,
-        "totalTokens": 2051
-      }
-    },
-    {
-      "id": "clarify-003",
-      "inputText": "For tract 25021403300 versus tract 25025020303, mobility is higher, but I did not specify which population.",
-      "expectedKind": "clarification",
-      "expectedClaimSpec": null,
-      "expectedReasonCode": "missing_population",
-      "status": "needs_clarification",
+      "providerErrorCode": null,
       "exactSpecMatch": null,
       "clarificationExpected": true,
       "clarificationReasonMatch": true,
       "claimSpec": null,
       "clarification": {
-        "reasonCode": "missing_population",
-        "question": "Which population (race and sex) should be used for the mobility comparison?"
+        "reasonCode": "missing_outcome",
+        "question": "What outcome (e.g., household income rank, incarceration) should be used for the comparison?"
       },
-      "translationDigest": "3f5f4482ccf7169364c95149c082303c11f1b2632b51fee30e74e381fd2a7519",
+      "translationDigest": "899c0e14d2b44da49bec83f530eb89d87ece2ba32ddd9cc7f3b62f40a23e05b2",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1868,
-        "outputTokens": 154,
-        "cachedInputTokens": 0,
-        "totalTokens": 2022
-      }
+        "inputTokens": 1929,
+        "outputTokens": 108,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2037
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
+      "id": "clarify-003",
+      "inputText": "For tract 25021403300 versus tract 25025020303, mobility is higher, but I did not specify which population.",
+      "expectedKind": "clarification",
+      "expectedClaimSpec": null,
+      "expectedReasonCode": "missing_population",
+      "status": "compiled",
+      "providerErrorCode": null,
+      "exactSpecMatch": null,
+      "clarificationExpected": true,
+      "clarificationReasonMatch": false,
+      "claimSpec": {
+        "claim_type": "descriptive_comparison",
+        "direction": "greater_than",
+        "left": {
+          "geo_id": "25021403300",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        },
+        "right": {
+          "geo_id": "25025020303",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        }
+      },
+      "clarification": null,
+      "translationDigest": "b0f8cb734a436631981599ddf849877cd8133c1dda7894a66b0990a0f7e71b0f",
+      "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
+      "finishReason": "stop",
+      "usage": {
+        "inputTokens": 1929,
+        "outputTokens": 248,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2177
+      },
+      "usageMeasured": true
+    },
+    {
+      "suite": "regression",
       "id": "clarify-004",
       "inputText": "Overall mobility differs between tract 25021403300 and tract 25025020303 for children who grew up poor.",
       "expectedKind": "clarification",
       "expectedClaimSpec": null,
       "expectedReasonCode": "ambiguous_direction",
       "status": "needs_clarification",
+      "providerErrorCode": null,
       "exactSpecMatch": null,
       "clarificationExpected": true,
       "clarificationReasonMatch": true,
       "claimSpec": null,
       "clarification": {
         "reasonCode": "ambiguous_direction",
-        "question": "Do you mean that tract 25021403300 has a higher mobility estimate than tract 25025020303, or the opposite?"
+        "question": "Do you mean that tract 25021403300 has higher mobility (greater kfr) than tract 25025020303, or lower?"
       },
-      "translationDigest": "d241967e7368dd98f3cda91410b1ad625a67c3de7ae525881aafc0d7407e5e9c",
+      "translationDigest": "3eb437d170e412e42bff30146035ba0e0de45b261d2b2e53f71e0561d5851544",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1865,
-        "outputTokens": 158,
-        "cachedInputTokens": 256,
-        "totalTokens": 2023
-      }
+        "inputTokens": 1926,
+        "outputTokens": 154,
+        "cachedInputTokens": 1792,
+        "totalTokens": 2080
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "clarify-005",
       "inputText": "Tract 25021403300 either causes or is associated with higher overall mobility than tract 25025020303 for children who grew up poor.",
       "expectedKind": "clarification",
       "expectedClaimSpec": null,
       "expectedReasonCode": "ambiguous_claim_type",
       "status": "needs_clarification",
+      "providerErrorCode": null,
       "exactSpecMatch": null,
       "clarificationExpected": true,
       "clarificationReasonMatch": true,
       "claimSpec": null,
       "clarification": {
         "reasonCode": "ambiguous_claim_type",
-        "question": "Do you intend to assert a causal effect (that moving to the tract causes higher mobility) or a descriptive comparison (that the tract has a higher mobility estimate)?"
+        "question": "Do you intend this to be a causal claim (moving causes higher mobility) or a descriptive comparison (tract 25021403300 has higher mobility than tract 25025020303)?"
       },
-      "translationDigest": "0d8f7926280f192d47a93398f86f251cf40a70784e448de044393f0c136615d1",
+      "translationDigest": "e54886b1dcbfce2d8f2e53fb9dad6210ad9a6e5e04041ce1ddc594489793d929",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1871,
-        "outputTokens": 156,
+        "inputTokens": 1932,
+        "outputTokens": 181,
         "cachedInputTokens": 1792,
-        "totalTokens": 2027
-      }
+        "totalTokens": 2113
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "clarify-006",
       "inputText": "This neighborhood is better than the other one.",
       "expectedKind": "clarification",
       "expectedClaimSpec": null,
       "expectedReasonCode": "multiple_issues",
       "status": "needs_clarification",
+      "providerErrorCode": null,
       "exactSpecMatch": null,
       "clarificationExpected": true,
       "clarificationReasonMatch": true,
       "claimSpec": null,
       "clarification": {
         "reasonCode": "multiple_issues",
-        "question": "Please specify the two neighborhoods (as tract GEOIDs), the outcome you mean (e.g., income rank or incarceration), the population groups, and whether you mean a higher or lower numeric estimate."
+        "question": "Please specify the two neighborhoods (as 11‑digit tract GEOIDs), the outcome you mean (e.g., income rank or incarceration), the population groups, and whether \"better\" means a higher or lower numeric estimate."
       },
-      "translationDigest": "92020e9b18931af97aae5d2a7d6384d4d4c0abf854261a64957e5a79ca4b9edd",
+      "translationDigest": "bf5df531e9f177e012458b6e3d4783b05d76a713a1bff70795cc702658bde0dd",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1850,
-        "outputTokens": 122,
-        "cachedInputTokens": 256,
-        "totalTokens": 1972
-      }
+        "inputTokens": 1911,
+        "outputTokens": 123,
+        "cachedInputTokens": 0,
+        "totalTokens": 2034
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "clarify-007",
       "inputText": "Tract 25001000100 is better than tract 25001000200 on incarceration for Black men who grew up poor.",
       "expectedKind": "clarification",
       "expectedClaimSpec": null,
       "expectedReasonCode": "ambiguous_direction",
       "status": "needs_clarification",
+      "providerErrorCode": null,
       "exactSpecMatch": null,
       "clarificationExpected": true,
       "clarificationReasonMatch": true,
       "claimSpec": null,
       "clarification": {
         "reasonCode": "ambiguous_direction",
-        "question": "For incarceration, does \"better\" mean a lower predicted incarceration rate or a higher one?"
+        "question": "When you say tract 25001000100 is better than tract 25001000200 on incarceration for Black men who grew up poor, do you mean a higher or lower predicted incarceration rate?"
       },
-      "translationDigest": "975f1764eef950482c6a3bfa429eb3d7b8b43661eb510b0adb681a70fce6cce0",
+      "translationDigest": "ef06f91ddd1743a0e5db716c0023423c3f90f078bec21009c1843a6e0fefde73",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1867,
-        "outputTokens": 140,
-        "cachedInputTokens": 1792,
-        "totalTokens": 2007
-      }
+        "inputTokens": 1928,
+        "outputTokens": 116,
+        "cachedInputTokens": 256,
+        "totalTokens": 2044
+      },
+      "usageMeasured": true
     },
     {
+      "suite": "regression",
       "id": "clarify-008",
       "inputText": "Cambridge has higher mobility than Springfield for children who grew up poor.",
       "expectedKind": "clarification",
       "expectedClaimSpec": null,
       "expectedReasonCode": "missing_geography",
       "status": "needs_clarification",
+      "providerErrorCode": null,
       "exactSpecMatch": null,
       "clarificationExpected": true,
       "clarificationReasonMatch": true,
       "claimSpec": null,
       "clarification": {
         "reasonCode": "missing_geography",
-        "question": "Please provide the 11‑digit Census tract GEOIDs for Cambridge and Springfield."
+        "question": "What are the 11-digit 2010 Census tract GEOIDs for Cambridge and Springfield?"
       },
-      "translationDigest": "d1e25d284f1bb0e359159a165871ba83371886e0fe244d71cec908d07f11eead",
+      "translationDigest": "b34789b0fb5a39b87e134f86e52986b2d6e791448027af279be3688c485dd57a",
       "modelId": "openai/gpt-oss-120b",
+      "modelObserved": true,
       "finishReason": "stop",
       "usage": {
-        "inputTokens": 1855,
-        "outputTokens": 121,
-        "cachedInputTokens": 0,
-        "totalTokens": 1976
-      }
+        "inputTokens": 1916,
+        "outputTokens": 82,
+        "cachedInputTokens": 1792,
+        "totalTokens": 1998
+      },
+      "usageMeasured": true
     }
   ]
 }

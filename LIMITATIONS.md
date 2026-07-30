@@ -117,14 +117,21 @@ ClaimSpec is replayable. The receipt is not a durable provider audit log, an
 authenticity proof, or evidence that a human reviewed the draft correctly.
 
 The committed 48-case corpus is a small development evaluation, not an unbiased
-estimate of performance on arbitrary claims. One complete Groq run of prompt v2
-on corpus v2 recorded 37/40 exact ClaimSpecs and 10/48 clarifications. All 8
-intended ambiguous cases were clarified, and the expected clarification reason
-matched 7/8. The result is one non-deterministic model run after prompt tuning
-from a separate incomplete v1 diagnostic. It does not establish deployment-wide
-accuracy, subgroup fairness, robustness to paraphrase, or future model
-stability. Accuracy and clarification are always shown with denominators because
-accuracy alone can be inflated by excessive clarification.
+estimate of performance on arbitrary claims. The clean prompt-v2 baseline
+recorded 37/40 exact ClaimSpecs. After v3 tuning, the same regression corpus
+recorded 35/40. A 15-case holdout was authored only after prompt v3 was frozen
+in commit `865b677`; its 11 complete claims produced 8/11 exact ClaimSpecs. All
+4 ambiguous holdout cases received the expected clarification reason, while 3
+complete claims were over-clarified. The 14.8 percentage-point gap between the
+87.5% tuned regression score and 72.7% held-out score is reported rather than
+explained away. The holdout is untouched by prompt tuning, but it is still a
+small hand-authored set rather than a random sample of deployment traffic.
+
+These are individual non-deterministic model runs. They do not establish
+deployment-wide accuracy, subgroup fairness, robustness to paraphrase, or
+future model stability. The frozen prompt will not be tuned against holdout v1.
+Accuracy and clarification are always shown with denominators because accuracy
+alone can be inflated by excessive clarification.
 
 If the Groq key is absent, the provider refuses, the per-IP route limit is
 reached, or the daily model-call ceiling is exhausted, the app degrades to
@@ -174,8 +181,9 @@ The reported 100% values mean every case in this small, versioned fixture
 passed. They do not establish general natural-language accuracy, security,
 privacy compliance, fairness, or robustness to every future dataset or query.
 
-The Claim Compiler's 48-case corpus is reported separately. Its CI validation
-does not contribute to any 100% model-accuracy claim.
+The Claim Compiler's 48-case tuned regression corpus and 15-case frozen holdout
+are reported separately. Fixture validation in CI does not contribute to any
+model-accuracy claim.
 
 ## 8. Geography and time are constrained
 
