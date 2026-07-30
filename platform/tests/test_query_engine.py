@@ -44,6 +44,8 @@ class QueryEngineTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "ok")
         self.assertEqual(len(result["rows"]), 2)
+        self.assertRegex(result["queryDigest"], r"^[0-9a-f]{64}$")
+        self.assertNotIn("querySignature", result)
         for row in result["rows"]:
             self.assertIsNotNone(row["standard_error"])
             self.assertIsNotNone(row["cell_count"])

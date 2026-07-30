@@ -168,7 +168,7 @@ async function rateLimitKey(request: Request, sessionId: string | null) {
     .join("");
 }
 
-async function querySignature(spec: QuerySpec): Promise<string> {
+async function queryDigest(spec: QuerySpec): Promise<string> {
   const canonical = JSON.stringify({
     minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
     querySpec: spec,
@@ -334,7 +334,7 @@ async function handleQuery(
     return refusedResponse(contract.decision, requestId, 400);
   }
   const spec = contract.spec;
-  const signature = await querySignature(spec);
+  const digest = await queryDigest(spec);
   const preflight = validateQueryPolicy(spec);
   if (!preflight.allowed) {
     return refusedResponse(
@@ -343,7 +343,7 @@ async function handleQuery(
       200,
       {
         querySpec: spec,
-        querySignature: signature,
+        queryDigest: digest,
         audit: {
           minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
         },
@@ -365,7 +365,7 @@ async function handleQuery(
       429,
       {
         querySpec: spec,
-        querySignature: signature,
+        queryDigest: digest,
         audit: {
           minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
           sessionQueries: session.count,
@@ -390,7 +390,7 @@ async function handleQuery(
             "The requested outcome and subgroup combination is not in the reviewed registry.",
         },
         querySpec: spec,
-        querySignature: signature,
+        queryDigest: digest,
         rows: [],
         audit: {
           minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
@@ -421,7 +421,7 @@ async function handleQuery(
       mode: "live",
       status: governed.decision.allowed ? "ok" : "refused",
       decisionCode: governed.decision.code,
-      querySignature: signature,
+      queryDigest: digest,
       rowsRead: execution.rowsRead,
       resultRows: governed.rows.length,
       sessionQueries: session.count,
@@ -433,7 +433,7 @@ async function handleQuery(
       status: governed.decision.allowed ? "ok" : "refused",
       decision: governed.decision,
       querySpec: spec,
-      querySignature: signature,
+      queryDigest: digest,
       audit: {
         ...governed.audit,
         minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,

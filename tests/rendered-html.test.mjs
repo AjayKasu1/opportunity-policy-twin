@@ -45,6 +45,7 @@ test("renders the complete policy product with production metadata", async () =>
   assert.match(html, /Structure the question\. Query the evidence\./);
   assert.match(html, /Loading the checksummed research catalog/);
   assert.match(html, /Evidence flight recorder/);
+  assert.match(html, /Query digest/);
   assert.match(html, /\/api\/data-engine\/health/);
   assert.match(html, /\/api\/data-engine\/query/);
   assert.match(html, /not a durable audit trail/i);

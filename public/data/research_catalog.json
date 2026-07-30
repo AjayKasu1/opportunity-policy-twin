@@ -289,7 +289,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "4bd7ac27056f916713f5ded7162685a49de586267a13fae0852cf4e337835a3e",
+      "queryDigest": "4bd7ac27056f916713f5ded7162685a49de586267a13fae0852cf4e337835a3e",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -421,7 +421,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "7b5bdeb93a935740cb630276b7440fde8c07280c5b22276a089d617bc5e60f2c",
+      "queryDigest": "7b5bdeb93a935740cb630276b7440fde8c07280c5b22276a089d617bc5e60f2c",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -553,7 +553,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "e5835249bb5b3a00fe68fea79181925f3aebd8d90170e929d2d8e468f6739f88",
+      "queryDigest": "e5835249bb5b3a00fe68fea79181925f3aebd8d90170e929d2d8e468f6739f88",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -685,7 +685,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "a686bc030140d492e6c8cdc2e529af6d6a942d67fc9c2eb836de8274c470f874",
+      "queryDigest": "a686bc030140d492e6c8cdc2e529af6d6a942d67fc9c2eb836de8274c470f874",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -817,7 +817,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "378806ff45f25c36deba1c76f6ddb36c7e8b29110440c6b78457bfd5f1c2ccf1",
+      "queryDigest": "378806ff45f25c36deba1c76f6ddb36c7e8b29110440c6b78457bfd5f1c2ccf1",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -949,7 +949,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "df849306f3ed1e20821cf12d6947cc9c8e6c99d5941cbad2f933f59622635656",
+      "queryDigest": "df849306f3ed1e20821cf12d6947cc9c8e6c99d5941cbad2f933f59622635656",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -1081,7 +1081,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "752b39c3c5c6c4a5d3e96a315df9d4d45ead99392582ed151902c0ffb4fea323",
+      "queryDigest": "752b39c3c5c6c4a5d3e96a315df9d4d45ead99392582ed151902c0ffb4fea323",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -1213,7 +1213,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "b8dc38c78e15b35d25a7a89f66c6bb8d3a7fb210f8185e5a2012eb616bcde167",
+      "queryDigest": "b8dc38c78e15b35d25a7a89f66c6bb8d3a7fb210f8185e5a2012eb616bcde167",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -1345,7 +1345,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "4bfea3d440c9672b27a030d9d0ba28b05c2effee93b6a6eb088d0de44322faf3",
+      "queryDigest": "4bfea3d440c9672b27a030d9d0ba28b05c2effee93b6a6eb088d0de44322faf3",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -1477,7 +1477,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "0def4b681ea678f41ffd55e9582eecdebb364c73e5c527eb75d4533c2111b0ca",
+      "queryDigest": "0def4b681ea678f41ffd55e9582eecdebb364c73e5c527eb75d4533c2111b0ca",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -1609,7 +1609,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "373ef8cf821755c132a1ca686f8844d0a0792f3d0b68831540622ac0f5ff533c",
+      "queryDigest": "373ef8cf821755c132a1ca686f8844d0a0792f3d0b68831540622ac0f5ff533c",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -1741,7 +1741,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "c731fc16c44e0ac1973adfc69a134d58da496e156a19ea66c4c7892857809bbe",
+      "queryDigest": "c731fc16c44e0ac1973adfc69a134d58da496e156a19ea66c4c7892857809bbe",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -1873,7 +1873,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "eadbb9c7a8afe183c4a2042fad4d381abcbf1b43b5de741b0358c9c64a621f31",
+      "queryDigest": "eadbb9c7a8afe183c4a2042fad4d381abcbf1b43b5de741b0358c9c64a621f31",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -2005,7 +2005,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "b47275aff034b0ba4b2b026d5ebe7f78947096b88bbef6cab3e7ee3e2b2aa433",
+      "queryDigest": "b47275aff034b0ba4b2b026d5ebe7f78947096b88bbef6cab3e7ee3e2b2aa433",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -2137,7 +2137,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "88ddbe653d6808595d6dbc81f6819cdccbb261a5e37e7db077b93a6d0904cee9",
+      "queryDigest": "88ddbe653d6808595d6dbc81f6819cdccbb261a5e37e7db077b93a6d0904cee9",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -2269,7 +2269,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "0106487576c97be3c8d5defd966d95aa7c0bcf73514e26f69bd2b1cd0594c52d",
+      "queryDigest": "0106487576c97be3c8d5defd966d95aa7c0bcf73514e26f69bd2b1cd0594c52d",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -2401,7 +2401,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "8b545884f3756e2e876511ad190437bed2393ef20f9cd3c6c6d0636c15fe9274",
+      "queryDigest": "8b545884f3756e2e876511ad190437bed2393ef20f9cd3c6c6d0636c15fe9274",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -2533,7 +2533,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "f030d433132b8a859740e43f37dc1ef1ad8795e9c2493068b7b3405aa520f6e5",
+      "queryDigest": "f030d433132b8a859740e43f37dc1ef1ad8795e9c2493068b7b3405aa520f6e5",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -2665,7 +2665,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "2f3060d6430b643d515d001ad0ddd37b3d4819d125036e9799381dad1208826b",
+      "queryDigest": "2f3060d6430b643d515d001ad0ddd37b3d4819d125036e9799381dad1208826b",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -2797,7 +2797,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "9e07d93a36374b2ca7b142259126adb36ea340e3b0942ff898c0b17cade57f33",
+      "queryDigest": "9e07d93a36374b2ca7b142259126adb36ea340e3b0942ff898c0b17cade57f33",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -2929,7 +2929,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "febf22bd76e0362bd563f7ec5c4c1c0429a01e482de8b141fc3ee8633bd7da91",
+      "queryDigest": "febf22bd76e0362bd563f7ec5c4c1c0429a01e482de8b141fc3ee8633bd7da91",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -3061,7 +3061,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "4e3a2260c66d31546fd038bb2df650b4c01e218d3cc3a384b5a83b812b037d7b",
+      "queryDigest": "4e3a2260c66d31546fd038bb2df650b4c01e218d3cc3a384b5a83b812b037d7b",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -3193,7 +3193,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "9652e88193c41e4d5e5daf3787f96491ffd0495dd2a63f3c911d21e37f49f5ee",
+      "queryDigest": "9652e88193c41e4d5e5daf3787f96491ffd0495dd2a63f3c911d21e37f49f5ee",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -3325,7 +3325,7 @@
         "code": "allowed",
         "message": "Results passed post-query policy."
       },
-      "querySignature": "b0618194e374eaf4dfa0660ec429544233e172333e36144c28b08ed3be690763",
+      "queryDigest": "b0618194e374eaf4dfa0660ec429544233e172333e36144c28b08ed3be690763",
       "querySpec": {
         "analysis": "lookup",
         "county_fips": null,
@@ -3446,7 +3446,7 @@
       "status": "ok"
     }
   },
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "scope": "Infrastructure prototype demonstrated on public aggregate research outputs; no confidential administrative microdata.",
   "variables": [
     {

@@ -21,10 +21,10 @@ from .policy import (
 class CompiledQuery:
     sql: str
     parameters: tuple[object, ...]
-    signature: str
+    digest: str
 
 
-def _signature(spec: QuerySpec, minimum_cell_count: float) -> str:
+def _digest(spec: QuerySpec, minimum_cell_count: float) -> str:
     encoded = json.dumps(
         {
             "querySpec": spec.model_dump(mode="json"),
@@ -99,7 +99,7 @@ def compile_query(
     return CompiledQuery(
         sql,
         tuple(parameters),
-        _signature(spec, minimum_cell_count),
+        _digest(spec, minimum_cell_count),
     )
 
 
@@ -168,12 +168,12 @@ class QueryEngine:
             spec,
             self.config,
         )
-        self.ledger.record(session_id, compiled.signature)
+        self.ledger.record(session_id, compiled.digest)
         return {
             "status": "ok" if decision.allowed else "refused",
             "decision": decision.__dict__,
             "querySpec": spec.model_dump(mode="json"),
-            "querySignature": compiled.signature,
+            "queryDigest": compiled.digest,
             "audit": {
                 **audit,
                 "minimumCellCount": self.config.min_cell_count,

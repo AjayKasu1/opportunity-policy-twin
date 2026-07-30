@@ -51,7 +51,7 @@ type QueryExample = {
     message: string;
   };
   querySpec: QuerySpec;
-  querySignature?: string;
+  queryDigest?: string;
   rows: ResearchRow[];
 };
 
@@ -74,7 +74,7 @@ type GatewayResult = {
     message: string;
   };
   querySpec: QuerySpec;
-  querySignature?: string;
+  queryDigest?: string;
   audit?: {
     minimumCellCount?: number;
     sessionQueries?: number;
@@ -380,9 +380,9 @@ function EvidenceFlightRecorder({
 
       <div className="flight-identifiers">
         <div>
-          <span>Query signature</span>
-          <code title={result?.querySignature}>
-            {compactIdentifier(result?.querySignature, 24)}
+          <span>Query digest</span>
+          <code title={result?.queryDigest}>
+            {compactIdentifier(result?.queryDigest, 24)}
           </code>
           <small>deterministic identifier, not authentication</small>
         </div>
@@ -539,7 +539,7 @@ export function DataEngineLab() {
       status: example.status,
       decision: example.decision,
       querySpec: example.querySpec,
-      querySignature: example.querySignature,
+      queryDigest: example.queryDigest,
       rows: example.rows,
       fallbackReason: reason,
     });

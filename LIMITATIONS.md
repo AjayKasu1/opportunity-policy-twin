@@ -57,7 +57,7 @@ The local engine remains the reproducible research implementation. The Worker
 gateway is a separately tested edge implementation over the safe export.
 
 The evidence flight recorder makes the request path and Cloudflare D1 metadata
-visible for each browser response. Its query signature is an unkeyed,
+visible for each browser response. Its query digest is an unkeyed,
 deterministic identifier for the accepted QuerySpec and threshold. The recorder
 is not an immutable or independently verified audit trail, and it does not
 authenticate the requester, code version, or returned result. Cached examples

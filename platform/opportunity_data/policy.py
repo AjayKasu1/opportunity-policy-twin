@@ -31,11 +31,11 @@ class PolicyDecision:
 @dataclass
 class DisclosureLedger:
     counts: dict[str, int] = field(default_factory=dict)
-    signatures: dict[str, set[str]] = field(default_factory=dict)
+    digests: dict[str, set[str]] = field(default_factory=dict)
 
-    def record(self, session_id: str, signature: str) -> int:
+    def record(self, session_id: str, digest: str) -> int:
         self.counts[session_id] = self.counts.get(session_id, 0) + 1
-        self.signatures.setdefault(session_id, set()).add(signature)
+        self.digests.setdefault(session_id, set()).add(digest)
         return self.counts[session_id]
 
     def count(self, session_id: str) -> int:

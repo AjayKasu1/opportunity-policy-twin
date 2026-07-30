@@ -102,7 +102,7 @@ def build_public_catalog(
         else {}
     )
     catalog = {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "product": "Opportunity Data Engine",
         "scope": (
             "Infrastructure prototype demonstrated on public aggregate research "

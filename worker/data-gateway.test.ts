@@ -17,7 +17,7 @@ type GatewayTestResponse = {
   mode: string;
   status: string;
   decision: { code: string };
-  querySignature?: string;
+  queryDigest?: string;
   rows: Array<{
     geo_id: string;
     value: number;
@@ -151,7 +151,8 @@ describe("governed D1 data gateway", () => {
     expect(body.execution.rowsRead).toBeGreaterThan(0);
     expect(body.execution.rowsRead).toBeLessThan(20);
     expect(body.execution.durationMs).toBeGreaterThanOrEqual(0);
-    expect(body.querySignature).toMatch(/^[0-9a-f]{64}$/);
+    expect(body.queryDigest).toMatch(/^[0-9a-f]{64}$/);
+    expect(body).not.toHaveProperty("querySignature");
     expect(body.audit.minimumCellCount).toBe(50);
     expect(body.audit.sessionQueries).toBe(1);
     expect(response.headers.get("set-cookie")).toContain("opt_session=");
@@ -163,7 +164,8 @@ describe("governed D1 data gateway", () => {
     });
     expect(body.status).toBe("refused");
     expect(body.decision.code).toBe("descriptive_cannot_answer_causal");
-    expect(body.querySignature).toMatch(/^[0-9a-f]{64}$/);
+    expect(body.queryDigest).toMatch(/^[0-9a-f]{64}$/);
+    expect(body).not.toHaveProperty("querySignature");
     expect(body.audit.minimumCellCount).toBe(50);
     expect(body.execution).toMatchObject({ queries: 0, rowsRead: 0 });
   });
@@ -175,7 +177,8 @@ describe("governed D1 data gateway", () => {
     );
     expect(response.status).toBe(400);
     expect(body.decision.code).toBe("query_spec_validation");
-    expect(body.querySignature).toBeUndefined();
+    expect(body.queryDigest).toBeUndefined();
+    expect(body).not.toHaveProperty("querySignature");
     expect(body.execution).toMatchObject({ queries: 0, rowsRead: 0 });
   });
 

@@ -65,7 +65,7 @@ statistical, disclosure, evaluation, and deployment boundaries.
 - An evidence flight recorder renders the governed path for every attempted
   query: typed contract, policy decision, D1 execution or preflight stop, and
   permitted interpretation. It also exposes rows read, D1 duration, database
-  size, edge location, request ID, query signature, and source hash without
+  size, edge location, request ID, query digest, and source hash without
   presenting the receipt as a durable audit log.
 - Hybrid variable discovery fuses BM25 with a local dense latent-semantic index;
   generated vectors are rebuildable Parquet rather than a hosted vector
@@ -160,7 +160,7 @@ guarantees. See [docs/D1_DEPLOYMENT.md](docs/D1_DEPLOYMENT.md) for the receipt.
 The live interface turns the gateway response into a visible evidence flight
 recorder. The endpoint directory identifies `GET /api/data-engine/health` and
 `POST /api/data-engine/query`; it does not imply that the API root is a health
-route. A SHA-256 query signature identifies the canonical validated QuerySpec
+route. A SHA-256 query digest identifies the canonical validated QuerySpec
 and disclosure threshold. It is not a keyed signature, proof of authorship, or
 cryptographic attestation.
 

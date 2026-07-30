@@ -212,15 +212,15 @@ adapters.
 
 The browser renders each attempted query as an evidence flight recorder with
 four stages: typed contract, deterministic policy, execution, and
-interpretation. Validated QuerySpecs receive a deterministic SHA-256 identifier
+interpretation. Validated QuerySpecs receive a deterministic SHA-256 digest
 before policy preflight, so causal and other valid preflight refusals can be
-traced without reading D1. Malformed payloads are not signed because no
+traced without reading D1. Malformed payloads receive no digest because no
 QuerySpec was accepted. The receipt reports D1 metadata returned by Cloudflare
 and the source hash carried by the result or catalog manifest.
 
 This recorder is a presentation of one response. It is not append-only,
 tamper-evident, identity-bound, or durable across sessions. The unkeyed query
-hash identifies identical canonical requests; it does not authenticate a user,
+digest identifies identical canonical requests; it does not authenticate a user,
 deployment, or result.
 
 These controls are deterministic and default to refusal. They are not a Census

@@ -74,12 +74,12 @@ not a simultaneous confidence statement over the entire leaderboard.
 - Shared 22-case Python and Worker parity fixture.
 - A visible four-stage evidence receipt for contract, policy, execution, and
   interpretation, plus an explicit endpoint directory.
-- A deterministic query signature for every validated QuerySpec, including
-  refusals that stop before D1. Malformed payloads receive no signature.
+- A deterministic query digest for every validated QuerySpec, including
+  refusals that stop before D1. Malformed payloads receive no digest.
 
 These controls are a public-data research demonstration, not authentication,
 restricted-data authorization, or disclosure certification.
 
 The flight recorder is a per-response interface. It is not a durable,
-tamper-evident audit system, and the unkeyed query signature is an identifier
+tamper-evident audit system, and the unkeyed query digest is an identifier
 rather than an authenticity proof.
