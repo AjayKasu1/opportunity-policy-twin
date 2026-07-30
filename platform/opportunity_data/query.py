@@ -83,6 +83,7 @@ def compile_query(
     }
     order_column = order_columns[spec.order_by]
     direction = "DESC" if spec.descending else "ASC"
+    tie_breaker = "" if spec.order_by == "geo_id" else ", geo_id ASC"
     parameters.append(spec.limit)
     sql = f"""
         SELECT
@@ -92,7 +93,7 @@ def compile_query(
           source_variable, source_table, vintage, source_url, source_sha256
         FROM safe_estimates
         WHERE {' AND '.join(clauses)}
-        ORDER BY {order_column} {direction}, geo_id ASC
+        ORDER BY {order_column} {direction}{tie_breaker}
         LIMIT ?
     """
     return CompiledQuery(

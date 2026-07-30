@@ -129,10 +129,10 @@ def build_public_catalog(
             "maximumRows": 500,
             "maximumQueriesPerSession": 25,
             "causalFromDescriptive": "refuse",
-            "rankingWithOverlappingIntervals": "refuse",
+            "rankingWithDifferenceTest": "refuse_when_indistinguishable",
             "uncertaintyAndProvenance": "mandatory",
             "claimBoundary": (
-                "Default-deny controls outside the LLM; not a disclosure "
+                "Default-deny deterministic controls; not a disclosure "
                 "authorization."
             ),
         },
@@ -150,12 +150,14 @@ def build_public_catalog(
             "retrievalRecallAt5": evals["retrieval"]["recallAt5"],
             "retrievalMrr": evals["retrieval"]["meanReciprocalRank"],
             "numericExactMatch": evals["numericExactness"]["exactMatchRate"],
+            "policyParityCorrectness": evals["policyParity"]["correctness"],
             "refusalCorrectness": evals["refusal"]["refusalCorrectness"],
             "provenanceCoverage": evals["provenance"]["coverage"],
             "headlineChecksPassed": evals["allHeadlineChecksPassed"],
             "caseCounts": {
                 "retrieval": evals["retrieval"]["cases"],
                 "numeric": evals["numericExactness"]["cases"],
+                "policyParity": evals["policyParity"]["cases"],
                 "refusal": evals["refusal"]["cases"],
             },
         },

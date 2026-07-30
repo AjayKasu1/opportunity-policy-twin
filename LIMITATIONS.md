@@ -34,12 +34,17 @@ The budget sandbox applies external evidence as an editable scenario. It does
 not claim that the benchmark will transport unchanged to a new place,
 population, provider, or implementation.
 
-## 3. The public site previews the national engine
+## 3. The public site exposes a governed structured gateway
 
-The deployed site contains the real 24-variable registry and audited,
-precomputed examples. Its in-browser discovery uses simplified keyword scoring.
-It does not expose a live national DuckDB query service and it does not run an
-LLM.
+The deployed site contains the real 24-variable registry and a structured live
+query surface over a normalized Cloudflare D1 database. It does not ship the
+national DuckDB file to the browser and it does not run an LLM.
+
+The UI always renders an explicit execution mode. A successful edge request is
+labeled `LIVE D1 QUERY`. If the gateway is unavailable and the requested
+QuerySpec exactly matches an audited example, the UI may show that example only
+as `PRECOMPUTED FALLBACK` with `mode: cached`. Rate-limit, session-budget, and
+policy refusals remain live refusals; they never turn into cached results.
 
 The full local subsystem:
 
@@ -48,9 +53,8 @@ The full local subsystem:
 - fuses BM25 with a local TF-IDF/SVD index using reciprocal-rank fusion; and
 - reproduces through `make all` from the checksummed source registry.
 
-The browser preview and local engine are labeled separately because shipping the
-warehouse to a browser would create a different performance and disclosure
-surface.
+The local engine remains the reproducible research implementation. The Worker
+gateway is a separately tested edge implementation over the safe export.
 
 ## 4. Statistical adjustment is a sensitivity analysis
 
@@ -73,7 +77,7 @@ at zero for display only and preserves the raw value.
 The default `cell_count >= 50` rule is a conservative demonstration threshold,
 not a policy approved by a data owner. The query compiler also enforces row,
 geography, and session limits; mandatory uncertainty and provenance; refusal of
-causal overreach; and confidence-interval checks before ranking.
+causal overreach; and a difference-based uncertainty test before ranking.
 
 These deterministic, tested, default-deny controls sit outside any future
 language-model adapter. They materially reduce the risk of unsafe outputs but
@@ -85,20 +89,24 @@ The privacy console illustrates a Laplace mechanism for a bounded mean. It is
 not a production privacy accountant, a formal end-to-end differential-privacy
 guarantee, or permission to release data.
 
-Before a live edge gateway is added, its TypeScript policy implementation must
-be checked against the Python implementation using one shared
-`QuerySpec -> rows or refusal code` fixture. The existing adversarial refusal
-cases must move into that shared contract, and any disagreement must fail CI.
-Only records satisfying the minimum-cell rule should be exported to the edge;
-the runtime threshold then remains defense in depth.
+The Python and TypeScript implementations run the same 22-case
+`QuerySpec -> rows or refusal code` fixture, and disagreement fails CI. The 21
+adversarial refusal cases all remain correct after replacing the overlapping-CI
+heuristic. A new discriminating case verifies that the corrected two-estimate
+difference test allows a result the old rule would have over-refused.
+
+Only records satisfying the minimum-cell rule are exported to the edge. The D1
+schema also rejects `cell_count < 50`, and the Worker repeats the check at
+runtime. This is defense in depth, not a claim that disclosure violations are
+impossible.
 
 ## 6. Evaluation results are fixture-bounded
 
-The reported v1 evaluation contains 30 targeted cases:
+The reported v1 evaluation contains 31 targeted cases:
 
 - 6 variable-retrieval cases;
 - 3 numeric exactness cases; and
-- 21 adversarial refusal cases.
+- 22 shared policy-parity cases, including 21 expected refusals.
 
 The reported 100% values mean every case in this small, versioned fixture
 passed. They do not establish general natural-language accuracy, security,
@@ -131,17 +139,28 @@ Runtime measurements report their iteration counts and environment. They are
 useful for regression detection on comparable hardware, not universal latency
 guarantees or service-level objectives.
 
-The future D1 gateway has not been production-verified. Its database size,
-rows-read, and duration must be recorded from Cloudflare after import and from
-representative production queries before the repository describes those values
-as production measurements.
+Local D1 measurements are useful only as proof of fit. Database size, rows-read,
+and duration are described as production measurements only when they come from
+Cloudflare after the remote import and from representative deployed queries.
+
+The July 30, 2026 deployment met that standard. Cloudflare reported a
+208,756,736-byte database. A five-row lookup read seven D1 rows in 0.4346 ms,
+and a five-candidate ranking read seven rows in 1.2639 ms before the statistical
+gate withheld it. A causal-purpose request was refused before D1 and read zero
+rows. D1 duration excludes network and rendering time, so these values are not
+end-to-end latency guarantees. The dated receipt is in
+[`docs/D1_DEPLOYMENT.md`](docs/D1_DEPLOYMENT.md).
 
 ## 10. Operational production controls are not present
 
-The public demonstration does not currently include user authentication,
-role-based authorization, a persistent disclosure ledger, per-user rate
-enforcement across sessions, a formal threat model, service-level objectives,
-on-call procedures, or a restricted-data audit trail.
+The public demonstration has a strongly consistent 25-query budget per opaque
+browser session and a generous IP-based edge rate limiter. The latter is
+approximate and IP addresses can be shared. A user can also begin a new browser
+session, so neither mechanism is identity-based authorization.
+
+The public demonstration does not include user authentication, role-based
+authorization, a cross-session disclosure ledger, a formal threat model,
+service-level objectives, on-call procedures, or a restricted-data audit trail.
 
 Those omissions are why the project is described as a production-quality
 research prototype rather than a production policy platform.

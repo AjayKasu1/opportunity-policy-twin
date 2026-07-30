@@ -5,9 +5,10 @@ INSTALL_STAMP = $(VENV_DIR)/.opportunity-data-installed
 RAW_DIR ?= platform/data/raw
 WAREHOUSE_DIR ?= platform/data/warehouse
 SYNTHETIC_DIR ?= platform/data/synthetic
+D1_DIR ?= platform/data/d1
 PLATFORM_ENV = PYTHONPATH=platform
 
-.PHONY: all install platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke
+.PHONY: all install platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke d1-export d1-local
 
 all: platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-evals platform-catalog platform-test
 
@@ -68,3 +69,12 @@ platform-smoke: platform-test
 		--database /tmp/opportunity-platform-smoke.duckdb \
 		--parquet-dir /tmp/opportunity-platform-smoke-parquet \
 		--registry /tmp/opportunity-platform-smoke-registry.json
+
+d1-export: | install
+	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data d1-export \
+		--database $(WAREHOUSE_DIR)/opportunity.duckdb \
+		--output $(D1_DIR)/opportunity.sql
+
+d1-local: d1-export
+	WRANGLER_LOG_PATH=.wrangler/wrangler.log npx wrangler d1 migrations apply DB --local
+	WRANGLER_LOG_PATH=.wrangler/wrangler.log npx wrangler d1 execute DB --local --file $(D1_DIR)/opportunity.sql

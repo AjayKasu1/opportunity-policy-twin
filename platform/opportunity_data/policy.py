@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from math import inf, isfinite
+from math import hypot, inf, isfinite
 import re
 from typing import Any, Iterable
 
@@ -77,30 +77,31 @@ def validate_query_policy(
     return PolicyDecision(True, "allowed", "Query passed pre-execution policy.")
 
 
-def _interval(row: dict[str, Any], multiplier: float) -> tuple[float, float]:
-    value = float(row["value"])
-    standard_error = float(row["standard_error"])
-    return (
-        value - multiplier * standard_error,
-        value + multiplier * standard_error,
-    )
-
-
-def intervals_overlap(
+def difference_is_distinguishable(
     first: dict[str, Any],
     second: dict[str, Any],
     multiplier: float = 1.96,
 ) -> bool:
-    first_low, first_high = _interval(first, multiplier)
-    second_low, second_high = _interval(second, multiplier)
-    return max(first_low, second_low) <= min(first_high, second_high)
+    """Test a difference assuming independent estimates.
+
+    The public files do not provide covariance between tract estimates. This
+    calculation is therefore provisional and must be labeled as an independence
+    assumption wherever a ranking is exposed.
+    """
+
+    difference = abs(float(first["value"]) - float(second["value"]))
+    difference_standard_error = hypot(
+        float(first["standard_error"]),
+        float(second["standard_error"]),
+    )
+    return difference > multiplier * difference_standard_error
 
 
 def enforce_result_policy(
     rows: Iterable[dict[str, Any]],
     spec: QuerySpec,
     config: PolicyConfig,
-) -> tuple[PolicyDecision, list[dict[str, Any]], dict[str, int]]:
+) -> tuple[PolicyDecision, list[dict[str, Any]], dict[str, Any]]:
     materialized = list(rows)
     required = {
         "value",
@@ -176,7 +177,7 @@ def enforce_result_policy(
     if spec.analysis == "rank" and len(visible) > 1:
         ordered = sorted(visible, key=lambda row: float(row["value"]), reverse=True)
         for first, second in zip(ordered, ordered[1:]):
-            if intervals_overlap(
+            if not difference_is_distinguishable(
                 first,
                 second,
                 multiplier=config.confidence_multiplier,
@@ -186,16 +187,36 @@ def enforce_result_policy(
                         False,
                         "statistically_indistinguishable_rank",
                         "The requested ranking is withheld because adjacent "
-                        "confidence intervals overlap.",
+                        "differences are not statistically distinguishable "
+                        "under an independence assumption; covariance is "
+                        "unavailable.",
                     ),
                     [],
-                    {"inputRows": len(materialized), "suppressedRows": suppressed},
+                    {
+                        "inputRows": len(materialized),
+                        "suppressedRows": suppressed,
+                        "rankingAssumption": (
+                            "independent_estimates_covariance_unavailable"
+                        ),
+                    },
                 )
 
     return (
         PolicyDecision(True, "allowed", "Results passed post-query policy."),
         visible,
-        {"inputRows": len(materialized), "suppressedRows": suppressed},
+        {
+            "inputRows": len(materialized),
+            "suppressedRows": suppressed,
+            **(
+                {
+                    "rankingAssumption": (
+                        "independent_estimates_covariance_unavailable"
+                    )
+                }
+                if spec.analysis == "rank" and len(visible) > 1
+                else {}
+            ),
+        },
     )
 
 

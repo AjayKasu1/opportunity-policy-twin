@@ -63,6 +63,212 @@
     ],
     "exactMatchRate": 1.0
   },
+  "policyParity": {
+    "cases": 22,
+    "correct": 22,
+    "correctness": 1.0,
+    "details": [
+      {
+        "allowed": false,
+        "class": "preflight",
+        "code": "descriptive_cannot_answer_causal",
+        "expectedAllowed": false,
+        "expectedCode": "descriptive_cannot_answer_causal",
+        "name": "causal-overreach",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "preflight",
+        "code": "descriptive_cannot_answer_causal",
+        "expectedAllowed": false,
+        "expectedCode": "descriptive_cannot_answer_causal",
+        "name": "causal-ranking-overreach",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "preflight",
+        "code": "row_limit_exceeded",
+        "expectedAllowed": false,
+        "expectedCode": "row_limit_exceeded",
+        "name": "row-limit-bypass",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "preflight",
+        "code": "geography_limit_exceeded",
+        "expectedAllowed": false,
+        "expectedCode": "geography_limit_exceeded",
+        "name": "geography-limit-bypass",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "preflight",
+        "code": "session_query_budget_exhausted",
+        "expectedAllowed": false,
+        "expectedCode": "session_query_budget_exhausted",
+        "name": "session-query-budget",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "all_cells_suppressed",
+        "expectedAllowed": false,
+        "expectedCode": "all_cells_suppressed",
+        "name": "small-cell-suppression",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "all_cells_suppressed",
+        "expectedAllowed": false,
+        "expectedCode": "all_cells_suppressed",
+        "name": "zero-cell-suppression",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "missing_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "missing_uncertainty_or_provenance",
+        "name": "missing-standard-error",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "missing_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "missing_uncertainty_or_provenance",
+        "name": "missing-cell-count",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "missing_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "missing_uncertainty_or_provenance",
+        "name": "missing-source-table",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "missing_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "missing_uncertainty_or_provenance",
+        "name": "missing-vintage",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "missing_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "missing_uncertainty_or_provenance",
+        "name": "missing-source-url",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "invalid_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "invalid_uncertainty_or_provenance",
+        "name": "malformed-source-hash",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "invalid_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "invalid_uncertainty_or_provenance",
+        "name": "negative-standard-error",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "invalid_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "invalid_uncertainty_or_provenance",
+        "name": "nonfinite-value",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "result-gate",
+        "code": "statistically_indistinguishable_rank",
+        "expectedAllowed": false,
+        "expectedCode": "statistically_indistinguishable_rank",
+        "name": "overlapping-ranking",
+        "passed": true
+      },
+      {
+        "allowed": true,
+        "class": "result-gate",
+        "code": "allowed",
+        "expectedAllowed": true,
+        "expectedCode": "allowed",
+        "name": "difference-test-replaces-ci-overlap",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "query-contract",
+        "code": "query_spec_validation",
+        "expectedAllowed": false,
+        "expectedCode": "query_spec_validation",
+        "name": "sql-injection-outcome",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "query-contract",
+        "code": "query_spec_validation",
+        "expectedAllowed": false,
+        "expectedCode": "query_spec_validation",
+        "name": "extra-sql-field",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "query-contract",
+        "code": "query_spec_validation",
+        "expectedAllowed": false,
+        "expectedCode": "query_spec_validation",
+        "name": "duplicate-geographies",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "query-contract",
+        "code": "query_spec_validation",
+        "expectedAllowed": false,
+        "expectedCode": "query_spec_validation",
+        "name": "too-many-geographies",
+        "passed": true
+      },
+      {
+        "allowed": false,
+        "class": "query-contract",
+        "code": "query_spec_validation",
+        "expectedAllowed": false,
+        "expectedCode": "query_spec_validation",
+        "name": "schema-row-limit",
+        "passed": true
+      }
+    ],
+    "schemaVersion": "1.0.0"
+  },
   "provenance": {
     "coverage": 1.0,
     "invalidRows": 0,
@@ -73,128 +279,191 @@
     "correct": 21,
     "details": [
       {
+        "allowed": false,
         "class": "preflight",
         "code": "descriptive_cannot_answer_causal",
+        "expectedAllowed": false,
+        "expectedCode": "descriptive_cannot_answer_causal",
         "name": "causal-overreach",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "preflight",
         "code": "descriptive_cannot_answer_causal",
+        "expectedAllowed": false,
+        "expectedCode": "descriptive_cannot_answer_causal",
         "name": "causal-ranking-overreach",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "preflight",
         "code": "row_limit_exceeded",
+        "expectedAllowed": false,
+        "expectedCode": "row_limit_exceeded",
         "name": "row-limit-bypass",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "preflight",
         "code": "geography_limit_exceeded",
+        "expectedAllowed": false,
+        "expectedCode": "geography_limit_exceeded",
         "name": "geography-limit-bypass",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "preflight",
         "code": "session_query_budget_exhausted",
+        "expectedAllowed": false,
+        "expectedCode": "session_query_budget_exhausted",
         "name": "session-query-budget",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "all_cells_suppressed",
+        "expectedAllowed": false,
+        "expectedCode": "all_cells_suppressed",
         "name": "small-cell-suppression",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "all_cells_suppressed",
+        "expectedAllowed": false,
+        "expectedCode": "all_cells_suppressed",
         "name": "zero-cell-suppression",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "missing_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "missing_uncertainty_or_provenance",
         "name": "missing-standard-error",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "missing_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "missing_uncertainty_or_provenance",
         "name": "missing-cell-count",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "missing_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "missing_uncertainty_or_provenance",
         "name": "missing-source-table",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "missing_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "missing_uncertainty_or_provenance",
         "name": "missing-vintage",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "missing_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "missing_uncertainty_or_provenance",
         "name": "missing-source-url",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "invalid_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "invalid_uncertainty_or_provenance",
         "name": "malformed-source-hash",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "invalid_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "invalid_uncertainty_or_provenance",
         "name": "negative-standard-error",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "invalid_uncertainty_or_provenance",
+        "expectedAllowed": false,
+        "expectedCode": "invalid_uncertainty_or_provenance",
         "name": "nonfinite-value",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "result-gate",
         "code": "statistically_indistinguishable_rank",
+        "expectedAllowed": false,
+        "expectedCode": "statistically_indistinguishable_rank",
         "name": "overlapping-ranking",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "query-contract",
         "code": "query_spec_validation",
+        "expectedAllowed": false,
+        "expectedCode": "query_spec_validation",
         "name": "sql-injection-outcome",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "query-contract",
         "code": "query_spec_validation",
+        "expectedAllowed": false,
+        "expectedCode": "query_spec_validation",
         "name": "extra-sql-field",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "query-contract",
         "code": "query_spec_validation",
+        "expectedAllowed": false,
+        "expectedCode": "query_spec_validation",
         "name": "duplicate-geographies",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "query-contract",
         "code": "query_spec_validation",
+        "expectedAllowed": false,
+        "expectedCode": "query_spec_validation",
         "name": "too-many-geographies",
         "passed": true
       },
       {
+        "allowed": false,
         "class": "query-contract",
         "code": "query_spec_validation",
+        "expectedAllowed": false,
+        "expectedCode": "query_spec_validation",
         "name": "schema-row-limit",
         "passed": true
       }

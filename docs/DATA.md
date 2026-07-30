@@ -34,6 +34,8 @@ reuses a cached file only when its digest still matches.
 | Incarceration-prediction rows | 568,467 |
 | Quarantined triplets | 194 |
 | Query-eligible rows in `safe_estimates` | 936,979 |
+| Rows in the safe-only D1 export | 936,979 |
+| Distinct tracts in the safe-only D1 export | 70,082 |
 | Records below demo threshold `n < 50` | 218,807 |
 
 No melted-row count is presented as new information. The warehouse makes the
@@ -52,6 +54,30 @@ written to a separate table and Parquet artifact, and the supported query view
 cannot access them. The `safe_estimates` view also enforces `cell_count >= 50`
 before the query compiler runs, so the 218,807 valid rows below that public
 fixture threshold remain available for all-row audits but not supported queries.
+
+The D1 exporter writes only the 936,979 query-eligible records, and the D1
+`estimates` table has `CHECK (cell_count >= 50)`. Sub-threshold records are
+therefore absent at the edge, while the Worker repeats the threshold as defense
+in depth. The generated SQL import and its SHA-256 report are ignored build
+artifacts reproducible with `make d1-export`.
+
+## Production D1 verification
+
+The July 30, 2026 production import was checked against Cloudflare after
+completion:
+
+| Measure | Production value |
+|---|---:|
+| Database size | 208,756,736 bytes |
+| Safe estimate rows | 936,979 |
+| Distinct tracts | 70,082 |
+| Minimum cell count | 50 |
+| Variables | 24 |
+| Sources | 1 |
+
+The counts match the deterministic export. See
+[`D1_DEPLOYMENT.md`](D1_DEPLOYMENT.md) for representative query receipts and
+the measurement boundary.
 
 ## Important interpretation rule
 

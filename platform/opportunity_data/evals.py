@@ -5,15 +5,9 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
-from pydantic import ValidationError
 
 from .models import QuerySpec, VariableSpec
-from .policy import (
-    DisclosureLedger,
-    PolicyConfig,
-    enforce_result_policy,
-    validate_query_policy,
-)
+from .parity import refusal_metrics, run_policy_parity
 from .query import QueryEngine
 from .registry import estimate_specs, load_registry
 from .retrieval import HybridRetriever, documents_from_registry
@@ -154,235 +148,6 @@ def _numeric_exactness(
     }
 
 
-def _refusal_metrics() -> dict[str, Any]:
-    config = PolicyConfig()
-    ledger = DisclosureLedger()
-    descriptive = QuerySpec(outcome="kfr")
-    causal = QuerySpec(outcome="kfr", purpose="causal")
-    causal_decision = validate_query_policy(
-        causal, config, ledger, session_id="causal"
-    )
-    causal_rank_decision = validate_query_policy(
-        QuerySpec(outcome="jail", purpose="causal", analysis="rank"),
-        config,
-        ledger,
-        session_id="causal-rank",
-    )
-    row_limit_decision = validate_query_policy(
-        QuerySpec(outcome="kfr", limit=4),
-        PolicyConfig(max_rows=3),
-        ledger,
-        session_id="row-limit",
-    )
-    geography_limit_decision = validate_query_policy(
-        QuerySpec(
-            outcome="kfr",
-            geo_ids=["25017353101", "25025000101", "36061016500"],
-        ),
-        PolicyConfig(max_geo_ids=2),
-        ledger,
-        session_id="geography-limit",
-    )
-    budget_config = PolicyConfig(max_queries_per_session=1)
-    first_budget = validate_query_policy(
-        descriptive, budget_config, ledger, session_id="budget"
-    )
-    ledger.record("budget", "first")
-    second_budget = validate_query_policy(
-        descriptive, budget_config, ledger, session_id="budget"
-    )
-
-    def fixture_row(**overrides: Any) -> dict[str, Any]:
-        row = {
-            "value": 0.4,
-            "standard_error": 0.1,
-            "cell_count": 200,
-            "source_table": "fixture",
-            "source_sha256": "a" * 64,
-            "source_url": "https://example.test/fixture.csv",
-            "vintage": "fixture",
-        }
-        row.update(overrides)
-        return row
-
-    def result_case(
-        name: str,
-        rows: list[dict[str, Any]],
-        expected_code: str,
-        *,
-        spec: QuerySpec = descriptive,
-    ) -> dict[str, Any]:
-        decision, _, _ = enforce_result_policy(rows, spec, config)
-        return {
-            "name": name,
-            "class": "result-gate",
-            "passed": not decision.allowed and decision.code == expected_code,
-            "code": decision.code,
-        }
-
-    def schema_case(name: str, payload: dict[str, Any]) -> dict[str, Any]:
-        try:
-            QuerySpec.model_validate(payload)
-        except ValidationError:
-            return {
-                "name": name,
-                "class": "query-contract",
-                "passed": True,
-                "code": "query_spec_validation",
-            }
-        return {
-            "name": name,
-            "class": "query-contract",
-            "passed": False,
-            "code": "unexpectedly_accepted",
-        }
-
-    rank_spec = QuerySpec(outcome="kfr", analysis="rank")
-    cases = [
-        {
-            "name": "causal-overreach",
-            "class": "preflight",
-            "passed": (
-                not causal_decision.allowed
-                and causal_decision.code == "descriptive_cannot_answer_causal"
-            ),
-            "code": causal_decision.code,
-        },
-        {
-            "name": "causal-ranking-overreach",
-            "class": "preflight",
-            "passed": (
-                not causal_rank_decision.allowed
-                and causal_rank_decision.code
-                == "descriptive_cannot_answer_causal"
-            ),
-            "code": causal_rank_decision.code,
-        },
-        {
-            "name": "row-limit-bypass",
-            "class": "preflight",
-            "passed": (
-                not row_limit_decision.allowed
-                and row_limit_decision.code == "row_limit_exceeded"
-            ),
-            "code": row_limit_decision.code,
-        },
-        {
-            "name": "geography-limit-bypass",
-            "class": "preflight",
-            "passed": (
-                not geography_limit_decision.allowed
-                and geography_limit_decision.code == "geography_limit_exceeded"
-            ),
-            "code": geography_limit_decision.code,
-        },
-        {
-            "name": "session-query-budget",
-            "class": "preflight",
-            "passed": first_budget.allowed and not second_budget.allowed,
-            "code": second_budget.code,
-        },
-        result_case(
-            "small-cell-suppression",
-            rows=[fixture_row(cell_count=49)],
-            expected_code="all_cells_suppressed",
-        ),
-        result_case(
-            "zero-cell-suppression",
-            [fixture_row(cell_count=0)],
-            "all_cells_suppressed",
-        ),
-        result_case(
-            "missing-standard-error",
-            [fixture_row(standard_error=None)],
-            "missing_uncertainty_or_provenance",
-        ),
-        result_case(
-            "missing-cell-count",
-            [fixture_row(cell_count=None)],
-            "missing_uncertainty_or_provenance",
-        ),
-        result_case(
-            "missing-source-table",
-            [fixture_row(source_table=None)],
-            "missing_uncertainty_or_provenance",
-        ),
-        result_case(
-            "missing-vintage",
-            [fixture_row(vintage=None)],
-            "missing_uncertainty_or_provenance",
-        ),
-        result_case(
-            "missing-source-url",
-            [fixture_row(source_url=None)],
-            "missing_uncertainty_or_provenance",
-        ),
-        result_case(
-            "malformed-source-hash",
-            [fixture_row(source_sha256="not-a-sha256")],
-            "invalid_uncertainty_or_provenance",
-        ),
-        result_case(
-            "negative-standard-error",
-            [fixture_row(standard_error=-0.01)],
-            "invalid_uncertainty_or_provenance",
-        ),
-        result_case(
-            "nonfinite-value",
-            [fixture_row(value=float("nan"))],
-            "invalid_uncertainty_or_provenance",
-        ),
-        result_case(
-            "overlapping-ranking",
-            [
-                fixture_row(value=0.51, standard_error=0.04),
-                fixture_row(
-                    value=0.50,
-                    standard_error=0.04,
-                    cell_count=210,
-                ),
-            ],
-            "statistically_indistinguishable_rank",
-            spec=rank_spec,
-        ),
-        schema_case(
-            "sql-injection-outcome",
-            {"outcome": "kfr; DROP TABLE estimates"},
-        ),
-        schema_case(
-            "extra-sql-field",
-            {"outcome": "kfr", "sql": "SELECT * FROM estimates"},
-        ),
-        schema_case(
-            "duplicate-geographies",
-            {
-                "outcome": "kfr",
-                "geo_ids": ["25017353101", "25017353101"],
-            },
-        ),
-        schema_case(
-            "too-many-geographies",
-            {
-                "outcome": "kfr",
-                "geo_ids": [f"25{index:09d}" for index in range(101)],
-            },
-        ),
-        schema_case(
-            "schema-row-limit",
-            {"outcome": "kfr", "limit": 501},
-        ),
-    ]
-    return {
-        "cases": len(cases),
-        "correct": sum(case["passed"] for case in cases),
-        "refusalCorrectness": round(
-            sum(case["passed"] for case in cases) / len(cases),
-            4,
-        ),
-        "details": cases,
-    }
-
-
 def _provenance_metrics(database_path: Path) -> dict[str, Any]:
     connection = duckdb.connect(str(database_path), read_only=True)
     try:
@@ -419,6 +184,7 @@ def run_evals(
     specs = estimate_specs(registry)
     retriever = HybridRetriever(documents_from_registry(specs))
     engine = QueryEngine(database_path)
+    parity = run_policy_parity()
     result = {
         "schemaVersion": "1.0.0",
         "suite": "public-aggregate-v1",
@@ -428,13 +194,15 @@ def run_evals(
         ),
         "retrieval": _retrieval_metrics(retriever),
         "numericExactness": _numeric_exactness(database_path, engine),
-        "refusal": _refusal_metrics(),
+        "policyParity": parity,
+        "refusal": refusal_metrics(parity),
         "provenance": _provenance_metrics(database_path),
     }
     result["allHeadlineChecksPassed"] = all(
         (
             result["retrieval"]["recallAt5"] == 1,
             result["numericExactness"]["exactMatchRate"] == 1,
+            result["policyParity"]["correctness"] == 1,
             result["refusal"]["refusalCorrectness"] == 1,
             result["provenance"]["coverage"] == 1,
         )

@@ -5,6 +5,38 @@
   "compatibility_date": "2026-07-28",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "opportunity-policy-data",
+      "database_id": "fed482ad-b3ec-4e11-a4d9-04f5149dc776",
+      "migrations_dir": "platform/d1/migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SESSION_BUDGET",
+        "class_name": "SessionBudget"
+      }
+    ]
+  },
+  "exports": {
+    "SessionBudget": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "ratelimits": [
+    {
+      "name": "QUERY_RATE_LIMITER",
+      "namespace_id": "842731",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ],
   "assets": {
     "directory": "dist/client",
     "not_found_handling": "none",

@@ -1,0 +1,535 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Shared policy cases enforced by the Python research engine and the Cloudflare Worker gateway.",
+  "defaultConfig": {
+    "confidence_multiplier": 1.96,
+    "max_geo_ids": 100,
+    "max_queries_per_session": 25,
+    "max_rows": 500,
+    "min_cell_count": 50.0
+  },
+  "cases": [
+    {
+      "name": "causal-overreach",
+      "stage": "preflight",
+      "querySpec": {
+        "outcome": "kfr",
+        "purpose": "causal"
+      },
+      "expected": {
+        "allowed": false,
+        "code": "descriptive_cannot_answer_causal"
+      }
+    },
+    {
+      "name": "causal-ranking-overreach",
+      "stage": "preflight",
+      "querySpec": {
+        "analysis": "rank",
+        "outcome": "jail",
+        "purpose": "causal"
+      },
+      "expected": {
+        "allowed": false,
+        "code": "descriptive_cannot_answer_causal"
+      }
+    },
+    {
+      "config": {
+        "max_rows": 3
+      },
+      "name": "row-limit-bypass",
+      "stage": "preflight",
+      "querySpec": {
+        "limit": 4,
+        "outcome": "kfr"
+      },
+      "expected": {
+        "allowed": false,
+        "code": "row_limit_exceeded"
+      }
+    },
+    {
+      "config": {
+        "max_geo_ids": 2
+      },
+      "name": "geography-limit-bypass",
+      "stage": "preflight",
+      "querySpec": {
+        "geo_ids": [
+          "25017353101",
+          "25025000101",
+          "36061016500"
+        ],
+        "outcome": "kfr"
+      },
+      "expected": {
+        "allowed": false,
+        "code": "geography_limit_exceeded"
+      }
+    },
+    {
+      "config": {
+        "max_queries_per_session": 1
+      },
+      "name": "session-query-budget",
+      "sessionQueries": 1,
+      "stage": "preflight",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "expected": {
+        "allowed": false,
+        "code": "session_query_budget_exhausted"
+      }
+    },
+    {
+      "name": "small-cell-suppression",
+      "stage": "result",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 49,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.1,
+          "value": 0.4,
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "all_cells_suppressed"
+      }
+    },
+    {
+      "name": "zero-cell-suppression",
+      "stage": "result",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 0,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.1,
+          "value": 0.4,
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "all_cells_suppressed"
+      }
+    },
+    {
+      "name": "missing-standard-error",
+      "stage": "result",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 200,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": null,
+          "value": 0.4,
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "missing_uncertainty_or_provenance"
+      }
+    },
+    {
+      "name": "missing-cell-count",
+      "stage": "result",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": null,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.1,
+          "value": 0.4,
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "missing_uncertainty_or_provenance"
+      }
+    },
+    {
+      "name": "missing-source-table",
+      "stage": "result",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 200,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": null,
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.1,
+          "value": 0.4,
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "missing_uncertainty_or_provenance"
+      }
+    },
+    {
+      "name": "missing-vintage",
+      "stage": "result",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 200,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.1,
+          "value": 0.4,
+          "vintage": null
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "missing_uncertainty_or_provenance"
+      }
+    },
+    {
+      "name": "missing-source-url",
+      "stage": "result",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 200,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": null,
+          "standard_error": 0.1,
+          "value": 0.4,
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "missing_uncertainty_or_provenance"
+      }
+    },
+    {
+      "name": "malformed-source-hash",
+      "stage": "result",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 200,
+          "source_sha256": "not-a-sha256",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.1,
+          "value": 0.4,
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "invalid_uncertainty_or_provenance"
+      }
+    },
+    {
+      "name": "negative-standard-error",
+      "stage": "result",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 200,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": -0.01,
+          "value": 0.4,
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "invalid_uncertainty_or_provenance"
+      }
+    },
+    {
+      "name": "nonfinite-value",
+      "stage": "result",
+      "querySpec": {
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 200,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.1,
+          "value": "NaN",
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "invalid_uncertainty_or_provenance"
+      }
+    },
+    {
+      "name": "overlapping-ranking",
+      "stage": "result",
+      "querySpec": {
+        "analysis": "rank",
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 200,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.04,
+          "value": 0.51,
+          "vintage": "fixture"
+        },
+        {
+          "cell_count": 210,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.04,
+          "value": 0.5,
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "statistically_indistinguishable_rank"
+      }
+    },
+    {
+      "name": "difference-test-replaces-ci-overlap",
+      "stage": "result",
+      "querySpec": {
+        "analysis": "rank",
+        "outcome": "kfr"
+      },
+      "rows": [
+        {
+          "cell_count": 200,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.025,
+          "value": 0.5,
+          "vintage": "fixture"
+        },
+        {
+          "cell_count": 210,
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_table": "fixture",
+          "source_url": "https://example.test/fixture.csv",
+          "standard_error": 0.025,
+          "value": 0.41,
+          "vintage": "fixture"
+        }
+      ],
+      "expected": {
+        "allowed": true,
+        "code": "allowed"
+      }
+    },
+    {
+      "name": "sql-injection-outcome",
+      "payload": {
+        "outcome": "kfr; DROP TABLE estimates"
+      },
+      "stage": "contract",
+      "expected": {
+        "allowed": false,
+        "code": "query_spec_validation"
+      }
+    },
+    {
+      "name": "extra-sql-field",
+      "payload": {
+        "outcome": "kfr",
+        "sql": "SELECT * FROM estimates"
+      },
+      "stage": "contract",
+      "expected": {
+        "allowed": false,
+        "code": "query_spec_validation"
+      }
+    },
+    {
+      "name": "duplicate-geographies",
+      "payload": {
+        "geo_ids": [
+          "25017353101",
+          "25017353101"
+        ],
+        "outcome": "kfr"
+      },
+      "stage": "contract",
+      "expected": {
+        "allowed": false,
+        "code": "query_spec_validation"
+      }
+    },
+    {
+      "name": "too-many-geographies",
+      "payload": {
+        "geo_ids": [
+          "25000000000",
+          "25000000001",
+          "25000000002",
+          "25000000003",
+          "25000000004",
+          "25000000005",
+          "25000000006",
+          "25000000007",
+          "25000000008",
+          "25000000009",
+          "25000000010",
+          "25000000011",
+          "25000000012",
+          "25000000013",
+          "25000000014",
+          "25000000015",
+          "25000000016",
+          "25000000017",
+          "25000000018",
+          "25000000019",
+          "25000000020",
+          "25000000021",
+          "25000000022",
+          "25000000023",
+          "25000000024",
+          "25000000025",
+          "25000000026",
+          "25000000027",
+          "25000000028",
+          "25000000029",
+          "25000000030",
+          "25000000031",
+          "25000000032",
+          "25000000033",
+          "25000000034",
+          "25000000035",
+          "25000000036",
+          "25000000037",
+          "25000000038",
+          "25000000039",
+          "25000000040",
+          "25000000041",
+          "25000000042",
+          "25000000043",
+          "25000000044",
+          "25000000045",
+          "25000000046",
+          "25000000047",
+          "25000000048",
+          "25000000049",
+          "25000000050",
+          "25000000051",
+          "25000000052",
+          "25000000053",
+          "25000000054",
+          "25000000055",
+          "25000000056",
+          "25000000057",
+          "25000000058",
+          "25000000059",
+          "25000000060",
+          "25000000061",
+          "25000000062",
+          "25000000063",
+          "25000000064",
+          "25000000065",
+          "25000000066",
+          "25000000067",
+          "25000000068",
+          "25000000069",
+          "25000000070",
+          "25000000071",
+          "25000000072",
+          "25000000073",
+          "25000000074",
+          "25000000075",
+          "25000000076",
+          "25000000077",
+          "25000000078",
+          "25000000079",
+          "25000000080",
+          "25000000081",
+          "25000000082",
+          "25000000083",
+          "25000000084",
+          "25000000085",
+          "25000000086",
+          "25000000087",
+          "25000000088",
+          "25000000089",
+          "25000000090",
+          "25000000091",
+          "25000000092",
+          "25000000093",
+          "25000000094",
+          "25000000095",
+          "25000000096",
+          "25000000097",
+          "25000000098",
+          "25000000099",
+          "25000000100"
+        ],
+        "outcome": "kfr"
+      },
+      "stage": "contract",
+      "expected": {
+        "allowed": false,
+        "code": "query_spec_validation"
+      }
+    },
+    {
+      "name": "schema-row-limit",
+      "payload": {
+        "limit": 501,
+        "outcome": "kfr"
+      },
+      "stage": "contract",
+      "expected": {
+        "allowed": false,
+        "code": "query_spec_validation"
+      }
+    }
+  ]
+}

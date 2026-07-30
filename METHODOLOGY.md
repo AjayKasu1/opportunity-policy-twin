@@ -169,18 +169,48 @@ threshold of `n >= 50`. It quarantines 146 source values missing a matching coun
 and 48 missing a matching standard error. Missing fields are never converted to
 zero.
 
-The model-facing boundary is the versioned `QuerySpec` JSON Schema. Outcome and
+The adapter boundary is the versioned `QuerySpec` JSON Schema. Outcome and
 subgroup combinations must exist in the registry; geography identifiers are
 validated; sort columns come from a fixed enum; and all query values are bound
-as SQL parameters. The compiler itself is deterministic and model-agnostic.
+as SQL parameters. The structured browser UI uses this boundary directly. No
+language model is deployed. A future model adapter would be allowed to propose
+only a `QuerySpec`, never SQL.
 
 Before query results are constructed, the public demonstration policy applies a
 minimum cell count of 50. Post-query code requires uncertainty and provenance,
-refuses causal questions against descriptive data, accounts for session query
-budgets, and withholds rankings whose adjacent 95% intervals overlap.
-Complementary suppression is implemented for additive-table adapters.
+refuses causal questions against descriptive data, and applies a difference
+test before exposing a ranking.
 
-These controls sit outside the LLM and default to refusal. They are not a Census
+For adjacent estimates \(i\) and \(j\), the current test is:
+
+\[
+z =
+\frac{|y_i-y_j|}
+{\sqrt{s_i^2+s_j^2}}.
+\]
+
+The ranking is withheld when \(z \leq 1.96\). This calculation assumes the two
+estimates are independent because covariance is not available in the public
+table. A returned ranking is therefore provisional, not a simultaneous
+confidence statement over the entire leaderboard. The earlier overlapping-CI
+heuristic was more conservative but was not the correct two-estimate test; the
+shared regression contract includes a case that the old rule would refuse and
+the corrected rule allows.
+
+The Cloudflare gateway exports only rows with `cell_count >= 50` into D1, whose
+schema repeats the condition as a `CHECK` constraint. Rate, schema, row-limit,
+geography-limit, session-budget, and causal-purpose refusals occur before the
+analytical query. A statistical ranking refusal necessarily reads the candidate
+estimates because the verdict depends on their values and standard errors.
+
+The gateway uses a Durable Object keyed by an opaque browser-session cookie for
+the exact 25-query budget. The public IP rate limiter runs before D1 as abuse
+protection but is intentionally generous and approximate. One hundred geography
+IDs are sent through SQLite `json_each(?)`, avoiding one bound parameter per
+identifier. Complementary suppression remains implemented for additive-table
+adapters.
+
+These controls are deterministic and default to refusal. They are not a Census
 or Harvard disclosure authorization.
 
 Variable discovery does not embed numeric rows. It indexes registry descriptions
@@ -190,8 +220,11 @@ and rebuilt from the registry; persistent experimental DuckDB HNSW indexes are
 not required.
 
 The v1 evaluation suite contains six variable-discovery cases, three numeric
-exactness cases, and 21 adversarial refusal cases spanning preflight policy,
-result validation, and the typed query contract. It also audits provenance over
-every validated warehouse record. Percentages are reported with their
-denominators; the suite is a regression baseline, not evidence of general model
-accuracy or a disclosure certification.
+exactness cases, and a shared 22-case policy contract spanning preflight policy,
+result validation, and the typed query contract. Twenty-one policy cases are
+expected refusals; the remaining case discriminates the corrected difference
+test from the former overlapping-CI heuristic. Python and the Worker must both
+pass the same JSON fixture. The suite also audits provenance over every
+validated warehouse record. Percentages are reported with their denominators;
+the suite is a regression baseline, not evidence of general model accuracy or
+a disclosure certification.

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from .catalog import build_public_catalog
+from .d1_export import export_d1_sql
 from .download import download_sources
 from .evals import run_evals
 from .models import QuerySpec
@@ -66,6 +67,10 @@ def parser() -> argparse.ArgumentParser:
 
     schema = commands.add_parser("schema")
     schema.add_argument("--output", type=_path, required=True)
+
+    d1_export = commands.add_parser("d1-export")
+    d1_export.add_argument("--database", type=_path, required=True)
+    d1_export.add_argument("--output", type=_path, required=True)
     return root
 
 
@@ -120,6 +125,8 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(result, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
+    elif arguments.command == "d1-export":
+        result = export_d1_sql(arguments.database, arguments.output)
     else:
         raise AssertionError(f"unhandled command: {arguments.command}")
     print(json.dumps(result, indent=2, sort_keys=True))

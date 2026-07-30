@@ -52,6 +52,12 @@ jobs:
       - name: Run Massachusetts analysis tests
         run: .venv/bin/python -m unittest discover -s analysis -p "test_*.py"
 
+      - name: Type check application and Worker contracts
+        run: npm run typecheck
+
+      - name: Test governed Worker gateway
+        run: npm run test:worker
+
       - name: Lint
         run: npm run lint
 

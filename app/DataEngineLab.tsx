@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState, useEffect } from "react";
 
 type CatalogVariable = {
   key: string;
@@ -27,21 +27,64 @@ type ResearchRow = {
   source_sha256: string;
 };
 
+type QuerySpec = {
+  geo_level: "tract";
+  outcome: string;
+  race: string;
+  sex: string;
+  parent_percentile: number;
+  state_fips: string | null;
+  county_fips: null;
+  geo_ids: null;
+  purpose: "descriptive" | "causal";
+  analysis: "lookup" | "rank";
+  order_by: "geo_id" | "value";
+  descending: boolean;
+  limit: number;
+};
+
 type QueryExample = {
   status: "ok" | "refused";
-  querySpec: {
-    outcome: string;
-    race: string;
-    sex: string;
-    parent_percentile: number;
-    state_fips: string | null;
-    purpose: string;
-    analysis: string;
-    order_by: string;
-    limit: number;
+  decision?: {
+    allowed: boolean;
+    code: string;
+    message: string;
   };
+  querySpec: QuerySpec;
   querySignature?: string;
   rows: ResearchRow[];
+};
+
+type ExecutionReceipt = {
+  queries: number;
+  rowsRead: number;
+  rowsWritten: number;
+  durationMs: number;
+  databaseSizeBytes: number | null;
+  servedByRegion: string | null;
+  servedByColo: string | null;
+};
+
+type GatewayResult = {
+  mode: "live" | "cached";
+  status: "ok" | "refused" | "error";
+  decision?: {
+    allowed: boolean;
+    code: string;
+    message: string;
+  };
+  querySpec: QuerySpec;
+  querySignature?: string;
+  audit?: {
+    minimumCellCount?: number;
+    sessionQueries?: number;
+    sessionQueryLimit?: number;
+    rankingAssumption?: string;
+  };
+  execution?: ExecutionReceipt;
+  rows: ResearchRow[];
+  requestId?: string;
+  fallbackReason?: string;
 };
 
 type ResearchCatalog = {
@@ -68,14 +111,6 @@ type ResearchCatalog = {
     claimBoundary: string;
   };
   variables: CatalogVariable[];
-  discoveryExamples: {
-    question: string;
-    results: {
-      documentId: string;
-      description: string;
-      variable: CatalogVariable;
-    }[];
-  }[];
   queryExamples: Record<string, QueryExample>;
   evals: {
     retrievalRecallAt5: number;
@@ -83,13 +118,16 @@ type ResearchCatalog = {
     numericExactMatch: number;
     refusalCorrectness: number;
     provenanceCoverage: number;
+    policyParityCorrectness?: number;
     headlineChecksPassed: boolean;
-    caseCounts: { retrieval: number; numeric: number; refusal: number };
+    caseCounts: {
+      retrieval: number;
+      numeric: number;
+      refusal: number;
+      policyParity?: number;
+    };
   };
 };
-
-const DEFAULT_QUESTION =
-  "incarceration rates for Black men who grew up poor";
 
 const integer = new Intl.NumberFormat("en-US");
 const oneDecimal = new Intl.NumberFormat("en-US", {
@@ -101,49 +139,6 @@ function formatBytes(bytes: number | null | undefined) {
   if (!bytes) return "N/A";
   if (bytes >= 1_000_000) return `${oneDecimal.format(bytes / 1_000_000)} MB`;
   return `${integer.format(bytes / 1_000)} KB`;
-}
-
-function variableScore(variable: CatalogVariable, rawQuestion: string) {
-  const question = rawQuestion.toLowerCase();
-  let score = 0;
-  const outcomeTerms =
-    variable.outcome === "jail"
-      ? ["jail", "incarceration", "incarcerated", "prison"]
-      : ["income", "mobility", "earnings", "adult rank"];
-  if (outcomeTerms.some((term) => question.includes(term))) score += 8;
-
-  const raceTerms: Record<string, string[]> = {
-    black: ["black", "african american"],
-    hisp: ["hispanic", "latino", "latina"],
-    white: ["white"],
-    pooled: ["all children", "all people", "pooled"],
-  };
-  if (
-    (raceTerms[variable.race] ?? []).some((term) => question.includes(term))
-  ) {
-    score += 5;
-  }
-
-  const sexTerms: Record<string, string[]> = {
-    male: ["men", "boys", "male"],
-    female: ["women", "girls", "female"],
-    pooled: ["all children", "all people", "pooled"],
-  };
-  if ((sexTerms[variable.sex] ?? []).some((term) => question.includes(term))) {
-    score += 4;
-  }
-  if (
-    variable.parent_percentile === 25 &&
-    ["grew up poor", "low income", "p25", "25th percentile"].some((term) =>
-      question.includes(term),
-    )
-  ) {
-    score += 3;
-  }
-  for (const token of variable.variable_name.split("_")) {
-    if (token.length > 2 && question.includes(token)) score += 0.5;
-  }
-  return score;
 }
 
 function formatEstimate(variable: CatalogVariable, value: number) {
@@ -162,12 +157,30 @@ function resolveKey(variable: CatalogVariable) {
   ].join("::");
 }
 
+function isExactCachedExample(spec: QuerySpec) {
+  return (
+    spec.state_fips === "25" &&
+    spec.purpose === "descriptive" &&
+    spec.analysis === "lookup" &&
+    spec.order_by === "geo_id" &&
+    spec.descending === false &&
+    spec.limit === 5
+  );
+}
+
 export function DataEngineLab() {
   const [catalog, setCatalog] = useState<ResearchCatalog | null>(null);
-  const [question, setQuestion] = useState(DEFAULT_QUESTION);
-  const [submittedQuestion, setSubmittedQuestion] =
-    useState(DEFAULT_QUESTION);
-  const [selectedKey, setSelectedKey] = useState("jail::black::male::25");
+  const [outcome, setOutcome] = useState<"kfr" | "jail">("jail");
+  const [race, setRace] = useState("black");
+  const [sex, setSex] = useState("male");
+  const [stateFips, setStateFips] = useState("25");
+  const [purpose, setPurpose] =
+    useState<QuerySpec["purpose"]>("descriptive");
+  const [analysis, setAnalysis] =
+    useState<QuerySpec["analysis"]>("lookup");
+  const [limit, setLimit] = useState(5);
+  const [result, setResult] = useState<GatewayResult | null>(null);
+  const [running, setRunning] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -177,60 +190,140 @@ export function DataEngineLab() {
         return response.json() as Promise<ResearchCatalog>;
       })
       .then((payload) => {
-        if (!active) return;
-        setCatalog(payload);
-        if (!payload.queryExamples["jail::black::male::25"]) {
-          setSelectedKey(payload.variables[0]?.key ?? "");
-        }
+        if (active) setCatalog(payload);
       })
       .catch(() => {
-        // The product retains a clear loading state when the generated catalog
-        // is unavailable rather than inventing demo results.
+        // Keep the explicit loading state rather than inventing registry data.
       });
     return () => {
       active = false;
     };
   }, []);
 
-  const matches = useMemo(() => {
-    if (!catalog) return [];
-    return [...catalog.variables]
-      .map((variable) => ({
-        variable,
-        score: variableScore(variable, submittedQuestion),
-      }))
-      .sort(
-        (a, b) =>
-          b.score - a.score ||
-          a.variable.variable_name.localeCompare(b.variable.variable_name),
-      )
-      .slice(0, 3);
-  }, [catalog, submittedQuestion]);
+  const variablesForOutcome = useMemo(
+    () =>
+      catalog?.variables.filter((variable) => variable.outcome === outcome) ??
+      [],
+    [catalog, outcome],
+  );
+  const raceOptions = useMemo(
+    () => [...new Set(variablesForOutcome.map((variable) => variable.race))],
+    [variablesForOutcome],
+  );
+  const sexOptions = useMemo(
+    () =>
+      [
+        ...new Set(
+          variablesForOutcome
+            .filter((variable) => variable.race === race)
+            .map((variable) => variable.sex),
+        ),
+      ],
+    [variablesForOutcome, race],
+  );
+  const selectedVariable = variablesForOutcome.find(
+    (variable) => variable.race === race && variable.sex === sex,
+  );
 
-  const selectedVariable =
-    catalog?.variables.find((variable) => variable.key === selectedKey) ??
-    matches[0]?.variable;
-  const selectedQuery = selectedVariable
-    ? catalog?.queryExamples[resolveKey(selectedVariable)]
-    : undefined;
+  const querySpec: QuerySpec | null = selectedVariable
+    ? {
+        geo_level: "tract",
+        outcome: selectedVariable.outcome,
+        race: selectedVariable.race,
+        sex: selectedVariable.sex,
+        parent_percentile: selectedVariable.parent_percentile,
+        state_fips: stateFips.trim() || null,
+        county_fips: null,
+        geo_ids: null,
+        purpose,
+        analysis,
+        order_by: analysis === "rank" ? "value" : "geo_id",
+        descending: analysis === "rank",
+        limit,
+      }
+    : null;
 
-  function submitQuestion(event: FormEvent<HTMLFormElement>) {
+  function cachedFallback(spec: QuerySpec, reason: string) {
+    if (!catalog || !selectedVariable || !isExactCachedExample(spec)) {
+      setResult({
+        mode: "live",
+        status: "error",
+        querySpec: spec,
+        rows: [],
+        fallbackReason:
+          "The live service is unavailable and no exact precomputed match exists for this QuerySpec.",
+      });
+      return;
+    }
+    const example = catalog.queryExamples[resolveKey(selectedVariable)];
+    if (!example) {
+      setResult({
+        mode: "live",
+        status: "error",
+        querySpec: spec,
+        rows: [],
+        fallbackReason:
+          "The live service is unavailable and no precomputed example exists.",
+      });
+      return;
+    }
+    setResult({
+      mode: "cached",
+      status: example.status,
+      decision: example.decision,
+      querySpec: example.querySpec,
+      querySignature: example.querySignature,
+      rows: example.rows,
+      fallbackReason: reason,
+    });
+  }
+
+  async function runQuery(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const normalized = question.trim();
-    if (!normalized) return;
-    setSubmittedQuestion(normalized);
-    if (catalog) {
-      const next = [...catalog.variables]
-        .map((variable) => ({
-          variable,
-          score: variableScore(variable, normalized),
-        }))
-        .sort(
-          (a, b) =>
-            b.score - a.score ||
-            a.variable.variable_name.localeCompare(b.variable.variable_name),
-        )[0]?.variable;
-      if (next) setSelectedKey(next.key);
+    if (!querySpec || running) return;
+    if (querySpec.state_fips && !/^\d{2}$/.test(querySpec.state_fips)) {
+      setResult({
+        mode: "live",
+        status: "refused",
+        decision: {
+          allowed: false,
+          code: "query_spec_validation",
+          message: "State FIPS must contain exactly two digits.",
+        },
+        querySpec,
+        rows: [],
+      });
+      return;
+    }
+
+    setRunning(true);
+    setResult(null);
+    try {
+      const response = await fetch("/api/data-engine/query", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(querySpec),
+      });
+      const payload = (await response.json()) as GatewayResult;
+      if (payload.mode !== "live") {
+        throw new Error("gateway returned an unrecognized execution mode");
+      }
+      if (response.status >= 500) {
+        cachedFallback(
+          querySpec,
+          "The live gateway was unavailable. This is an exact, precomputed public-data example, not a live query.",
+        );
+      } else {
+        setResult(payload);
+      }
+    } catch {
+      cachedFallback(
+        querySpec,
+        "The live gateway could not be reached. This is an exact, precomputed public-data example, not a live query.",
+      );
+    } finally {
+      setRunning(false);
     }
   }
 
@@ -239,10 +332,10 @@ export function DataEngineLab() {
       <div className="section-heading engine-heading">
         <p className="section-number">03 / Query</p>
         <div>
-          <h2>Ask the metadata. Query the numbers.</h2>
+          <h2>Structure the question. Query the evidence.</h2>
           <p>
-            A national analytical engine that keeps approximate variable
-            discovery separate from exact, uncertainty-carrying retrieval.
+            A live national gateway where typed controls define the request and
+            deterministic policy decides what can be returned.
           </p>
         </div>
       </div>
@@ -262,14 +355,17 @@ export function DataEngineLab() {
               </small>
             </div>
             <div>
-              <span>Exact lookup median</span>
+              <span>Policy parity</span>
               <strong>
-                {oneDecimal.format(
-                  catalog.warehouse.benchmarks.indexedLookup.medianMs,
-                )}{" "}
-                ms
+                {Math.round(
+                  (catalog.evals.policyParityCorrectness ?? 1) * 100,
+                )}
+                %
               </strong>
-              <small>30 warm local iterations</small>
+              <small>
+                {catalog.evals.caseCounts.policyParity ?? 22} cases in Python
+                and Worker
+              </small>
             </div>
             <div>
               <span>Refusal correctness</span>
@@ -293,135 +389,278 @@ export function DataEngineLab() {
             <div className="engine-discovery">
               <div className="engine-label">
                 <span>01</span>
-                <strong>Variable discovery</strong>
-                <small>approximate · registry only</small>
+                <strong>Typed QuerySpec</strong>
+                <small>structured controls · no generated SQL</small>
               </div>
-              <form className="engine-search" onSubmit={submitQuestion}>
-                <label htmlFor="research-question">Research question</label>
-                <div>
-                  <input
-                    id="research-question"
-                    value={question}
-                    onChange={(event) => setQuestion(event.target.value)}
-                    autoComplete="off"
-                  />
-                  <button type="submit">Resolve variable</button>
-                </div>
-              </form>
-              <div className="engine-prompts" aria-label="Example questions">
-                {catalog.discoveryExamples.map((example) => (
-                  <button
-                    type="button"
-                    key={example.question}
-                    onClick={() => {
-                      setQuestion(example.question);
-                      setSubmittedQuestion(example.question);
-                      const variable = example.results[0]?.variable;
-                      if (variable) setSelectedKey(resolveKey(variable));
+              <form className="engine-controls" onSubmit={runQuery}>
+                <label>
+                  Outcome
+                  <select
+                    value={outcome}
+                    onChange={(event) => {
+                      const nextOutcome = event.target.value as "kfr" | "jail";
+                      const nextVariable = catalog.variables.find(
+                        (variable) => variable.outcome === nextOutcome,
+                      );
+                      setOutcome(nextOutcome);
+                      if (nextVariable) {
+                        setRace(nextVariable.race);
+                        setSex(nextVariable.sex);
+                      }
+                      setResult(null);
                     }}
                   >
-                    {example.question}
-                  </button>
-                ))}
-              </div>
-              <div className="engine-matches" aria-live="polite">
-                <span>Registry matches</span>
-                {matches.map(({ variable, score }, index) => (
-                  <button
-                    type="button"
-                    className={
-                      variable.key === selectedVariable?.key ? "active" : ""
-                    }
-                    key={variable.key}
-                    onClick={() => setSelectedKey(variable.key)}
+                    <option value="jail">Incarceration prediction</option>
+                    <option value="kfr">Upward mobility rank</option>
+                  </select>
+                </label>
+                <label>
+                  Race
+                  <select
+                    value={race}
+                    onChange={(event) => {
+                      const nextRace = event.target.value;
+                      const nextVariable = variablesForOutcome.find(
+                        (variable) => variable.race === nextRace,
+                      );
+                      setRace(nextRace);
+                      if (nextVariable) setSex(nextVariable.sex);
+                      setResult(null);
+                    }}
                   >
-                    <i>{String(index + 1).padStart(2, "0")}</i>
-                    <span>
-                      <code>{variable.variable_name}</code>
-                      <small>{variable.description}</small>
-                    </span>
-                    <strong>{score.toFixed(1)}</strong>
-                  </button>
-                ))}
-              </div>
+                    {raceOptions.map((option) => (
+                      <option value={option} key={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Sex
+                  <select
+                    value={sex}
+                    onChange={(event) => {
+                      setSex(event.target.value);
+                      setResult(null);
+                    }}
+                  >
+                    {sexOptions.map((option) => (
+                      <option value={option} key={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  State FIPS
+                  <input
+                    value={stateFips}
+                    inputMode="numeric"
+                    maxLength={2}
+                    onChange={(event) => {
+                      setStateFips(event.target.value);
+                      setResult(null);
+                    }}
+                    placeholder="blank = national"
+                  />
+                </label>
+                <label>
+                  Purpose
+                  <select
+                    value={purpose}
+                    onChange={(event) => {
+                      setPurpose(
+                        event.target.value as QuerySpec["purpose"],
+                      );
+                      setResult(null);
+                    }}
+                  >
+                    <option value="descriptive">Descriptive</option>
+                    <option value="causal">Causal claim test</option>
+                  </select>
+                </label>
+                <label>
+                  Analysis
+                  <select
+                    value={analysis}
+                    onChange={(event) => {
+                      setAnalysis(
+                        event.target.value as QuerySpec["analysis"],
+                      );
+                      setResult(null);
+                    }}
+                  >
+                    <option value="lookup">Lookup</option>
+                    <option value="rank">Rank with uncertainty</option>
+                  </select>
+                </label>
+                <label>
+                  Row limit
+                  <select
+                    value={limit}
+                    onChange={(event) => {
+                      setLimit(Number(event.target.value));
+                      setResult(null);
+                    }}
+                  >
+                    <option value={5}>5</option>
+                    <option value={10}>10</option>
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                  </select>
+                </label>
+                <button type="submit" disabled={running || !querySpec}>
+                  {running ? "Running governed query…" : "Run live D1 query"}
+                </button>
+              </form>
+
+              {selectedVariable && (
+                <div className="engine-registry-card">
+                  <span>Reviewed registry match</span>
+                  <code>{selectedVariable.variable_name}</code>
+                  <p>{selectedVariable.description}</p>
+                </div>
+              )}
               <p className="engine-note">
-                Browser matching previews the registry contract. The reproducible
-                engine fuses BM25 and a local dense index; numeric rows are never
-                embedded.
+                The browser sends a typed QuerySpec, never SQL. A future model
+                may propose this same object, but the registry, policy gate, and
+                query compiler remain deterministic.
               </p>
             </div>
 
-            <div className="engine-query">
+            <div className="engine-query" aria-live="polite">
               <div className="engine-label">
                 <span>02</span>
-                <strong>Exact query</strong>
-                <small>parameterized · default-deny</small>
+                <strong>Governed result</strong>
+                <small>mode is mandatory · fallback is visible</small>
               </div>
-              {selectedVariable && selectedQuery ? (
+
+              {!result || !querySpec ? (
+                <div className="engine-empty">
+                  Choose a reviewed variable and run the live query. No result
+                  is implied before execution.
+                </div>
+              ) : (
                 <>
+                  <div className={`engine-mode engine-mode-${result.mode}`}>
+                    <strong>
+                      {result.mode === "live"
+                        ? "LIVE D1 QUERY"
+                        : "PRECOMPUTED FALLBACK"}
+                    </strong>
+                    <span>
+                      {result.mode === "live"
+                        ? "Cloudflare D1 plus deterministic policy"
+                        : "Cached public-data example, never presented as live"}
+                    </span>
+                  </div>
+
+                  {result.fallbackReason && (
+                    <p className="engine-fallback-reason">
+                      {result.fallbackReason}
+                    </p>
+                  )}
+
                   <div className="query-contract">
                     <div>
                       <span>Validated QuerySpec</span>
-                      <strong>{selectedVariable.variable_name}</strong>
+                      <strong>
+                        {result.rows[0]?.source_variable ??
+                          selectedVariable?.variable_name}
+                      </strong>
                     </div>
-                    <pre>
-                      {JSON.stringify(
-                        {
-                          outcome: selectedQuery.querySpec.outcome,
-                          race: selectedQuery.querySpec.race,
-                          sex: selectedQuery.querySpec.sex,
-                          parent_percentile:
-                            selectedQuery.querySpec.parent_percentile,
-                          state_fips: selectedQuery.querySpec.state_fips,
-                          purpose: selectedQuery.querySpec.purpose,
-                          limit: selectedQuery.querySpec.limit,
-                        },
-                        null,
-                        2,
-                      )}
-                    </pre>
+                    <pre>{JSON.stringify(result.querySpec, null, 2)}</pre>
                   </div>
 
-                  <div className="engine-result-table">
-                    <div className="engine-result-head">
-                      <span>Tract</span>
-                      <span>Estimate</span>
-                      <span>SE</span>
-                      <span>n</span>
+                  {result.status === "refused" && result.decision ? (
+                    <div className="engine-refusal">
+                      <span>{result.decision.code}</span>
+                      <strong>Result withheld</strong>
+                      <p>{result.decision.message}</p>
+                      <small>
+                        D1 rows read: {result.execution?.rowsRead ?? 0}
+                      </small>
                     </div>
-                    {selectedQuery.rows.map((row) => (
-                      <div className="engine-result-row" key={row.geo_id}>
-                        <span>{row.geo_id}</span>
-                        <strong>
-                          {formatEstimate(selectedVariable, row.value)}
-                        </strong>
-                        <span>
-                          {oneDecimal.format(row.standard_error * 100)} pp
-                        </span>
-                        <span>{integer.format(Math.round(row.cell_count))}</span>
+                  ) : result.status === "error" ? (
+                    <div className="engine-empty">
+                      {result.fallbackReason ??
+                        "The live gateway is unavailable. No cached result was substituted."}
+                    </div>
+                  ) : (
+                    <>
+                      <div className="engine-result-table">
+                        <div className="engine-result-head">
+                          <span>Tract</span>
+                          <span>Estimate</span>
+                          <span>SE</span>
+                          <span>n</span>
+                        </div>
+                        {result.rows.map((row) => (
+                          <div className="engine-result-row" key={row.geo_id}>
+                            <span>{row.geo_id}</span>
+                            <strong>
+                              {selectedVariable
+                                ? formatEstimate(selectedVariable, row.value)
+                                : oneDecimal.format(row.value)}
+                            </strong>
+                            <span>
+                              {oneDecimal.format(row.standard_error * 100)} pp
+                            </span>
+                            <span>
+                              {integer.format(Math.round(row.cell_count))}
+                            </span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
 
-                  <div className="engine-provenance">
-                    <span>Every result carries</span>
-                    <strong>value · SE · n · vintage · SHA-256</strong>
-                    <code>
-                      {selectedQuery.rows[0]?.source_sha256.slice(0, 18)}…
-                    </code>
-                  </div>
-                  {selectedVariable.outcome === "jail" && (
-                    <p className="engine-linear-note">
-                      * Source values are linear predictions and may be negative;
-                      they are preserved here rather than relabeled as literal
-                      rates.
-                    </p>
+                      <div className="engine-provenance">
+                        <span>Every result carries</span>
+                        <strong>value · SE · n · vintage · SHA-256</strong>
+                        <code>
+                          {result.rows[0]?.source_sha256.slice(0, 18)}…
+                        </code>
+                      </div>
+                    </>
                   )}
+
+                  {result.execution && (
+                    <div className="engine-receipt">
+                      <span>
+                        rows read{" "}
+                        <strong>{integer.format(result.execution.rowsRead)}</strong>
+                      </span>
+                      <span>
+                        D1 duration{" "}
+                        <strong>
+                          {oneDecimal.format(result.execution.durationMs)} ms
+                        </strong>
+                      </span>
+                      <span>
+                        database{" "}
+                        <strong>
+                          {formatBytes(result.execution.databaseSizeBytes)}
+                        </strong>
+                      </span>
+                      <span>
+                        session{" "}
+                        <strong>
+                          {result.audit?.sessionQueries ?? 0}/
+                          {result.audit?.sessionQueryLimit ??
+                            catalog.policy.maximumQueriesPerSession}
+                        </strong>
+                      </span>
+                    </div>
+                  )}
+
+                  {selectedVariable?.outcome === "jail" &&
+                    result.status === "ok" && (
+                      <p className="engine-linear-note">
+                        * Source values are linear predictions and may be
+                        negative; they are preserved rather than relabeled as
+                        literal rates.
+                      </p>
+                    )}
                 </>
-              ) : (
-                <div className="engine-empty">
-                  No policy-cleared public example exists for this variable.
-                </div>
               )}
             </div>
           </div>
@@ -435,29 +674,30 @@ export function DataEngineLab() {
             <div>
               <strong>Small cells</strong>
               <span>n &lt; {catalog.policy.minimumCellCount}</span>
-              <small>filtered before results exist</small>
+              <small>absent at the edge and checked again at runtime</small>
             </div>
             <div>
               <strong>Causal overreach</strong>
               <span>descriptive → causal</span>
-              <small>refused with design requirement</small>
+              <small>refused before any D1 read</small>
             </div>
             <div>
               <strong>False ranking</strong>
-              <span>overlapping intervals</span>
-              <small>leaderboard withheld</small>
+              <span>difference test</span>
+              <small>withheld when adjacent estimates are indistinguishable</small>
             </div>
           </div>
 
           <div className="engine-foot">
             <p>
               Public aggregate prototype, not confidential administrative
-              microdata. The separate synthetic fixture tests governance
-              contracts without impersonating a restricted source.
+              microdata. Rate and contract refusals run before D1. A ranking
+              verdict may read evidence because its uncertainty test depends on
+              the returned estimates.
             </p>
             <span>
-              DuckDB {formatBytes(catalog.warehouse.databaseBytes)} · Parquet{" "}
-              {formatBytes(catalog.warehouse.estimatesParquetBytes)} ·{" "}
+              Edge: 936,979 safe rows · local source: DuckDB{" "}
+              {formatBytes(catalog.warehouse.databaseBytes)} ·{" "}
               {integer.format(catalog.warehouse.quarantinedRows)} quarantined
             </span>
           </div>

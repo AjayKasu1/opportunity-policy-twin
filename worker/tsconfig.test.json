@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "types": [
+      "@cloudflare/vitest-pool-workers/types"
+    ]
+  },
+  "include": [
+    "../worker-configuration.d.ts",
+    "./**/*.ts",
+    "../platform/contracts/*.json"
+  ],
+  "exclude": [
+    "../node_modules"
+  ]
+}

@@ -21,6 +21,7 @@ __pycache__/
 /platform/data/raw/
 /platform/data/warehouse/
 /platform/data/synthetic/
+/platform/data/d1/
 /d1_fit.sqlite
 
 # next.js

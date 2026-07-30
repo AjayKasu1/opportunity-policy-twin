@@ -29,8 +29,8 @@ It never adds incomparable outcomes into a single synthetic “impact” number.
 The repository also contains **Opportunity Data Engine**, a reproducible
 national analytical subsystem that converts wide public research tables into
 validated value/standard-error/count records and exposes a model-agnostic,
-default-deny query contract. The browser’s “Ask the Data” lab is a compact,
-auditable surface over that engine, not a chatbot over serialized numeric rows.
+default-deny query contract. The browser’s data lab submits structured controls
+to a governed D1 gateway. It is not a chatbot over serialized numeric rows.
 
 Read [LIMITATIONS.md](LIMITATIONS.md) for the project's data, causal,
 statistical, disclosure, evaluation, and deployment boundaries.
@@ -57,17 +57,19 @@ statistical, disclosure, evaluation, and deployment boundaries.
   variables. The protected query view exposes the 936,979 records meeting the
   default `n >= 50` rule. Another 194 incomplete triplets are quarantined.
 - A typed `QuerySpec` is compiled to parameterized SQL only after registry
-  validation. The model never supplies identifiers or raw SQL directly.
-- Deterministic policy code outside the LLM applies minimum-cell thresholds,
-  mandatory uncertainty and provenance, causal-overreach refusals, session query
-  budgets, and confidence-interval checks before ranking.
+  validation. Neither the UI nor a future model adapter may supply raw SQL.
+- Deterministic policy code applies minimum-cell thresholds, mandatory
+  uncertainty and provenance, causal-overreach refusals, a strongly consistent
+  per-session query budget, and difference-based uncertainty tests before
+  ranking.
 - Hybrid variable discovery fuses BM25 with a local dense latent-semantic index;
   generated vectors are rebuildable Parquet rather than a hosted vector
   database.
 - The v1 public-fixture evaluation reports 100% recall@5, numeric exact match,
-  refusal correctness, and provenance coverage. It includes 30 targeted cases:
-  6 retrieval, 3 numeric exactness, and 21 adversarial refusal checks. The
-  smaller sample size remains visible.
+  refusal correctness, policy parity, and provenance coverage. It includes 31
+  targeted cases: 6 retrieval, 3 numeric exactness, and 22 shared policy cases.
+  Twenty-one of the policy cases are expected refusals. The smaller sample size
+  remains visible.
 
 ## Reproduce the data
 
@@ -131,11 +133,30 @@ registry, and runs the platform tests. Only the contracts, manifests,
 evaluation results, and browser catalog are committed. See
 [platform/README.md](platform/README.md) and [docs/DATA.md](docs/DATA.md).
 
+Build the deterministic D1 import artifact:
+
+```bash
+make d1-export
+```
+
+The export contains only the 936,979 records satisfying `cell_count >= 50`.
+The D1 schema repeats that threshold as a `CHECK` constraint, so the runtime
+filter is defense in depth rather than the only boundary.
+
+The deployed gateway was verified on July 30, 2026. Cloudflare reported a
+208,756,736-byte database after the indexed import. A representative
+Massachusetts lookup returned five records from seven D1 rows read in 0.4346 ms.
+A representative ranking read seven rows in 1.2639 ms and was withheld because
+adjacent estimates were not statistically distinguishable under the stated
+independence assumption. A causal-purpose request was refused before D1 with
+zero rows read. These are D1 execution measurements, not end-to-end latency
+guarantees. See [docs/D1_DEPLOYMENT.md](docs/D1_DEPLOYMENT.md) for the receipt.
+
 The **Tests & Build** workflow runs fixture-based platform smoke tests, analysis
-tests, lint, and the production web build on pushes and pull requests. The
-separately labeled **National Rebuild** workflow runs `make all` from the
-checksummed registry each week and on demand. Only the second badge represents
-the full national rebuild.
+tests, application and Worker type checks, 31 Worker-runtime tests, lint, and
+the production web build on pushes and pull requests. The separately labeled
+**National Rebuild** workflow runs `make all` from the checksummed registry each
+week and on demand. Only the second badge represents the full national rebuild.
 
 ## Evidence and assumptions
 

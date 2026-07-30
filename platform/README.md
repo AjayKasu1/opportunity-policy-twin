@@ -19,6 +19,8 @@ checksummed CSV
   → validated QuerySpec
   → parameterized query compiler
   → default-deny evidence and disclosure gate
+  → safe-only normalized D1 export
+  → structured Cloudflare Worker gateway
 ```
 
 Variable discovery is separate from numeric retrieval:
@@ -61,9 +63,18 @@ Raw and generated warehouse files are intentionally ignored by Git. The source
 registry, variable registry, QuerySpec schema, evaluation results, and browser
 catalog are committed.
 
+Generate the ignored D1 import artifact with:
+
+```bash
+make d1-export
+```
+
+The exporter writes only `cell_count >= 50` rows. `make d1-local` applies the
+schema and imports the full safe artifact into Wrangler's local D1 runtime.
+
 ## Query contract
 
-The agent or UI never supplies SQL. It submits a
+The UI, CLI, or any future model adapter never supplies SQL. It submits a
 [`QuerySpec`](contracts/query_spec.schema.json) containing whitelisted
 dimensions. The compiler chooses all SQL identifiers internally and binds all
 values as parameters.
@@ -99,14 +110,17 @@ The current public-data policy fixture enforces:
 - maximum 100 explicitly requested geographies;
 - maximum 25 queries per session;
 - refusal of causal questions against descriptive tables;
-- refusal of rankings with overlapping 95% confidence intervals;
+- refusal of rankings whose adjacent estimates are not distinguishable under
+  the stated independence assumption;
 - mandatory uncertainty and provenance;
 - complementary suppression for additive tables; and
 - explicit quarantine of malformed source triplets.
 
-These are deterministic, tested controls outside the LLM. They are not a
-disclosure authorization and should be replaced with the data owner's reviewed
-policy before restricted-data use.
+The Worker enforces the session count with a Durable Object keyed by an opaque
+session cookie and applies a generous IP rate limiter before D1. The shared
+22-case fixture runs against both Python and TypeScript. These are
+deterministic, tested controls, not a disclosure authorization, and should be
+replaced with the data owner's reviewed policy before restricted-data use.
 
 ## Measured v1 build
 
@@ -125,10 +139,18 @@ The remaining 218,807 valid records stay in the base `estimates` table for
 all-row quality and provenance audits, but the query compiler cannot retrieve
 them through `safe_estimates`.
 
+The July 30, 2026 production D1 import contains the same 936,979 safe rows and
+70,082 distinct tracts. Cloudflare reported a 208,756,736-byte indexed
+database. A representative five-row lookup read seven D1 rows in 0.4346 ms; a
+five-candidate ranking read seven rows in 1.2639 ms before the statistical gate
+withheld it. These values are D1 execution metadata, not end-to-end latency
+guarantees.
+
 On the build machine, the 30-iteration warm benchmark measured an 11.907 ms
 median for an indexed Massachusetts lookup and 16.455 ms for a grouped national
 scan. These are machine-specific observations, not service-level guarantees.
 
 See [`docs/DATA.md`](../docs/DATA.md) for the data report and
-[`METHODOLOGY.md`](../METHODOLOGY.md) for the design rationale and statistical
-contract.
+[`docs/D1_DEPLOYMENT.md`](../docs/D1_DEPLOYMENT.md) for the production receipt.
+See [`METHODOLOGY.md`](../METHODOLOGY.md) for the design rationale and
+statistical contract.

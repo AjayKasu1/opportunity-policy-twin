@@ -1,6 +1,9 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { handleDataGateway } from "./data-gateway";
+
+export { SessionBudget } from "./session-budget";
 
 type OptimizedImageFormat = "image/jpeg" | "image/webp" | "image/avif";
 
@@ -20,6 +23,9 @@ function normalizeImageFormat(format: string): OptimizedImageFormat {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    const gatewayResponse = await handleDataGateway(request, env);
+    if (gatewayResponse) return gatewayResponse;
 
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];

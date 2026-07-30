@@ -5,6 +5,7 @@ from opportunity_data.policy import (
     DisclosureLedger,
     PolicyConfig,
     complementary_suppression,
+    difference_is_distinguishable,
     enforce_result_policy,
     validate_query_policy,
 )
@@ -61,13 +62,29 @@ class PolicyTests(unittest.TestCase):
         )
         self.assertEqual(decision.code, "invalid_uncertainty_or_provenance")
 
-    def test_refuses_overlapping_rank(self) -> None:
+    def test_refuses_statistically_indistinguishable_rank(self) -> None:
         decision, _, _ = enforce_result_policy(
             [row(0.51, 0.04, 120), row(0.50, 0.04, 130)],
             QuerySpec(outcome="kfr", analysis="rank"),
             PolicyConfig(),
         )
         self.assertEqual(decision.code, "statistically_indistinguishable_rank")
+
+    def test_difference_test_does_not_use_ci_overlap_heuristic(self) -> None:
+        first = row(0.50, 0.025, 200)
+        second = row(0.41, 0.025, 210)
+        self.assertTrue(difference_is_distinguishable(first, second))
+        decision, visible, audit = enforce_result_policy(
+            [first, second],
+            QuerySpec(outcome="kfr", analysis="rank"),
+            PolicyConfig(),
+        )
+        self.assertTrue(decision.allowed)
+        self.assertEqual(len(visible), 2)
+        self.assertEqual(
+            audit["rankingAssumption"],
+            "independent_estimates_covariance_unavailable",
+        )
 
     def test_complementary_suppression(self) -> None:
         cells = complementary_suppression(

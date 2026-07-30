@@ -253,11 +253,13 @@
   "evals": {
     "caseCounts": {
       "numeric": 3,
+      "policyParity": 22,
       "refusal": 21,
       "retrieval": 6
     },
     "headlineChecksPassed": true,
     "numericExactMatch": 1.0,
+    "policyParityCorrectness": 1.0,
     "provenanceCoverage": 1.0,
     "refusalCorrectness": 1.0,
     "retrievalMrr": 0.9167,
@@ -266,11 +268,11 @@
   },
   "policy": {
     "causalFromDescriptive": "refuse",
-    "claimBoundary": "Default-deny controls outside the LLM; not a disclosure authorization.",
+    "claimBoundary": "Default-deny deterministic controls; not a disclosure authorization.",
     "maximumQueriesPerSession": 25,
     "maximumRows": 500,
     "minimumCellCount": 50,
-    "rankingWithOverlappingIntervals": "refuse",
+    "rankingWithDifferenceTest": "refuse_when_indistinguishable",
     "uncertaintyAndProvenance": "mandatory"
   },
   "product": "Opportunity Data Engine",
