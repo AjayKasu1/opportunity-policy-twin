@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "ClaimTarget": {
+      "additionalProperties": false,
+      "description": "One population and geography referenced by a ClaimSpec.",
+      "title": "ClaimTarget",
+      "type": "object",
+      "properties": {
+        "geo_id": {
+          "pattern": "^\\d{11}$",
+          "title": "Geo Id",
+          "type": "string"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "parent_percentile": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Parent Percentile",
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "race": {
+          "anyOf": [
+            {
+              "enum": [
+                "pooled",
+                "black",
+                "hisp",
+                "white",
+                "asian",
+                "natam"
+              ],
+              "title": "Race",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sex": {
+          "anyOf": [
+            {
+              "enum": [
+                "pooled",
+                "female",
+                "male"
+              ],
+              "title": "Sex",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "geo_id",
+        "outcome",
+        "parent_percentile",
+        "race",
+        "sex"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "description": "The only claim shape accepted by the deterministic auditor.",
+  "title": "ClaimSpec",
+  "type": "object",
+  "properties": {
+    "claim_type": {
+      "anyOf": [
+        {
+          "enum": [
+            "descriptive_comparison",
+            "causal_effect"
+          ],
+          "title": "Claim Type",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "direction": {
+      "anyOf": [
+        {
+          "enum": [
+            "greater_than",
+            "less_than"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "left": {
+      "$ref": "#/$defs/ClaimTarget"
+    },
+    "right": {
+      "$ref": "#/$defs/ClaimTarget"
+    }
+  },
+  "required": [
+    "claim_type",
+    "direction",
+    "left",
+    "right"
+  ]
+}

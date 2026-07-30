@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import compilerEvaluation from "../platform/evals/claim_compiler_results.json";
 
 type ClaimCatalogVariable = {
   key: string;
@@ -95,6 +96,56 @@ type ClaimResult = {
   requestId?: string;
 };
 
+type CompilerStatus = {
+  available: boolean;
+  compiler?: {
+    providerId: string;
+    promptVersion: string;
+    requestedModel: string;
+    maximumInputCharacters: number;
+    dailyModelCallLimit: number;
+  };
+};
+
+type CompilerResult = {
+  mode: "live";
+  status:
+    | "compiled"
+    | "needs_clarification"
+    | "refused"
+    | "structured_only";
+  code: string;
+  message?: string;
+  inputText?: string;
+  providerId?: string;
+  promptVersion?: string;
+  requestedModel?: string;
+  modelId?: string;
+  claimSpec?: ClaimSpec | null;
+  clarification?: {
+    reasonCode: string;
+    question: string;
+  } | null;
+  translationDigest?: string;
+  providerCalled?: boolean;
+  reviewRequired?: boolean;
+  usage?: {
+    inputTokens: number;
+    outputTokens: number;
+    cachedInputTokens: number;
+    totalTokens: number;
+  };
+  budget?: {
+    modelCallsReserved: number;
+    dailyModelCallLimit: number;
+    resets: string;
+  };
+  boundary?: {
+    translation: string;
+    replay: string;
+  };
+};
+
 const oneDecimal = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -159,6 +210,32 @@ export function ClaimAuditor({
   const [rightGeoId, setRightGeoId] = useState("25025020303");
   const [result, setResult] = useState<ClaimResult | null>(null);
   const [running, setRunning] = useState(false);
+  const [compilerStatus, setCompilerStatus] =
+    useState<CompilerStatus | null>(null);
+  const [compilerText, setCompilerText] = useState(
+    "Tract 25021403300 has higher household income rank in adulthood than tract 25025020303 for children who grew up poor.",
+  );
+  const [compilerResult, setCompilerResult] =
+    useState<CompilerResult | null>(null);
+  const [compiling, setCompiling] = useState(false);
+  const [compilerApplied, setCompilerApplied] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/data-engine/claim-compiler", {
+      credentials: "same-origin",
+    })
+      .then((response) => response.json())
+      .then((payload) => {
+        if (active) setCompilerStatus(payload as CompilerStatus);
+      })
+      .catch(() => {
+        if (active) setCompilerStatus({ available: false });
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const orderedVariables = useMemo(
     () =>
@@ -181,6 +258,75 @@ export function ClaimAuditor({
           right: targetFrom(rightVariable, rightGeoId),
         }
       : null;
+
+  async function compileClaim() {
+    if (compiling || compilerStatus?.available !== true) return;
+    setCompiling(true);
+    setCompilerApplied(false);
+    setCompilerResult(null);
+    try {
+      const response = await fetch("/api/data-engine/claim-compiler", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input_text: compilerText }),
+      });
+      const payload = (await response.json()) as CompilerResult;
+      if (payload.mode !== "live") {
+        throw new Error("compiler returned an invalid mode");
+      }
+      setCompilerResult(payload);
+    } catch {
+      setCompilerResult({
+        mode: "live",
+        status: "structured_only",
+        code: "COMPILER_UNAVAILABLE",
+        message:
+          "Natural-language translation is unavailable. The structured controls remain fully available.",
+        providerCalled: false,
+      });
+    } finally {
+      setCompiling(false);
+    }
+  }
+
+  function applyCompilerDraft() {
+    const draft = compilerResult?.claimSpec;
+    if (!draft) return;
+    const leftKey = [
+      draft.left.outcome,
+      draft.left.race,
+      draft.left.sex,
+      draft.left.parent_percentile,
+    ].join("::");
+    const rightKey = [
+      draft.right.outcome,
+      draft.right.race,
+      draft.right.sex,
+      draft.right.parent_percentile,
+    ].join("::");
+    if (
+      !variables.some((item) => item.key === leftKey) ||
+      !variables.some((item) => item.key === rightKey)
+    ) {
+      setCompilerResult({
+        ...compilerResult,
+        status: "structured_only",
+        code: "DRAFT_NOT_IN_REVIEWED_REGISTRY",
+        message:
+          "The draft names a population outside the reviewed registry. Use the structured controls.",
+      });
+      return;
+    }
+    setClaimType(draft.claim_type);
+    setDirection(draft.direction);
+    setLeftVariableKey(leftKey);
+    setRightVariableKey(rightKey);
+    setLeftGeoId(draft.left.geo_id);
+    setRightGeoId(draft.right.geo_id);
+    setResult(null);
+    setCompilerApplied(true);
+  }
 
   async function runAudit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -261,12 +407,180 @@ export function ClaimAuditor({
         </div>
       </div>
 
+      <div className="claim-compiler">
+        <div className="claim-compiler-copy">
+          <div className="engine-label">
+            <span>Optional input path</span>
+            <strong>Claim Compiler</strong>
+            <small>Groq GPT-OSS 120B · draft only · review required</small>
+          </div>
+          <h4>Translate prose. Never delegate the verdict.</h4>
+          <p>
+            The model may propose one visible ClaimSpec or ask one
+            clarification. It cannot query D1, write SQL, change policy, or
+            audit its own draft.
+          </p>
+          <div className="compiler-eval-strip">
+            <div>
+              <span>Exact-spec accuracy</span>
+              <strong>
+                {compilerEvaluation.translationAccuracy.measured
+                  ? `${Math.round(compilerEvaluation.translationAccuracy.value * 100)}%`
+                  : "Pending"}
+              </strong>
+              <small>
+                {compilerEvaluation.translationAccuracy.correct}/
+                {compilerEvaluation.translationAccuracy.denominator} measured
+              </small>
+            </div>
+            <div>
+              <span>Clarification rate</span>
+              <strong>
+                {compilerEvaluation.clarificationRate.measured
+                  ? `${Math.round(compilerEvaluation.clarificationRate.value * 100)}%`
+                  : "Pending"}
+              </strong>
+              <small>
+                {compilerEvaluation.clarificationRate.clarifications}/
+                {compilerEvaluation.clarificationRate.denominator} measured
+              </small>
+            </div>
+            <div>
+              <span>Ground truth</span>
+              <strong>{compilerEvaluation.groundTruthCases}</strong>
+              <small>hand-labeled utterances</small>
+            </div>
+          </div>
+        </div>
+
+        <div className="claim-compiler-input">
+          <label htmlFor="claim-compiler-text">Claim in plain language</label>
+          <textarea
+            id="claim-compiler-text"
+            value={compilerText}
+            maxLength={
+              compilerStatus?.compiler?.maximumInputCharacters ?? 500
+            }
+            onChange={(event) => {
+              setCompilerText(event.target.value);
+              setCompilerResult(null);
+              setCompilerApplied(false);
+            }}
+          />
+          <div className="compiler-action-row">
+            <small>
+              {compilerText.length}/
+              {compilerStatus?.compiler?.maximumInputCharacters ?? 500}
+            </small>
+            <button
+              type="button"
+              onClick={compileClaim}
+              disabled={
+                compiling ||
+                compilerStatus?.available !== true ||
+                compilerText.trim().length < 8
+              }
+            >
+              {compiling ? "Compiling…" : "Compile visible draft"}
+            </button>
+          </div>
+          {compilerStatus && !compilerStatus.available && (
+            <p className="compiler-structured-only">
+              Structured-controls-only mode. The model key is absent, but the
+              Claim Auditor below works identically.
+            </p>
+          )}
+        </div>
+
+        <div className="claim-compiler-output">
+          {!compilerResult ? (
+            <div className="compiler-empty">
+              <span>Review gate</span>
+              <strong>No draft has been accepted.</strong>
+              <p>
+                Compilation never runs the audit. Apply a draft to the
+                structured controls, inspect every field, then run the
+                deterministic audit yourself.
+              </p>
+            </div>
+          ) : compilerResult.status === "compiled" &&
+            compilerResult.claimSpec ? (
+            <>
+              <div className="compiler-draft-head">
+                <span>Wrong-but-visible is the bounded failure mode</span>
+                <strong>CLAIMSPEC DRAFT</strong>
+              </div>
+              <pre>{JSON.stringify(compilerResult.claimSpec, null, 2)}</pre>
+              <button
+                type="button"
+                className="compiler-apply"
+                onClick={applyCompilerDraft}
+                disabled={compilerApplied}
+              >
+                {compilerApplied
+                  ? "Applied. Review controls below."
+                  : "Apply draft to structured controls"}
+              </button>
+            </>
+          ) : compilerResult.status === "needs_clarification" ? (
+            <div className="compiler-clarification">
+              <span>{compilerResult.clarification?.reasonCode}</span>
+              <strong>CLARIFICATION REQUIRED</strong>
+              <p>{compilerResult.clarification?.question}</p>
+            </div>
+          ) : (
+            <div className="compiler-clarification">
+              <span>{compilerResult.code}</span>
+              <strong>STRUCTURED CONTROLS AVAILABLE</strong>
+              <p>
+                {compilerResult.message ??
+                  "The compiler produced no draft. Continue with the structured controls."}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="compiler-receipt">
+          <div>
+            <span>Non-deterministic boundary</span>
+            <strong>
+              input text + prompt version + model ID → ClaimSpec
+            </strong>
+            <small>
+              {compilerResult?.providerId ??
+                compilerStatus?.compiler?.providerId ??
+                "groq"}{" "}
+              · {compilerResult?.promptVersion ?? "claim-compiler-v1"} ·{" "}
+              {compilerResult?.modelId ??
+                compilerStatus?.compiler?.requestedModel ??
+                "openai/gpt-oss-120b"}
+            </small>
+          </div>
+          <div>
+            <span>Deterministic replay begins</span>
+            <strong>ClaimSpec → policy → evidence → verdict</strong>
+            <small>human review is mandatory before execution</small>
+          </div>
+          <div>
+            <span>Translation digest</span>
+            <code title={compilerResult?.translationDigest}>
+              {compact(compilerResult?.translationDigest)}
+            </code>
+            <small>
+              {compilerResult?.usage
+                ? `${integer.format(compilerResult.usage.inputTokens)} in · ${integer.format(compilerResult.usage.outputTokens)} out`
+                : "not issued before a provider result"}
+            </small>
+          </div>
+        </div>
+      </div>
+
       <div className="claim-workbench">
         <form className="claim-controls" onSubmit={runAudit}>
           <div className="engine-label">
             <span>01</span>
             <strong>Typed ClaimSpec</strong>
-            <small>no natural-language model in v1</small>
+            <small>primary interface · deterministic contract</small>
           </div>
 
           <label>

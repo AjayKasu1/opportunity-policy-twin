@@ -341,6 +341,18 @@ describe("governed D1 data gateway", () => {
     expect(await stub.inspect()).toBe(25);
   });
 
+  it("keeps the daily compiler ceiling monotonic and strongly consistent", async () => {
+    const stub = testEnv.COMPILER_BUDGET.getByName(
+      "groq:2099-01-01-fixture",
+    );
+    const decisions = await Promise.all(
+      Array.from({ length: 26 }, () => stub.reserve(25)),
+    );
+    expect(decisions.filter((decision) => decision.allowed)).toHaveLength(25);
+    expect(decisions.filter((decision) => !decision.allowed)).toHaveLength(1);
+    expect(await stub.inspect()).toBe(25);
+  });
+
   it("reports health from the live D1 build metadata", async () => {
     const response = await SELF.fetch(
       "https://example.test/api/data-engine/health",
@@ -352,6 +364,64 @@ describe("governed D1 data gateway", () => {
       edgeSafeRows: 5,
       edgeVariableCount: 2,
       sourceSha256: SOURCE_HASH,
+    });
+  });
+});
+
+describe("optional Claim Compiler gateway", () => {
+  it("reports structured-only mode when the secret is absent", async () => {
+    const response = await SELF.fetch(
+      "https://example.test/api/data-engine/claim-compiler",
+    );
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      mode: "live",
+      status: "ok",
+      available: false,
+      structuredControlsAvailable: true,
+    });
+  });
+
+  it("does not spend a provider call when the secret is absent", async () => {
+    const response = await SELF.fetch(
+      "https://example.test/api/data-engine/claim-compiler",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "CF-Connecting-IP": "203.0.113.60",
+        },
+        body: JSON.stringify({
+          input_text:
+            "Tract 25001000100 has higher mobility than tract 25001000200.",
+        }),
+      },
+    );
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      status: "structured_only",
+      code: "COMPILER_KEY_UNAVAILABLE",
+      providerCalled: false,
+      structuredControlsAvailable: true,
+    });
+  });
+
+  it("rejects over-long text before provider access", async () => {
+    const response = await SELF.fetch(
+      "https://example.test/api/data-engine/claim-compiler",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input_text: "x".repeat(501) }),
+      },
+    );
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(response.status).toBe(413);
+    expect(body).toMatchObject({
+      code: "COMPILER_INPUT_TOO_LONG",
+      providerCalled: false,
     });
   });
 });

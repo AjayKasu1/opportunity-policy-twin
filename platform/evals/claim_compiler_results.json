@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0.0",
+  "promptVersion": "claim-compiler-v1",
+  "providerId": "groq",
+  "modelId": "openai/gpt-oss-120b",
+  "status": "not_measured",
+  "groundTruthCases": 48,
+  "translationAccuracy": {
+    "measured": false,
+    "correct": 0,
+    "denominator": 40,
+    "value": 0
+  },
+  "clarificationRate": {
+    "measured": false,
+    "clarifications": 0,
+    "denominator": 48,
+    "value": 0
+  },
+  "note": "The corpus is committed and validated in CI. Model metrics remain explicitly unmeasured until a paid evaluation run records all outputs."
+}

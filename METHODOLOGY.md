@@ -281,6 +281,86 @@ reproducible request under a stated policy; it is not an authentication proof.
 These controls are deterministic and default to refusal. They are not a Census
 or Harvard disclosure authorization.
 
+## Optional Claim Compiler
+
+The Claim Compiler is an alternate input path, not an analytical engine. It
+uses Claude Opus 5 to translate one short sentence into either a complete
+ClaimSpec draft or one clarification request. The structured controls remain
+the primary interface, and compilation never triggers the Claim Auditor.
+A reviewer must apply the visible draft, inspect every field, and separately
+run the deterministic audit.
+
+The reproducibility boundary is explicit:
+
+\[
+(\text{input text},\ \text{prompt version},\ \text{model ID})
+\longrightarrow \text{ClaimSpec}
+\]
+
+is non-deterministic. The receipt records all four values, plus an unkeyed
+translation digest and provider token usage. Exact replay begins only at:
+
+\[
+\text{ClaimSpec}
+\longrightarrow \text{policy}
+\longrightarrow \text{evidence}
+\longrightarrow \text{verdict}.
+\]
+
+The replaceable provider adapter currently uses Groq model
+`openai/gpt-oss-120b`, prompt version `claim-compiler-v1`,
+`reasoning_effort = low`, and a 512-token completion cap. The stable system
+prefix contains the reviewed 24-variable registry as metadata only. The user's
+sentence is the final message so Groq's automatic exact-prefix cache can reuse
+the stable prefix when a cache hit is available. Cache hits are an optimization,
+not a correctness or cost guarantee.
+
+Groq strict Structured Outputs uses constrained decoding with
+`response_format.type = json_schema` and `strict = true`. Strict mode requires
+every object property to be listed in `required` and every object to set
+`additionalProperties = false`. The canonical schema intentionally retains five
+defaulted fields: `race`, `sex`, `parent_percentile`, `claim_type`, and
+`direction`. The build therefore generates
+`platform/contracts/claim_spec.strict.schema.json` from the canonical
+`claim_spec.schema.json`. It makes those fields required but nullable and
+removes defaults. The Worker replaces null with the canonical defaults after
+generation, then revalidates the completed object with an interpreted,
+Worker-safe reader of the canonical schema and the existing semantic validator.
+The strict variant is never maintained by hand, and CI fails when it is stale.
+
+The structured response contains exactly one of a ClaimSpec draft or a bounded
+clarification request. Groq strict Structured Outputs is not combined with
+streaming or tool use. A provider refusal is handled before message content is
+inspected.
+
+Prompt injection is structurally bounded rather than declared solved. The model
+receives no numeric rows and has no SQL, D1, policy, or verdict access.
+Schema-constrained output and mandatory human review limit the model-side
+failure to a wrong-but-visible ClaimSpec or clarification. The deterministic
+system still owns registry validation, disclosure controls, evidence retrieval,
+statistical definitions, and verdicts. Provider choice is replaceable.
+ClaimSpec is the invariant boundary.
+
+The public prose route rejects inputs longer than 500 characters before a model
+call, emits at most 512 output tokens, applies a separate 6-request-per-minute
+Cloudflare rate-limit binding, and reserves paid calls through a strongly
+consistent Durable Object. The global ceiling is 25 model calls per UTC date.
+A reservation is not refunded after provider refusal or failure because input
+tokens may already have been billed. This is a conservative call and token
+bound, not a promise about future provider prices.
+
+The versioned ground-truth corpus contains 48 hand-labeled utterances:
+
+- 40 have an exact ClaimSpec target;
+- 8 should request clarification.
+
+Translation accuracy is exact structural equality over the 40 ClaimSpec cases.
+Clarification rate is the number of model clarification responses over all 48
+cases. Both metrics must be reported with denominators. The committed results
+file deliberately reports them as unmeasured until one paid evaluation run
+records every output. CI validates the corpus and denominators; it does not
+pretend that fixture validation is model accuracy.
+
 Variable discovery does not embed numeric rows. It indexes registry descriptions
 with BM25 and a local TF-IDF/truncated-SVD dense representation, then combines
 rankings with reciprocal-rank fusion. The vector artifact is stored in Parquet

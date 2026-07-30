@@ -101,6 +101,13 @@ not a simultaneous confidence statement over the entire leaderboard.
   refusals that stop before D1. Malformed payloads receive no digest.
 - A deterministic claim digest for every validated ClaimSpec under its policy
   and methodology version. Malformed claims receive no digest.
+- An optional `GET|POST /api/data-engine/claim-compiler` route that never reads
+  D1 and never triggers a verdict. The current Groq adapter can emit only a
+  strict ClaimSpec draft or one clarification request. Provider choice is
+  replaceable, while the ClaimSpec contract remains invariant.
+- A separate 6-per-minute rate-limit binding for prose translation and a
+  strongly consistent `COMPILER_BUDGET` ceiling of 25 reserved model calls per
+  UTC date.
 
 These controls are a public-data research demonstration, not authentication,
 restricted-data authorization, or disclosure certification.
@@ -108,3 +115,17 @@ restricted-data authorization, or disclosure certification.
 The flight recorder is a per-response interface. It is not a durable,
 tamper-evident audit system, and the unkeyed query digest is an identifier
 rather than an authenticity proof.
+
+## Optional provider secret
+
+Configure the Claim Compiler key only through:
+
+```bash
+npx wrangler secret put GROQ_API_KEY
+```
+
+The secret value is not declared in Wrangler configuration or bundled into the
+client. Absence of the secret is a supported runtime state. The compiler returns
+`structured_only`, while the deterministic query and claim routes remain
+available. The daily ceiling is conservative because refused or failed provider
+requests are not refunded after the call has been reserved.

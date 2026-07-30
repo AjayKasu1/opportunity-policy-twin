@@ -24,6 +24,17 @@ import {
   type ClaimTarget,
 } from "./claim-spec";
 import type { SessionBudgetDecision } from "./session-budget";
+import type { CompilerBudgetDecision } from "./compiler-budget";
+import {
+  CLAIM_COMPILER_DAILY_CALL_LIMIT,
+  CLAIM_COMPILER_MAX_INPUT_CHARS,
+  CLAIM_COMPILER_MODEL,
+  CLAIM_COMPILER_PROVIDER_ID,
+  CLAIM_COMPILER_PROMPT_VERSION,
+  CompilerProviderError,
+  compileClaimText,
+  validateCompilerInput,
+} from "./claim-compiler";
 
 const API_PREFIX = "/api/data-engine";
 const MAX_BODY_BYTES = 16_384;
@@ -258,6 +269,227 @@ async function consumeSessionBudget(
 ): Promise<SessionBudgetDecision> {
   const stub = env.SESSION_BUDGET.getByName(sessionId);
   return stub.consume(DEFAULT_POLICY_CONFIG.maxQueriesPerSession);
+}
+
+function optionalCompilerKey(env: Env): string | null {
+  const value = Reflect.get(env as object, "GROQ_API_KEY");
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+async function consumeCompilerBudget(
+  env: Env,
+): Promise<CompilerBudgetDecision> {
+  const utcDate = new Date().toISOString().slice(0, 10);
+  const stub = env.COMPILER_BUDGET.getByName(
+    `${CLAIM_COMPILER_PROVIDER_ID}:${utcDate}`,
+  );
+  return stub.reserve(CLAIM_COMPILER_DAILY_CALL_LIMIT);
+}
+
+function compilerBoundary() {
+  return {
+    translation:
+      "(input_text, prompt_version, model_id) -> ClaimSpec is non-deterministic",
+    replay:
+      "ClaimSpec -> policy -> evidence -> verdict is deterministic and exactly replayable",
+    reviewRequired: true,
+    modelCapabilities: [
+      "emit one schema-constrained ClaimSpec draft",
+      "request one clarification",
+    ],
+    modelCannotAccess: ["SQL", "D1", "query policy", "claim verdict"],
+  };
+}
+
+function compilerUnavailableResponse(
+  requestId: string,
+  code: string,
+  message: string,
+  extra: Record<string, unknown> = {},
+  status = 200,
+): Response {
+  return jsonResponse(
+    {
+      mode: "live",
+      status: "structured_only",
+      code,
+      message,
+      structuredControlsAvailable: true,
+      providerCalled: false,
+      compiler: {
+        providerId: CLAIM_COMPILER_PROVIDER_ID,
+        promptVersion: CLAIM_COMPILER_PROMPT_VERSION,
+        requestedModel: CLAIM_COMPILER_MODEL,
+        maximumInputCharacters: CLAIM_COMPILER_MAX_INPUT_CHARS,
+        dailyModelCallLimit: CLAIM_COMPILER_DAILY_CALL_LIMIT,
+      },
+      boundary: compilerBoundary(),
+      requestId,
+      ...extra,
+    },
+    status,
+    requestId,
+  );
+}
+
+async function handleCompilerStatus(
+  env: Env,
+  requestId: string,
+): Promise<Response> {
+  return jsonResponse(
+    {
+      mode: "live",
+      status: "ok",
+      available: optionalCompilerKey(env) !== null,
+      structuredControlsAvailable: true,
+      compiler: {
+        providerId: CLAIM_COMPILER_PROVIDER_ID,
+        promptVersion: CLAIM_COMPILER_PROMPT_VERSION,
+        requestedModel: CLAIM_COMPILER_MODEL,
+        maximumInputCharacters: CLAIM_COMPILER_MAX_INPUT_CHARS,
+        dailyModelCallLimit: CLAIM_COMPILER_DAILY_CALL_LIMIT,
+        strictStructuredOutputs: true,
+        generatedStrictSchema: "claim_spec.strict.schema.json",
+        schemaRevalidation: "claim_spec.schema.json",
+      },
+      boundary: compilerBoundary(),
+      requestId,
+    },
+    200,
+    requestId,
+  );
+}
+
+async function handleClaimCompiler(
+  request: Request,
+  env: Env,
+  requestId: string,
+): Promise<Response> {
+  let payload: unknown;
+  try {
+    payload = await readJsonBody(request);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "request body is invalid";
+    return compilerUnavailableResponse(
+      requestId,
+      "COMPILER_INPUT_INVALID",
+      message,
+      {},
+      error instanceof RangeError ? 413 : 400,
+    );
+  }
+  const validated = validateCompilerInput(payload);
+  if (!validated.ok) {
+    return compilerUnavailableResponse(
+      requestId,
+      validated.code,
+      validated.message,
+      {},
+      validated.code === "COMPILER_INPUT_TOO_LONG" ? 413 : 400,
+    );
+  }
+
+  const apiKey = optionalCompilerKey(env);
+  if (!apiKey) {
+    return compilerUnavailableResponse(
+      requestId,
+      "COMPILER_KEY_UNAVAILABLE",
+      "Natural-language translation is unavailable. Use the structured ClaimSpec controls.",
+    );
+  }
+
+  const rateOutcome = await env.COMPILER_RATE_LIMITER.limit({
+    key: await rateLimitKey(request, null),
+  });
+  if (!rateOutcome.success) {
+    return compilerUnavailableResponse(
+      requestId,
+      "COMPILER_RATE_LIMIT_EXCEEDED",
+      "The natural-language route limit was reached. Use the structured ClaimSpec controls.",
+      {},
+      429,
+    );
+  }
+
+  const budget = await consumeCompilerBudget(env);
+  if (!budget.allowed) {
+    return compilerUnavailableResponse(
+      requestId,
+      "COMPILER_DAILY_BUDGET_EXHAUSTED",
+      "The conservative daily model-call ceiling was reached. Use the structured ClaimSpec controls.",
+      {
+        budget: {
+          modelCallsReserved: budget.count,
+          dailyModelCallLimit: budget.limit,
+          resets: "next UTC date",
+        },
+      },
+    );
+  }
+
+  try {
+    const translation = await compileClaimText(
+      apiKey,
+      validated.inputText,
+    );
+    console.log(
+      JSON.stringify({
+        event: "claim_compiler_translation",
+        requestId,
+        status: translation.status,
+        code: translation.code,
+        promptVersion: translation.promptVersion,
+        modelId: translation.modelId,
+        translationDigest: translation.translationDigest,
+        modelCallsReserved: budget.count,
+        inputCharacters: validated.inputText.length,
+      }),
+    );
+    return jsonResponse(
+      {
+        mode: "live",
+        ...translation,
+        providerCalled: true,
+        structuredControlsAvailable: true,
+        reviewRequired: true,
+        budget: {
+          modelCallsReserved: budget.count,
+          dailyModelCallLimit: budget.limit,
+          resets: "next UTC date",
+        },
+        boundary: compilerBoundary(),
+        requestId,
+      },
+      200,
+      requestId,
+    );
+  } catch (error) {
+    const providerError =
+      error instanceof CompilerProviderError ? error : null;
+    console.error(
+      JSON.stringify({
+        event: "claim_compiler_error",
+        requestId,
+        code: providerError?.code ?? "COMPILER_INTERNAL_ERROR",
+        providerStatus: providerError?.providerStatus ?? null,
+        modelCallsReserved: budget.count,
+      }),
+    );
+    return compilerUnavailableResponse(
+      requestId,
+      providerError?.code ?? "COMPILER_INTERNAL_ERROR",
+      "Translation could not produce a reviewed ClaimSpec draft. Use the structured controls.",
+      {
+        providerCalled: true,
+        budget: {
+          modelCallsReserved: budget.count,
+          dailyModelCallLimit: budget.limit,
+          resets: "next UTC date",
+        },
+      },
+    );
+  }
 }
 
 async function lookupVariable(
@@ -835,6 +1067,18 @@ export async function handleDataGateway(
     }
     if (url.pathname === `${API_PREFIX}/claim` && request.method === "POST") {
       return await handleClaim(request, env, requestId);
+    }
+    if (
+      url.pathname === `${API_PREFIX}/claim-compiler` &&
+      request.method === "GET"
+    ) {
+      return await handleCompilerStatus(env, requestId);
+    }
+    if (
+      url.pathname === `${API_PREFIX}/claim-compiler` &&
+      request.method === "POST"
+    ) {
+      return await handleClaimCompiler(request, env, requestId);
     }
     return jsonResponse(
       {

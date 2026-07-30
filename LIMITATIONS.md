@@ -98,7 +98,37 @@ pairs can inflate the probability of finding a nominally significant result.
 The interface states this boundary; a future version should track claim attempts
 and add a pre-registered family-wise or false-discovery-rate policy.
 
-## 5. Disclosure controls are a public-data demonstration
+## 5. The Claim Compiler is non-deterministic and review-only
+
+The optional Claim Compiler can mistranslate a sentence even when its JSON is
+schema-valid. Strict Structured Outputs controls shape, not truth. The
+interface therefore displays the full ClaimSpec and requires the user to apply
+it to the structured controls before any audit can run.
+
+The model receives registry metadata but no numeric rows. It has no SQL, D1,
+policy, or verdict access, so prompt injection is
+structurally limited to a wrong-but-visible ClaimSpec or clarification request.
+This reduces the blast radius but does not make natural-language translation
+reliable, secure, unbiased, or suitable for unattended decisions.
+
+The mapping from input text, prompt version, and model ID to ClaimSpec is not
+exactly replayable. Only the deterministic path beginning with the accepted
+ClaimSpec is replayable. The receipt is not a durable provider audit log, an
+authenticity proof, or evidence that a human reviewed the draft correctly.
+
+The 48-case hand-labeled corpus is committed, but model translation accuracy and
+clarification rate remain explicitly unmeasured until a paid run records all 48
+outputs. Corpus validation in CI is not a model evaluation. When results are
+added, both metrics must retain their denominators because accuracy alone can be
+inflated by excessive clarification.
+
+If the Groq key is absent, the provider refuses, the per-IP route limit is
+reached, or the daily model-call ceiling is exhausted, the app degrades to
+structured-controls-only mode. The deterministic Claim Auditor remains
+available. Prompt-cache misses can increase cost and latency but do not change
+the contract.
+
+## 6. Disclosure controls are a public-data demonstration
 
 The default `cell_count >= 50` rule is a conservative demonstration threshold,
 not a policy approved by a data owner. The query compiler also enforces row,
@@ -127,7 +157,7 @@ schema also rejects `cell_count < 50`, and the Worker repeats the check at
 runtime. This is defense in depth, not a claim that disclosure violations are
 impossible.
 
-## 6. Evaluation results are fixture-bounded
+## 7. Evaluation results are fixture-bounded
 
 The reported v2 evaluation contains 38 targeted cases:
 
@@ -140,7 +170,10 @@ The reported 100% values mean every case in this small, versioned fixture
 passed. They do not establish general natural-language accuracy, security,
 privacy compliance, fairness, or robustness to every future dataset or query.
 
-## 7. Geography and time are constrained
+The Claim Compiler's 48-case corpus is reported separately. Its CI validation
+does not contribute to any 100% model-accuracy claim.
+
+## 8. Geography and time are constrained
 
 The Opportunity Atlas estimates describe children born from 1978 through 1983
 and use 2010 Census tract definitions. They should not be read as measurements
@@ -151,7 +184,7 @@ shortlist. Its review weighting operates only within that supplied candidate
 set. It neither recreates Opportunity Insights' selection process nor evaluates
 excluded neighborhoods.
 
-## 8. Scores support review, not decisions
+## 9. Scores support review, not decisions
 
 The tract priority score and candidate review score are transparent,
 user-adjustable ordering devices. They are not official Opportunity Insights
@@ -161,7 +194,7 @@ The interface intentionally does not combine unlike quantities such as families
 served, places funded, and evaluation capacity into one synthetic impact total.
 Human judgment and additional evidence remain necessary.
 
-## 9. Benchmarks are machine-specific
+## 10. Benchmarks are machine-specific
 
 Runtime measurements report their iteration counts and environment. They are
 useful for regression detection on comparable hardware, not universal latency

@@ -55,6 +55,9 @@ jobs:
       - name: Type check application and Worker contracts
         run: npm run typecheck
 
+      - name: Verify generated strict ClaimSpec schema
+        run: npm run check:compiler-schema
+
       - name: Test governed Worker gateway
         run: npm run test:worker
 

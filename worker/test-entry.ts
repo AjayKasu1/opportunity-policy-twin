@@ -1,6 +1,7 @@
 import { handleDataGateway } from "./data-gateway";
 
 export { SessionBudget } from "./session-budget";
+export { CompilerBudget } from "./compiler-budget";
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

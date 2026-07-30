@@ -4,6 +4,7 @@ import handler from "vinext/server/app-router-entry";
 import { handleDataGateway } from "./data-gateway";
 
 export { SessionBudget } from "./session-budget";
+export { CompilerBudget } from "./compiler-budget";
 
 type OptimizedImageFormat = "image/jpeg" | "image/webp" | "image/avif";
 

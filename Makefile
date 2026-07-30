@@ -48,6 +48,7 @@ platform-schema:
 	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data schema \
 		--output platform/contracts/query_spec.schema.json \
 		--claim-output platform/contracts/claim_spec.schema.json
+	node scripts/generate-claim-compiler-schema.mjs
 
 platform-catalog:
 	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data catalog \

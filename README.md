@@ -62,6 +62,13 @@ statistical, disclosure, evaluation, and deployment boundaries.
   deterministic Claim Auditor. It can support or contradict a descriptive
   claim, withhold an imprecise comparison, reject incompatible populations, or
   refuse causal identification before D1.
+- An optional Claim Compiler translates one short sentence into a visible
+  ClaimSpec draft or one clarification request. The current Groq GPT-OSS 120B
+  adapter uses strict Structured Outputs. Its schema is generated from the
+  canonical ClaimSpec contract, defaults are applied server-side, and the
+  result is revalidated against the canonical JSON Schema and semantic
+  contract. It receives registry metadata but no numeric rows, cannot access
+  SQL, D1, policy code, or a verdict, and never runs the audit automatically.
 - Deterministic policy code applies minimum-cell thresholds, mandatory
   uncertainty and provenance, causal-overreach refusals, a strongly consistent
   per-session query budget, and difference-based uncertainty tests before
@@ -78,7 +85,10 @@ statistical, disclosure, evaluation, and deployment boundaries.
   refusal correctness, query-policy parity, claim-verdict parity, and
   provenance coverage. It includes 38 targeted cases: 6 retrieval, 3 numeric
   exactness, 22 shared policy cases, and 7 shared claim cases. Twenty-one of the
-  policy cases are expected refusals. Every denominator remains visible.
+  policy cases are expected refusals. A separate Claim Compiler corpus contains
+  48 hand-labeled utterances, including 40 exact ClaimSpec targets and 8
+  expected clarifications. Model accuracy and clarification rate remain
+  visibly unmeasured until a paid evaluation records all outputs.
 
 ## Reproduce the data
 
@@ -165,17 +175,31 @@ These are D1 execution measurements, not end-to-end latency guarantees. See
 [docs/D1_DEPLOYMENT.md](docs/D1_DEPLOYMENT.md) for the receipt.
 
 The live interface turns the gateway response into a visible evidence flight
-recorder. The endpoint directory identifies `GET /api/data-engine/health` and
-the two typed POST routes, `/api/data-engine/query` and
-`/api/data-engine/claim`; it does not imply that the API root is a health route.
+recorder. The endpoint directory identifies `GET /api/data-engine/health`, the
+two deterministic POST routes, `/api/data-engine/query` and
+`/api/data-engine/claim`, and the optional `GET|POST
+/api/data-engine/claim-compiler` route. It does not imply that the API root is a
+health route.
 A SHA-256 query digest identifies the canonical validated QuerySpec and
 disclosure threshold. The Claim Auditor separately hashes the canonical
 ClaimSpec, disclosure threshold, confidence multiplier, raw-estimate basis, and
 methodology version. Neither digest is a keyed signature, proof of authorship,
 or cryptographic attestation.
 
+The Claim Compiler is optional. Add its provider key only as an encrypted
+Worker secret:
+
+```bash
+npx wrangler secret put GROQ_API_KEY
+```
+
+The key never belongs in `wrangler.jsonc`, a committed `.env` file, or a client
+bundle. If the key is absent, rate limited, refused, or over its conservative
+daily model-call ceiling, the product stays in structured-controls-only mode.
+The deterministic Claim Auditor works identically.
+
 The **Tests & Build** workflow runs fixture-based platform smoke tests, analysis
-tests, application and Worker type checks, 44 Worker-runtime tests, lint, and
+tests, application and Worker type checks, 57 Worker-runtime tests, lint, and
 the production web build on pushes and pull requests. The Worker suite includes
 the shared seven-case claim contract. The separately labeled
 **National Rebuild** workflow runs `make all` from the checksummed registry each

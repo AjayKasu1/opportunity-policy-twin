@@ -17,11 +17,19 @@
       {
         "name": "SESSION_BUDGET",
         "class_name": "SessionBudget"
+      },
+      {
+        "name": "COMPILER_BUDGET",
+        "class_name": "CompilerBudget"
       }
     ]
   },
   "exports": {
     "SessionBudget": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    },
+    "CompilerBudget": {
       "type": "durable-object",
       "storage": "sqlite"
     }
@@ -32,6 +40,14 @@
       "namespace_id": "842732",
       "simple": {
         "limit": 60,
+        "period": 60
+      }
+    },
+    {
+      "name": "COMPILER_RATE_LIMITER",
+      "namespace_id": "842734",
+      "simple": {
+        "limit": 6,
         "period": 60
       }
     }
