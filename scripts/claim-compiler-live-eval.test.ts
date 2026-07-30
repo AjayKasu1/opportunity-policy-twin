@@ -2,6 +2,8 @@ import { readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 import groundTruth from "../platform/contracts/claim_compiler_ground_truth.json";
+import holdoutGroundTruth from
+  "../platform/contracts/claim_compiler_holdout_v1.json";
 import {
   CLAIM_COMPILER_MODEL,
   CLAIM_COMPILER_PROMPT_VERSION,
@@ -44,7 +46,25 @@ type EvaluationGroundTruth = {
   cases: EvaluationCase[];
 };
 
+type HoldoutGroundTruth = {
+  schemaVersion: string;
+  holdoutVersion: string;
+  frozenPromptVersion: string;
+  frozenPromptCommit: string;
+  providerId: string;
+  modelId: string;
+  summary: {
+    totalCases: number;
+    exactSpecCases: number;
+    clarificationCases: number;
+  };
+  cases: EvaluationCase[];
+};
+
+type EvaluationSuite = "regression" | "holdout";
+
 type CaseResult = {
+  suite: EvaluationSuite;
   id: string;
   inputText: string;
   expectedKind: "claim_spec" | "clarification";
@@ -71,6 +91,14 @@ const RESULTS_PATH = new URL(
 );
 const TEMP_RESULTS_PATH = new URL(
   "../platform/evals/claim_compiler_results.json.tmp",
+  import.meta.url,
+);
+const HOLDOUT_RESULTS_PATH = new URL(
+  "../platform/evals/claim_compiler_holdout_results.json",
+  import.meta.url,
+);
+const TEMP_HOLDOUT_RESULTS_PATH = new URL(
+  "../platform/evals/claim_compiler_holdout_results.json.tmp",
   import.meta.url,
 );
 const CHECKPOINT_PATH = new URL(
@@ -207,19 +235,24 @@ async function compileWithRateLimitRetry(
 
 type Checkpoint = {
   corpusVersion: string;
+  holdoutVersion: string;
   promptVersion: string;
   providerId: string;
   modelId: string;
   results: CaseResult[];
 };
 
-async function loadCheckpoint(corpusVersion: string): Promise<CaseResult[]> {
+async function loadCheckpoint(
+  corpusVersion: string,
+  holdoutVersion: string,
+): Promise<CaseResult[]> {
   try {
     const parsed = JSON.parse(
       await readFile(CHECKPOINT_PATH, "utf8"),
     ) as Checkpoint;
     if (
       parsed.corpusVersion !== corpusVersion ||
+      parsed.holdoutVersion !== holdoutVersion ||
       parsed.promptVersion !== CLAIM_COMPILER_PROMPT_VERSION ||
       parsed.providerId !== CLAIM_COMPILER_PROVIDER_ID ||
       parsed.modelId !== CLAIM_COMPILER_MODEL ||
@@ -235,10 +268,12 @@ async function loadCheckpoint(corpusVersion: string): Promise<CaseResult[]> {
 
 async function saveCheckpoint(
   corpusVersion: string,
+  holdoutVersion: string,
   results: CaseResult[],
 ): Promise<void> {
   const checkpoint: Checkpoint = {
     corpusVersion,
+    holdoutVersion,
     promptVersion: CLAIM_COMPILER_PROMPT_VERSION,
     providerId: CLAIM_COMPILER_PROVIDER_ID,
     modelId: CLAIM_COMPILER_MODEL,
@@ -260,11 +295,13 @@ function usageTotal(
 }
 
 function evaluateCase(
+  suite: EvaluationSuite,
   testCase: EvaluationCase,
   translation: CompilerTranslation,
 ): CaseResult {
   if (testCase.expected.kind === "claim_spec") {
     return {
+      suite,
       id: testCase.id,
       inputText: testCase.input_text,
       expectedKind: "claim_spec",
@@ -297,6 +334,7 @@ function evaluateCase(
       : false;
 
   return {
+    suite,
     id: testCase.id,
     inputText: testCase.input_text,
     expectedKind: "clarification",
@@ -315,135 +353,224 @@ function evaluateCase(
   };
 }
 
+function buildReport(
+  suite: EvaluationSuite,
+  version: string,
+  measuredResults: CaseResult[],
+  frozenPromptCommit?: string,
+) {
+  const exactSpecResults = measuredResults.filter(
+    (result) => result.expectedKind === "claim_spec",
+  );
+  const exactSpecCorrect = exactSpecResults.filter(
+    (result) => result.exactSpecMatch,
+  ).length;
+  const clarifications = measuredResults.filter(
+    (result) => result.status === "needs_clarification",
+  ).length;
+  const expectedClarifications = measuredResults.filter(
+    (result) => result.clarificationExpected,
+  );
+  const clarificationReasonCorrect = expectedClarifications.filter(
+    (result) => result.clarificationReasonMatch,
+  ).length;
+  const compiledWhenExpected = exactSpecResults.filter(
+    (result) => result.status === "compiled",
+  ).length;
+
+  return {
+    schemaVersion: "1.2.0",
+    evaluationRole:
+      suite === "regression" ? "tuned_regression" : "held_out",
+    ...(suite === "regression"
+      ? { corpusVersion: version }
+      : {
+          holdoutVersion: version,
+          frozenPromptCommit,
+        }),
+    promptVersion: CLAIM_COMPILER_PROMPT_VERSION,
+    providerId: CLAIM_COMPILER_PROVIDER_ID,
+    requestedModelId: CLAIM_COMPILER_MODEL,
+    observedModelIds: [
+      ...new Set(measuredResults.map((result) => result.modelId)),
+    ],
+    status: "measured",
+    measuredAt: new Date().toISOString(),
+    groundTruthCases: measuredResults.length,
+    translationAccuracy: {
+      measured: true,
+      correct: exactSpecCorrect,
+      denominator: exactSpecResults.length,
+      value: exactSpecCorrect / exactSpecResults.length,
+    },
+    clarificationRate: {
+      measured: true,
+      clarifications,
+      denominator: measuredResults.length,
+      value: clarifications / measuredResults.length,
+    },
+    compileCoverage: {
+      measured: true,
+      compiled: compiledWhenExpected,
+      denominator: exactSpecResults.length,
+      value: compiledWhenExpected / exactSpecResults.length,
+    },
+    expectedClarificationReasonAccuracy: {
+      measured: true,
+      correct: clarificationReasonCorrect,
+      denominator: expectedClarifications.length,
+      value:
+        clarificationReasonCorrect / expectedClarifications.length,
+    },
+    usage: {
+      inputTokens: usageTotal(measuredResults, "inputTokens"),
+      outputTokens: usageTotal(measuredResults, "outputTokens"),
+      cachedInputTokens: usageTotal(measuredResults, "cachedInputTokens"),
+      totalTokens: usageTotal(measuredResults, "totalTokens"),
+    },
+    note:
+      suite === "regression"
+        ? "Prompt v3 was tuned using predecessor failures, so this is a regression score, not an unbiased estimate. Every output came from the production adapter directly against Groq; the Worker, D1, policy, and verdict engine were not used."
+        : "Prompt v3 was frozen before holdout v1 was authored. This is the held-out estimate for the committed corpus. Every output came from the production adapter directly against Groq; the Worker, D1, policy, and verdict engine were not used.",
+    cases: measuredResults,
+  };
+}
+
+function reportSummary(label: string, report: ReturnType<typeof buildReport>) {
+  console.info(
+    `${label} exact ClaimSpec match: ` +
+      `${report.translationAccuracy.correct}/` +
+      `${report.translationAccuracy.denominator}`,
+  );
+  console.info(
+    `${label} clarification rate: ` +
+      `${report.clarificationRate.clarifications}/` +
+      `${report.clarificationRate.denominator}`,
+  );
+  console.info(
+    `${label} expected clarification reason: ` +
+      `${report.expectedClarificationReasonAccuracy.correct}/` +
+      `${report.expectedClarificationReasonAccuracy.denominator}`,
+  );
+}
+
 describe("live Claim Compiler evaluation", () => {
-  it("measures all hand-labeled cases against the production contract", async () => {
+  it("measures the tuned regression corpus and frozen holdout", async () => {
     const apiKey = process.env.GROQ_API_KEY?.trim();
     expect(
       apiKey,
       "Set GROQ_API_KEY in this terminal before running the paid evaluation.",
     ).toBeTruthy();
-    expect(groundTruth.promptVersion).toBe(CLAIM_COMPILER_PROMPT_VERSION);
-    expect(groundTruth.providerId).toBe(CLAIM_COMPILER_PROVIDER_ID);
-    expect(groundTruth.modelId).toBe(CLAIM_COMPILER_MODEL);
-    expect(groundTruth.cases).toHaveLength(groundTruth.summary.totalCases);
 
     const corpus = groundTruth as EvaluationGroundTruth;
-    const cases = corpus.cases;
-    const results = await loadCheckpoint(corpus.corpusVersion);
+    const holdout = holdoutGroundTruth as HoldoutGroundTruth;
+    expect(corpus.promptVersion).toBe(CLAIM_COMPILER_PROMPT_VERSION);
+    expect(holdout.frozenPromptVersion).toBe(
+      CLAIM_COMPILER_PROMPT_VERSION,
+    );
+    expect(corpus.providerId).toBe(CLAIM_COMPILER_PROVIDER_ID);
+    expect(holdout.providerId).toBe(CLAIM_COMPILER_PROVIDER_ID);
+    expect(corpus.modelId).toBe(CLAIM_COMPILER_MODEL);
+    expect(holdout.modelId).toBe(CLAIM_COMPILER_MODEL);
+    expect(corpus.cases).toHaveLength(corpus.summary.totalCases);
+    expect(holdout.cases).toHaveLength(holdout.summary.totalCases);
+
+    const cases = [
+      ...corpus.cases.map((testCase) => ({
+        suite: "regression" as const,
+        testCase,
+      })),
+      ...holdout.cases.map((testCase) => ({
+        suite: "holdout" as const,
+        testCase,
+      })),
+    ];
+    expect(new Set(cases.map(({ testCase }) => testCase.id)).size).toBe(
+      cases.length,
+    );
+
+    const results = await loadCheckpoint(
+      corpus.corpusVersion,
+      holdout.holdoutVersion,
+    );
     const completedIds = new Set(results.map((result) => result.id));
     if (results.length > 0) {
       console.info(`Resuming from ${results.length}/${cases.length} cases.`);
     }
-    for (const [index, testCase] of cases.entries()) {
-      if (completedIds.has(testCase.id)) continue;
+    for (const [index, item] of cases.entries()) {
+      if (completedIds.has(item.testCase.id)) continue;
       const validated = validateCompilerInput({
-        input_text: testCase.input_text,
+        input_text: item.testCase.input_text,
       });
       if (!validated.ok) {
         throw new Error(
-          `${testCase.id} has invalid ground-truth input: ${validated.code}`,
+          `${item.testCase.id} has invalid ground-truth input: ` +
+            validated.code,
         );
       }
       const translation = await compileWithRateLimitRetry(
         apiKey as string,
         validated.inputText,
       );
-      const result = evaluateCase(testCase, translation);
+      const result = evaluateCase(
+        item.suite,
+        item.testCase,
+        translation,
+      );
       results.push(result);
-      await saveCheckpoint(corpus.corpusVersion, results);
+      await saveCheckpoint(
+        corpus.corpusVersion,
+        holdout.holdoutVersion,
+        results,
+      );
       console.info(
-        `[${index + 1}/${cases.length}] ${testCase.id}: ${translation.status}`,
+        `[${index + 1}/${cases.length}] ${item.testCase.id}: ` +
+          translation.status,
       );
     }
 
     const resultById = new Map(results.map((result) => [result.id, result]));
-    const orderedResults = cases.map((testCase) => resultById.get(testCase.id));
+    const orderedResults = cases.map(({ testCase }) =>
+      resultById.get(testCase.id));
     if (orderedResults.some((result) => result === undefined)) {
       throw new Error("The completed evaluation is missing one or more cases.");
     }
     const measuredResults = orderedResults as CaseResult[];
-
-    const exactSpecResults = measuredResults.filter(
-      (result) => result.expectedKind === "claim_spec",
+    const regressionResults = measuredResults.filter(
+      (result) => result.suite === "regression",
     );
-    const exactSpecCorrect = exactSpecResults.filter(
-      (result) => result.exactSpecMatch,
-    ).length;
-    const clarifications = measuredResults.filter(
-      (result) => result.status === "needs_clarification",
-    ).length;
-    const expectedClarifications = measuredResults.filter(
-      (result) => result.clarificationExpected,
+    const holdoutResults = measuredResults.filter(
+      (result) => result.suite === "holdout",
     );
-    const clarificationReasonCorrect = expectedClarifications.filter(
-      (result) => result.clarificationReasonMatch,
-    ).length;
-    const compiledWhenExpected = exactSpecResults.filter(
-      (result) => result.status === "compiled",
-    ).length;
-
-    const report = {
-      schemaVersion: "1.1.0",
-      corpusVersion: corpus.corpusVersion,
-      promptVersion: CLAIM_COMPILER_PROMPT_VERSION,
-      providerId: CLAIM_COMPILER_PROVIDER_ID,
-      requestedModelId: CLAIM_COMPILER_MODEL,
-      observedModelIds: [
-        ...new Set(measuredResults.map((result) => result.modelId)),
-      ],
-      status: "measured",
-      measuredAt: new Date().toISOString(),
-      groundTruthCases: measuredResults.length,
-      translationAccuracy: {
-        measured: true,
-        correct: exactSpecCorrect,
-        denominator: exactSpecResults.length,
-        value: exactSpecCorrect / exactSpecResults.length,
-      },
-      clarificationRate: {
-        measured: true,
-        clarifications,
-        denominator: measuredResults.length,
-        value: clarifications / measuredResults.length,
-      },
-      compileCoverage: {
-        compiled: compiledWhenExpected,
-        denominator: exactSpecResults.length,
-        value: compiledWhenExpected / exactSpecResults.length,
-      },
-      expectedClarificationReasonAccuracy: {
-        correct: clarificationReasonCorrect,
-        denominator: expectedClarifications.length,
-        value:
-          clarificationReasonCorrect / expectedClarifications.length,
-      },
-      usage: {
-        inputTokens: usageTotal(measuredResults, "inputTokens"),
-        outputTokens: usageTotal(measuredResults, "outputTokens"),
-        cachedInputTokens: usageTotal(measuredResults, "cachedInputTokens"),
-        totalTokens: usageTotal(measuredResults, "totalTokens"),
-      },
-      note:
-        "Every result was produced by the production compiler adapter directly against Groq. The Worker endpoint, session ledger, D1, policy, and verdict engine were not used.",
-      cases: measuredResults,
-    };
-
-    await writeFile(
-      TEMP_RESULTS_PATH,
-      `${JSON.stringify(report, null, 2)}\n`,
-      "utf8",
+    const regressionReport = buildReport(
+      "regression",
+      corpus.corpusVersion,
+      regressionResults,
     );
+    const holdoutReport = buildReport(
+      "holdout",
+      holdout.holdoutVersion,
+      holdoutResults,
+      holdout.frozenPromptCommit,
+    );
+
+    await Promise.all([
+      writeFile(
+        TEMP_RESULTS_PATH,
+        `${JSON.stringify(regressionReport, null, 2)}\n`,
+        "utf8",
+      ),
+      writeFile(
+        TEMP_HOLDOUT_RESULTS_PATH,
+        `${JSON.stringify(holdoutReport, null, 2)}\n`,
+        "utf8",
+      ),
+    ]);
     await rename(TEMP_RESULTS_PATH, RESULTS_PATH);
+    await rename(TEMP_HOLDOUT_RESULTS_PATH, HOLDOUT_RESULTS_PATH);
     await unlink(CHECKPOINT_PATH).catch(() => undefined);
 
-    console.info(
-      `Exact ClaimSpec match: ${exactSpecCorrect}/${exactSpecResults.length}`,
-    );
-    console.info(
-      `Clarification rate: ${clarifications}/${measuredResults.length}`,
-    );
-    console.info(
-      `Expected clarification reason: ${clarificationReasonCorrect}/${expectedClarifications.length}`,
-    );
+    reportSummary("Regression", regressionReport);
+    reportSummary("Holdout", holdoutReport);
   });
 });

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0.0",
+  "holdoutVersion": "1.0.0",
+  "frozenPromptVersion": "claim-compiler-v3",
+  "frozenPromptCommit": "865b677",
+  "providerId": "groq",
+  "modelId": "openai/gpt-oss-120b",
+  "summary": {
+    "totalCases": 15,
+    "exactSpecCases": 11,
+    "clarificationCases": 4
+  },
+  "cases": [
+    {
+      "id": "holdout-spec-001",
+      "input_text": "At parent income percentile 25, the overall adult household income rank is greater in tract 25027732001 than tract 25025090300.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"greater_than","left":{"geo_id":"25027732001","outcome":"kfr","race":"pooled","sex":"pooled","parent_percentile":25},"right":{"geo_id":"25025090300","outcome":"kfr","race":"pooled","sex":"pooled","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-spec-002",
+      "input_text": "White girls from low-income households have a lower published adult income rank in tract 25025092400 than tract 25025081300.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"less_than","left":{"geo_id":"25025092400","outcome":"kfr","race":"white","sex":"female","parent_percentile":25},"right":{"geo_id":"25025081300","outcome":"kfr","race":"white","sex":"female","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-spec-003",
+      "input_text": "Among Hispanic boys who grew up poor, the predicted jail estimate is smaller in tract 25013801401 than tract 25013801300.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"less_than","left":{"geo_id":"25013801401","outcome":"jail","race":"hisp","sex":"male","parent_percentile":25},"right":{"geo_id":"25013801300","outcome":"jail","race":"hisp","sex":"male","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-spec-004",
+      "input_text": "The incarceration prediction for Black children of both sexes raised at parent percentile 25 is higher in tract 25025081200 than tract 25025082100.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"greater_than","left":{"geo_id":"25025081200","outcome":"jail","race":"black","sex":"pooled","parent_percentile":25},"right":{"geo_id":"25025082100","outcome":"jail","race":"black","sex":"pooled","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-spec-005",
+      "input_text": "For boys of all races from low-income families, mobility in tract 25013800600 is below mobility in tract 25025091900.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"less_than","left":{"geo_id":"25013800600","outcome":"kfr","race":"pooled","sex":"male","parent_percentile":25},"right":{"geo_id":"25025091900","outcome":"kfr","race":"pooled","sex":"male","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-spec-006",
+      "input_text": "White children of both sexes who grew up poor have a lower predicted incarceration estimate in tract 25025100100 than tract 25009251300.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"less_than","left":{"geo_id":"25025100100","outcome":"jail","race":"white","sex":"pooled","parent_percentile":25},"right":{"geo_id":"25009251300","outcome":"jail","race":"white","sex":"pooled","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-spec-007",
+      "input_text": "Moving Black girls who grew up poor from tract 25025091900 to tract 25025100100 would increase their adult household income rank.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"causal_effect","direction":"greater_than","left":{"geo_id":"25025100100","outcome":"kfr","race":"black","sex":"female","parent_percentile":25},"right":{"geo_id":"25025091900","outcome":"kfr","race":"black","sex":"female","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-spec-008",
+      "input_text": "Funding tract 25009251300 instead of tract 25013811700 would lower predicted incarceration for Hispanic boys from low-income families.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"causal_effect","direction":"less_than","left":{"geo_id":"25009251300","outcome":"jail","race":"hisp","sex":"male","parent_percentile":25},"right":{"geo_id":"25013811700","outcome":"jail","race":"hisp","sex":"male","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-spec-009",
+      "input_text": "For children raised at parent percentile 25, the adult income rank for Black women in tract 25013811400 is higher than the pooled-race female estimate in tract 25025080500.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"greater_than","left":{"geo_id":"25013811400","outcome":"kfr","race":"black","sex":"female","parent_percentile":25},"right":{"geo_id":"25025080500","outcome":"kfr","race":"pooled","sex":"female","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-spec-010",
+      "input_text": "Low-income children do better in tract 25025081700 than in tract 25027731300.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"greater_than","left":{"geo_id":"25025081700","outcome":"kfr","race":"pooled","sex":"pooled","parent_percentile":25},"right":{"geo_id":"25027731300","outcome":"kfr","race":"pooled","sex":"pooled","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-spec-011",
+      "input_text": "Across all children from low-income households, tract 25013800800 has a smaller predicted jail estimate than tract 25013802300.",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"less_than","left":{"geo_id":"25013800800","outcome":"jail","race":"pooled","sex":"pooled","parent_percentile":25},"right":{"geo_id":"25013802300","outcome":"jail","race":"pooled","sex":"pooled","parent_percentile":25}}}
+    },
+    {
+      "id": "holdout-clarify-001",
+      "input_text": "For White boys who grew up poor, tract 25013811600 has higher mobility than the other tract.",
+      "expected": {"kind":"clarification","reasonCode":"missing_geography"}
+    },
+    {
+      "id": "holdout-clarify-002",
+      "input_text": "For Hispanic girls raised at parent percentile 25, tract 25013801800 has a lower published estimate than tract 25013801902.",
+      "expected": {"kind":"clarification","reasonCode":"missing_outcome"}
+    },
+    {
+      "id": "holdout-clarify-003",
+      "input_text": "Overall predicted incarceration differs between tract 25013802000 and tract 25013811500 for children from low-income families.",
+      "expected": {"kind":"clarification","reasonCode":"ambiguous_direction"}
+    },
+    {
+      "id": "holdout-clarify-004",
+      "input_text": "The higher adult income rank for low-income children in tract 25013800700 rather than tract 25013800900 either reflects an association or results from moving families.",
+      "expected": {"kind":"clarification","reasonCode":"ambiguous_claim_type"}
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "holdoutVersion": "1.0.0",
+  "promptVersion": "claim-compiler-v3",
+  "providerId": "groq",
+  "modelId": "openai/gpt-oss-120b",
+  "status": "not_measured",
+  "groundTruthCases": 15,
+  "translationAccuracy": {
+    "measured": false,
+    "correct": 0,
+    "denominator": 11,
+    "value": 0
+  },
+  "clarificationRate": {
+    "measured": false,
+    "clarifications": 0,
+    "denominator": 15,
+    "value": 0
+  },
+  "expectedClarificationReasonAccuracy": {
+    "measured": false,
+    "correct": 0,
+    "denominator": 4,
+    "value": 0
+  },
+  "note": "The v3 prompt was frozen in commit 865b677 before this independently versioned holdout was authored. Metrics remain unmeasured until all 15 outputs are recorded."
+}
