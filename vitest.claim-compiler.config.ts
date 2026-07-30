@@ -5,6 +5,6 @@ export default defineConfig({
     environment: "node",
     fileParallelism: false,
     include: ["scripts/claim-compiler-live-eval.test.ts"],
-    testTimeout: 20 * 60 * 1000,
+    testTimeout: 60 * 60 * 1000,
   },
 });
