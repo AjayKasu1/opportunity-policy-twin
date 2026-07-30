@@ -156,6 +156,30 @@ describe("Claim Compiler contract", () => {
     expect(providerCalled).toBe(false);
   });
 
+  it.each([
+    [401, "PROVIDER_AUTHENTICATION_FAILED"],
+    [403, "PROVIDER_AUTHENTICATION_FAILED"],
+    [429, "PROVIDER_RATE_LIMITED"],
+    [400, "PROVIDER_REQUEST_REJECTED"],
+    [422, "PROVIDER_REQUEST_REJECTED"],
+    [503, "PROVIDER_UNAVAILABLE"],
+    [418, "PROVIDER_HTTP_ERROR"],
+  ])(
+    "classifies provider HTTP %i without exposing its response body",
+    async (status, code) => {
+      await expect(
+        compileClaimText(
+          "test-key",
+          "Tract 25001000100 has higher mobility than tract 25001000200.",
+          provider({ error: { message: "provider-private-detail" } }, status),
+        ),
+      ).rejects.toMatchObject({
+        code,
+        providerStatus: status,
+      } satisfies Partial<CompilerProviderError>);
+    },
+  );
+
   it("applies canonical defaults after strict generation", () => {
     expect(
       applyCanonicalClaimDefaults({

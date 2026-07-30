@@ -2304,6 +2304,27 @@ footer {
   text-align: right;
 }
 
+.claim-compiler-label {
+  align-items: start;
+  gap: 8px 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.claim-compiler-label > span {
+  border-radius: 999px;
+  height: auto;
+  min-height: 28px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  width: auto;
+}
+
+.claim-compiler-label small {
+  grid-column: 2;
+  line-height: 1.45;
+  text-align: left;
+}
+
 .engine-search {
   border-top: 1px solid rgba(255, 255, 255, 0.25);
   padding-top: 25px;

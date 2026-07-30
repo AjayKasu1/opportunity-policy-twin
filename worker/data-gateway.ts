@@ -332,6 +332,29 @@ function compilerUnavailableResponse(
   );
 }
 
+function compilerProviderMessage(
+  error: CompilerProviderError | null,
+): string {
+  switch (error?.code) {
+    case "PROVIDER_AUTHENTICATION_FAILED":
+      return "The translation provider credential was rejected. Update the server-side Groq secret or use the structured controls.";
+    case "PROVIDER_RATE_LIMITED":
+      return "The translation provider temporarily rate-limited this request. Try again later or use the structured controls.";
+    case "PROVIDER_REQUEST_REJECTED":
+      return "The translation provider rejected the structured-output request. Use the structured controls while the integration is reviewed.";
+    case "PROVIDER_UNAVAILABLE":
+      return "The translation provider is temporarily unavailable. Try again later or use the structured controls.";
+    case "PROVIDER_SCHEMA_REVALIDATION_FAILED":
+    case "PROVIDER_SEMANTIC_REVALIDATION_FAILED":
+    case "PROVIDER_CONTRACT_INVALID":
+    case "PROVIDER_CONTENT_INVALID":
+    case "PROVIDER_CONTENT_MISSING":
+      return "The provider output did not pass the reviewed ClaimSpec contract. No draft was accepted; use the structured controls.";
+    default:
+      return "Translation could not produce a reviewed ClaimSpec draft. Use the structured controls.";
+  }
+}
+
 async function handleCompilerStatus(
   env: Env,
   requestId: string,
@@ -479,9 +502,10 @@ async function handleClaimCompiler(
     return compilerUnavailableResponse(
       requestId,
       providerError?.code ?? "COMPILER_INTERNAL_ERROR",
-      "Translation could not produce a reviewed ClaimSpec draft. Use the structured controls.",
+      compilerProviderMessage(providerError),
       {
         providerCalled: true,
+        providerStatus: providerError?.providerStatus ?? null,
         budget: {
           modelCallsReserved: budget.count,
           dailyModelCallLimit: budget.limit,

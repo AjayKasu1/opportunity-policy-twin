@@ -267,6 +267,40 @@ export class CompilerProviderError extends Error {
   }
 }
 
+function providerHttpFailure(status: number): {
+  code: string;
+  message: string;
+} {
+  if (status === 401 || status === 403) {
+    return {
+      code: "PROVIDER_AUTHENTICATION_FAILED",
+      message: "The translation provider rejected its credential.",
+    };
+  }
+  if (status === 429) {
+    return {
+      code: "PROVIDER_RATE_LIMITED",
+      message: "The translation provider rate-limited the request.",
+    };
+  }
+  if (status === 400 || status === 422) {
+    return {
+      code: "PROVIDER_REQUEST_REJECTED",
+      message: "The translation provider rejected the structured request.",
+    };
+  }
+  if (status >= 500) {
+    return {
+      code: "PROVIDER_UNAVAILABLE",
+      message: "The translation provider is temporarily unavailable.",
+    };
+  }
+  return {
+    code: "PROVIDER_HTTP_ERROR",
+    message: "The translation provider rejected the request.",
+  };
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -511,9 +545,10 @@ export async function compileClaimText(
     );
   }
   if (!response.ok) {
+    const failure = providerHttpFailure(response.status);
     throw new CompilerProviderError(
-      "The translation provider rejected the request.",
-      "PROVIDER_HTTP_ERROR",
+      failure.message,
+      failure.code,
       response.status,
     );
   }

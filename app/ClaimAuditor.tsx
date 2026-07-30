@@ -134,6 +134,7 @@ type CompilerResult = {
   } | null;
   translationDigest?: string;
   providerCalled?: boolean;
+  providerStatus?: number | null;
   reviewRequired?: boolean;
   usage?: {
     inputTokens: number;
@@ -415,7 +416,7 @@ export function ClaimAuditor({
 
       <div className="claim-compiler">
         <div className="claim-compiler-copy">
-          <div className="engine-label">
+          <div className="engine-label claim-compiler-label">
             <span>Optional input path</span>
             <strong>Claim Compiler</strong>
             <small>Groq GPT-OSS 120B · draft only · review required</small>
@@ -521,7 +522,7 @@ export function ClaimAuditor({
           )}
         </div>
 
-        <div className="claim-compiler-output">
+        <div className="claim-compiler-output" aria-live="polite">
           {!compilerResult ? (
             <div className="compiler-empty">
               <span>Review gate</span>
@@ -559,7 +560,12 @@ export function ClaimAuditor({
             </div>
           ) : (
             <div className="compiler-clarification">
-              <span>{compilerResult.code}</span>
+              <span>
+                {compilerResult.code}
+                {compilerResult.providerStatus
+                  ? ` · HTTP ${compilerResult.providerStatus}`
+                  : ""}
+              </span>
               <strong>STRUCTURED CONTROLS AVAILABLE</strong>
               <p>
                 {compilerResult.message ??
