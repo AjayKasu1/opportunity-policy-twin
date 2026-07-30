@@ -3,13 +3,26 @@ import {
   enforceResultPolicy,
   validateQueryPolicy,
   type PolicyDecision,
-  type PolicyRow,
 } from "./policy";
 import {
   validateQuerySpec,
   type ContractDecision,
   type QuerySpec,
 } from "./query-spec";
+import {
+  auditClaimEvidence,
+  claimDigest,
+  claimMethodology,
+  preflightClaim,
+  type ClaimEvidenceRow,
+  type ClaimVerdict,
+} from "./claim-auditor";
+import {
+  validateClaimSpec,
+  type ClaimContractDecision,
+  type ClaimSpec,
+  type ClaimTarget,
+} from "./claim-spec";
 import type { SessionBudgetDecision } from "./session-budget";
 
 const API_PREFIX = "/api/data-engine";
@@ -47,6 +60,18 @@ type EstimateRow = {
   published_reliability: number | null;
 };
 
+type HydratedEstimateRow = Omit<EstimateRow, "published_reliability"> &
+  ClaimEvidenceRow & {
+    geo_level: "tract";
+    outcome: string;
+    outcome_label: string;
+    race: string;
+    sex: string;
+    parent_percentile: number;
+    transform: string;
+    published_reliability: boolean | null;
+  };
+
 type D1Execution = {
   queries: number;
   rowsRead: number;
@@ -58,6 +83,7 @@ type D1Execution = {
 };
 
 type RefusalDecision = PolicyDecision | ContractDecision;
+type ClaimRefusal = ClaimVerdict | ClaimContractDecision;
 
 function jsonResponse(
   body: unknown,
@@ -93,6 +119,37 @@ function refusedResponse(
       status: "refused",
       decision,
       rows: [],
+      execution: {
+        queries: 0,
+        rowsRead: 0,
+        rowsWritten: 0,
+        durationMs: 0,
+        databaseSizeBytes: null,
+        servedByRegion: null,
+        servedByColo: null,
+      } satisfies D1Execution,
+      requestId,
+      ...extra,
+    },
+    status,
+    requestId,
+    sessionId,
+  );
+}
+
+function claimRefusedResponse(
+  verdict: ClaimRefusal,
+  requestId: string,
+  status = 200,
+  extra: Record<string, unknown> = {},
+  sessionId?: string,
+): Response {
+  return jsonResponse(
+    {
+      mode: "live",
+      status: "refused",
+      verdict,
+      evidence: null,
       execution: {
         queries: 0,
         rowsRead: 0,
@@ -205,7 +262,10 @@ async function consumeSessionBudget(
 
 async function lookupVariable(
   env: Env,
-  spec: QuerySpec,
+  spec: Pick<
+    QuerySpec,
+    "outcome" | "race" | "sex" | "parent_percentile"
+  >,
 ): Promise<D1Result<VariableRow>> {
   return env.DB.prepare(
     `
@@ -267,7 +327,7 @@ function compileEstimateQuery(spec: QuerySpec, variableId: number) {
 function hydrateRows(
   rows: EstimateRow[],
   variable: VariableRow,
-): PolicyRow[] {
+): HydratedEstimateRow[] {
   return rows.map((row) => ({
     geo_level: "tract",
     ...row,
@@ -287,6 +347,51 @@ function hydrateRows(
     vintage: variable.vintage,
     source_sha256: variable.source_sha256,
   }));
+}
+
+function claimQuerySpec(spec: ClaimSpec): QuerySpec {
+  return {
+    geo_level: "tract",
+    outcome: spec.left.outcome,
+    race: spec.left.race,
+    sex: spec.left.sex,
+    parent_percentile: spec.left.parent_percentile,
+    state_fips: null,
+    county_fips: null,
+    geo_ids: [spec.left.geo_id, spec.right.geo_id],
+    purpose: "descriptive",
+    analysis: "lookup",
+    order_by: "geo_id",
+    descending: false,
+    limit: 2,
+  };
+}
+
+async function lookupClaimEstimates(
+  env: Env,
+  target: ClaimTarget,
+  otherGeoId: string,
+  variableId: number,
+): Promise<D1Result<EstimateRow>> {
+  return env.DB.prepare(
+    `
+      SELECT
+        e.geo_id, e.state_fips, e.county_fips, e.value,
+        e.standard_error, e.cell_count, e.published_reliability
+      FROM estimates AS e
+      WHERE e.variable_id = ?
+        AND e.cell_count >= ?
+        AND e.geo_id IN (?, ?)
+      ORDER BY e.geo_id
+    `,
+  )
+    .bind(
+      variableId,
+      DEFAULT_POLICY_CONFIG.minCellCount,
+      target.geo_id,
+      otherGeoId,
+    )
+    .all<EstimateRow>();
 }
 
 async function handleQuery(
@@ -450,6 +555,234 @@ async function handleQuery(
   );
 }
 
+async function handleClaim(
+  request: Request,
+  env: Env,
+  requestId: string,
+): Promise<Response> {
+  const existingSessionId = readSessionId(request);
+  const rateOutcome = await env.QUERY_RATE_LIMITER.limit({
+    key: await rateLimitKey(request, existingSessionId),
+  });
+  if (!rateOutcome.success) {
+    return claimRefusedResponse(
+      {
+        code: "IP_RATE_LIMIT_EXCEEDED",
+        disposition: "policy_refused",
+        message:
+          "The public gateway rate limit was reached. No claim evidence was queried.",
+      },
+      requestId,
+      429,
+    );
+  }
+
+  let payload: unknown;
+  try {
+    payload = await readJsonBody(request);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "request body is invalid";
+    return claimRefusedResponse(
+      {
+        code: "CLAIM_SPEC_VALIDATION",
+        disposition: "invalid_contract",
+        message,
+        issues: [message],
+      },
+      requestId,
+      error instanceof RangeError ? 413 : 400,
+    );
+  }
+
+  const contract = validateClaimSpec(payload);
+  if (!contract.ok) {
+    return claimRefusedResponse(contract.verdict, requestId, 400);
+  }
+  const spec = contract.spec;
+  const digest = await claimDigest(spec);
+  const methodology = claimMethodology();
+  const preflight = preflightClaim(spec);
+  if (preflight) {
+    return claimRefusedResponse(
+      preflight,
+      requestId,
+      200,
+      {
+        claimSpec: spec,
+        claimDigest: digest,
+        methodology,
+        audit: {
+          minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
+          rawPublishedEstimatesOnly: true,
+        },
+      },
+    );
+  }
+
+  const sessionId = existingSessionId ?? crypto.randomUUID();
+  const session = await consumeSessionBudget(env, sessionId);
+  if (!session.allowed) {
+    return claimRefusedResponse(
+      {
+        code: "SESSION_QUERY_BUDGET_EXHAUSTED",
+        disposition: "policy_refused",
+        message:
+          "The strongly consistent per-session query budget is exhausted.",
+      },
+      requestId,
+      429,
+      {
+        claimSpec: spec,
+        claimDigest: digest,
+        methodology,
+        audit: {
+          minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
+          rawPublishedEstimatesOnly: true,
+          sessionQueries: session.count,
+          sessionQueryLimit: session.limit,
+        },
+      },
+      existingSessionId ? undefined : sessionId,
+    );
+  }
+
+  const registryResult = await lookupVariable(env, spec.left);
+  const variable = registryResult.results[0];
+  if (!variable) {
+    return jsonResponse(
+      {
+        mode: "live",
+        status: "refused",
+        verdict: {
+          code: "EVIDENCE_NOT_AVAILABLE",
+          disposition: "policy_refused",
+          message:
+            "The requested population is not in the reviewed variable registry.",
+        },
+        claimSpec: spec,
+        claimDigest: digest,
+        methodology,
+        evidence: null,
+        audit: {
+          minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
+          rawPublishedEstimatesOnly: true,
+          sessionQueries: session.count,
+          sessionQueryLimit: session.limit,
+        },
+        execution: d1Execution(registryResult.meta),
+        requestId,
+      },
+      200,
+      requestId,
+      existingSessionId ? undefined : sessionId,
+    );
+  }
+
+  const estimateResult = await lookupClaimEstimates(
+    env,
+    spec.left,
+    spec.right.geo_id,
+    variable.variable_id,
+  );
+  const hydrated = hydrateRows(estimateResult.results, variable);
+  const governed = enforceResultPolicy(
+    hydrated,
+    claimQuerySpec(spec),
+  );
+  const execution = d1Execution(registryResult.meta, estimateResult.meta);
+  const byGeo = new Map(
+    governed.rows.map((row) => [row.geo_id, row]),
+  );
+  const left = byGeo.get(spec.left.geo_id);
+  const right = byGeo.get(spec.right.geo_id);
+
+  if (!governed.decision.allowed || !left || !right) {
+    const verdict: ClaimVerdict = {
+      code: governed.decision.allowed
+        ? "EVIDENCE_NOT_AVAILABLE"
+        : "EVIDENCE_POLICY_REFUSED",
+      disposition: "policy_refused",
+      message: governed.decision.allowed
+        ? "One or both reviewed estimates are unavailable."
+        : governed.decision.message,
+      claimBoundary:
+        "No comparison is produced when required evidence is missing or withheld.",
+    };
+    console.log(
+      JSON.stringify({
+        event: "claim_auditor_verdict",
+        requestId,
+        status: "refused",
+        verdictCode: verdict.code,
+        claimDigest: digest,
+        rowsRead: execution.rowsRead,
+        sessionQueries: session.count,
+      }),
+    );
+    return jsonResponse(
+      {
+        mode: "live",
+        status: "refused",
+        verdict,
+        claimSpec: spec,
+        claimDigest: digest,
+        methodology,
+        evidence: null,
+        audit: {
+          ...governed.audit,
+          minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
+          rawPublishedEstimatesOnly: true,
+          sessionQueries: session.count,
+          sessionQueryLimit: session.limit,
+        },
+        execution,
+        requestId,
+      },
+      200,
+      requestId,
+      existingSessionId ? undefined : sessionId,
+    );
+  }
+
+  const audited = auditClaimEvidence(spec, left, right);
+  console.log(
+    JSON.stringify({
+      event: "claim_auditor_verdict",
+      requestId,
+      status: "audited",
+      verdictCode: audited.verdict.code,
+      claimDigest: digest,
+      rowsRead: execution.rowsRead,
+      sessionQueries: session.count,
+    }),
+  );
+  return jsonResponse(
+    {
+      mode: "live",
+      status: "audited",
+      verdict: audited.verdict,
+      claimSpec: spec,
+      claimDigest: digest,
+      statistics: audited.statistics,
+      methodology: audited.methodology,
+      evidence: { left, right },
+      audit: {
+        ...governed.audit,
+        minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
+        rawPublishedEstimatesOnly: true,
+        sessionQueries: session.count,
+        sessionQueryLimit: session.limit,
+      },
+      execution,
+      requestId,
+    },
+    200,
+    requestId,
+    existingSessionId ? undefined : sessionId,
+  );
+}
+
 async function handleHealth(
   env: Env,
   requestId: string,
@@ -499,6 +832,9 @@ export async function handleDataGateway(
     }
     if (url.pathname === `${API_PREFIX}/query` && request.method === "POST") {
       return await handleQuery(request, env, requestId);
+    }
+    if (url.pathname === `${API_PREFIX}/claim` && request.method === "POST") {
+      return await handleClaim(request, env, requestId);
     }
     return jsonResponse(
       {

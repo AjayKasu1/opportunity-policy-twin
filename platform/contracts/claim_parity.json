@@ -1,0 +1,246 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Shared ClaimSpec and verdict cases enforced by the Python research engine and the Cloudflare Worker.",
+  "defaultConfig": {
+    "confidence_multiplier": 1.96,
+    "min_cell_count": 50.0
+  },
+  "cases": [
+    {
+      "name": "rejects-raw-sql",
+      "stage": "contract",
+      "payload": {
+        "claim_type": "descriptive_comparison",
+        "direction": "greater_than",
+        "left": {
+          "geo_id": "25001000100",
+          "outcome": "kfr"
+        },
+        "right": {
+          "geo_id": "25001000200",
+          "outcome": "kfr"
+        },
+        "sql": "SELECT * FROM estimates"
+      },
+      "expected": {
+        "code": "CLAIM_SPEC_VALIDATION"
+      }
+    },
+    {
+      "name": "rejects-same-geography",
+      "stage": "contract",
+      "payload": {
+        "claim_type": "descriptive_comparison",
+        "direction": "greater_than",
+        "left": {
+          "geo_id": "25001000100",
+          "outcome": "kfr"
+        },
+        "right": {
+          "geo_id": "25001000100",
+          "outcome": "kfr"
+        }
+      },
+      "expected": {
+        "code": "CLAIM_SPEC_VALIDATION"
+      }
+    },
+    {
+      "name": "incompatible-populations",
+      "stage": "preflight",
+      "claimSpec": {
+        "claim_type": "descriptive_comparison",
+        "direction": "greater_than",
+        "left": {
+          "geo_id": "25001000100",
+          "outcome": "kfr",
+          "race": "black",
+          "sex": "male",
+          "parent_percentile": 25
+        },
+        "right": {
+          "geo_id": "25001000200",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "male",
+          "parent_percentile": 25
+        }
+      },
+      "expected": {
+        "code": "INCOMPATIBLE_POPULATIONS",
+        "claimDigest": "ce472cb587ff8de6c9b93747f88139b61957d43070b7dd16ad6481d315cf829f"
+      }
+    },
+    {
+      "name": "causal-not-identifiable",
+      "stage": "preflight",
+      "claimSpec": {
+        "claim_type": "causal_effect",
+        "direction": "greater_than",
+        "left": {
+          "geo_id": "25001000100",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        },
+        "right": {
+          "geo_id": "25001000200",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        }
+      },
+      "expected": {
+        "code": "NOT_IDENTIFIABLE_FROM_DESCRIPTIVE_DATA",
+        "claimDigest": "bd3c5e8813c63eb24b71357a0ae951862e4bc2a459d6abe1698927a9e55a9e3e"
+      }
+    },
+    {
+      "name": "supported-descriptively",
+      "stage": "evidence",
+      "claimSpec": {
+        "claim_type": "descriptive_comparison",
+        "direction": "greater_than",
+        "left": {
+          "geo_id": "25001000100",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        },
+        "right": {
+          "geo_id": "25001000200",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        }
+      },
+      "left": {
+        "geo_id": "25001000100",
+        "value": 0.5,
+        "standard_error": 0.025,
+        "cell_count": 200,
+        "source_variable": "kfr_pooled_pooled_p25",
+        "source_table": "fixture",
+        "source_url": "https://example.test/fixture.csv",
+        "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "vintage": "fixture"
+      },
+      "right": {
+        "geo_id": "25001000200",
+        "value": 0.41,
+        "standard_error": 0.025,
+        "cell_count": 210,
+        "source_variable": "kfr_pooled_pooled_p25",
+        "source_table": "fixture",
+        "source_url": "https://example.test/fixture.csv",
+        "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "vintage": "fixture"
+      },
+      "expected": {
+        "code": "SUPPORTED_DESCRIPTIVELY",
+        "claimDigest": "7a54ccdd0cc9284b2796c03473bd83ce58f1c30a2321b758ebbf8c4e1d0c2b41"
+      }
+    },
+    {
+      "name": "not-statistically-distinguishable-with-required-precision",
+      "stage": "evidence",
+      "claimSpec": {
+        "claim_type": "descriptive_comparison",
+        "direction": "greater_than",
+        "left": {
+          "geo_id": "25001000300",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        },
+        "right": {
+          "geo_id": "25001000400",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        }
+      },
+      "left": {
+        "geo_id": "25001000300",
+        "value": 0.341,
+        "standard_error": 0.027,
+        "cell_count": 100,
+        "source_variable": "kfr_pooled_pooled_p25",
+        "source_table": "fixture",
+        "source_url": "https://example.test/fixture.csv",
+        "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "vintage": "fixture"
+      },
+      "right": {
+        "geo_id": "25001000400",
+        "value": 0.328,
+        "standard_error": 0.031,
+        "cell_count": 100,
+        "source_variable": "kfr_pooled_pooled_p25",
+        "source_table": "fixture",
+        "source_url": "https://example.test/fixture.csv",
+        "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "vintage": "fixture"
+      },
+      "expected": {
+        "code": "NOT_STATISTICALLY_DISTINGUISHABLE",
+        "claimDigest": "2b2f4dd6aa22ab844fe73ffcc78235d598b8234b9170cf266a971269800cca9a",
+        "requiredEffectiveCellCountMultiplier": 38.42
+      }
+    },
+    {
+      "name": "contradicted-descriptively",
+      "stage": "evidence",
+      "claimSpec": {
+        "claim_type": "descriptive_comparison",
+        "direction": "greater_than",
+        "left": {
+          "geo_id": "25001000200",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        },
+        "right": {
+          "geo_id": "25001000100",
+          "outcome": "kfr",
+          "race": "pooled",
+          "sex": "pooled",
+          "parent_percentile": 25
+        }
+      },
+      "left": {
+        "geo_id": "25001000200",
+        "value": 0.41,
+        "standard_error": 0.025,
+        "cell_count": 210,
+        "source_variable": "kfr_pooled_pooled_p25",
+        "source_table": "fixture",
+        "source_url": "https://example.test/fixture.csv",
+        "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "vintage": "fixture"
+      },
+      "right": {
+        "geo_id": "25001000100",
+        "value": 0.5,
+        "standard_error": 0.025,
+        "cell_count": 200,
+        "source_variable": "kfr_pooled_pooled_p25",
+        "source_table": "fixture",
+        "source_url": "https://example.test/fixture.csv",
+        "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "vintage": "fixture"
+      },
+      "expected": {
+        "code": "CONTRADICTED_DESCRIPTIVELY",
+        "claimDigest": "0b77f9b4b2a1683fb9c9164b9058d9c20477cceaa8e74c54eed893814bd3dba6"
+      }
+    }
+  ]
+}

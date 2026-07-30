@@ -51,6 +51,24 @@ round-trip, Worker execution outside D1, React rendering, and user-device time.
 | Massachusetts, pooled upward mobility, five-candidate ranking | refused as statistically indistinguishable | 2 | 7 | 1.2639 ms |
 | Descriptive Atlas data requested for a causal purpose | refused before D1 | 0 | 0 | 0 ms |
 
+The Claim Auditor was then measured against all public response classes:
+
+| Claim request | Verdict | D1 queries | Rows read | D1 duration |
+|---|---|---:|---:|---:|
+| Tract `25021403300` has higher pooled upward mobility than `25025020303` | `SUPPORTED_DESCRIPTIVELY` | 2 | 6 | 0.6617 ms |
+| The same comparison in the unsupported direction | `CONTRADICTED_DESCRIPTIVELY` | 2 | 6 | 0.4853 ms |
+| Tract `25003933300` has higher mobility than `25025020303` | `NOT_STATISTICALLY_DISTINGUISHABLE`, estimated 18.02-times precision required | 2 | 6 | 0.5023 ms |
+| Mismatched pooled and Black populations | `INCOMPATIBLE_POPULATIONS` | 0 | 0 | 0 ms |
+| A causal-effect claim against descriptive estimates | `NOT_IDENTIFIABLE_FROM_DESCRIPTIVE_DATA` | 0 | 0 | 0 ms |
+| A malformed ClaimSpec containing SQL | `CLAIM_SPEC_VALIDATION`, no digest issued | 0 | 0 | 0 ms |
+
+Every validated claim produced a 64-character digest and no retired signature
+field. The supported, contradicted, and non-distinguishable responses reported
+`raw_published_estimates` and `shrinkageUsed: false`. The incompatible and
+causal verdicts stopped before D1. The live health route separately reported
+936,979 safe rows, 24 variables, and source SHA-256
+`d246a041179cac832983f1814725e91c8f99adc41d31b06ee3ac9b4f662be10b`.
+
 The two D1 queries in an executed request are one registry lookup and one
 estimate lookup. The ranking refusal is an intended post-query control because
 the verdict requires values and standard errors. The causal refusal is an
@@ -72,10 +90,17 @@ not a simultaneous confidence statement over the entire leaderboard.
 - Explicit `mode: "cached"` for an exact precomputed fallback in the browser.
 - No fallback from a policy refusal, rate limit, or exhausted session budget.
 - Shared 22-case Python and Worker parity fixture.
+- Shared seven-case ClaimSpec/verdict fixture, including cross-runtime digest
+  parity and the 38.42-times required-precision diagnostic.
+- A deterministic claim endpoint that tests raw published estimates, rejects
+  incompatible populations and causal identification before D1, and never
+  accepts prose or SQL.
 - A visible four-stage evidence receipt for contract, policy, execution, and
   interpretation, plus an explicit endpoint directory.
 - A deterministic query digest for every validated QuerySpec, including
   refusals that stop before D1. Malformed payloads receive no digest.
+- A deterministic claim digest for every validated ClaimSpec under its policy
+  and methodology version. Malformed claims receive no digest.
 
 These controls are a public-data research demonstration, not authentication,
 restricted-data authorization, or disclosure certification.

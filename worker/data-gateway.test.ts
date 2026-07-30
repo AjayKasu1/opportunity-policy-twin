@@ -37,6 +37,46 @@ type GatewayTestResponse = {
   };
 };
 
+type ClaimGatewayTestResponse = {
+  mode: string;
+  status: string;
+  verdict: {
+    code: string;
+    disposition: string;
+    mismatchedDimensions?: string[];
+  };
+  claimDigest?: string;
+  statistics?: {
+    differenceLeftMinusRight: number;
+    standardError: number;
+    zScore: number | null;
+    confidenceIntervalLeftMinusRight: {
+      lower: number;
+      upper: number;
+    };
+    requiredEffectiveCellCountMultiplier: number | null;
+  };
+  methodology?: {
+    version: string;
+    estimateBasis: string;
+    shrinkageUsed: boolean;
+    assumption: string;
+  };
+  evidence: {
+    left: { geo_id: string; value: number; standard_error: number };
+    right: { geo_id: string; value: number; standard_error: number };
+  } | null;
+  execution: {
+    queries: number;
+    rowsRead: number;
+    durationMs: number;
+  };
+  audit: {
+    rawPublishedEstimatesOnly?: boolean;
+    sessionQueries?: number;
+  };
+};
+
 async function seedDatabase() {
   await applyD1Migrations(testEnv.DB, testEnv.TEST_MIGRATIONS);
   await testEnv.DB.batch([
@@ -77,6 +117,8 @@ async function seedDatabase() {
           (1, '25001000200', '25', '25001', 0.41, 0.025, 210, NULL),
           (1, '25001000300', '25', '25001', 0.51, 0.040, 220, NULL),
           (1, '25001000400', '25', '25001', 0.50, 0.040, 230, NULL),
+          (1, '25001000500', '25', '25001', 0.341, 0.027, 100, NULL),
+          (1, '25001000600', '25', '25001', 0.328, 0.031, 100, NULL),
           (2, '25001000100', '25', '25001', 0.08, 0.010, 200, NULL)
       `,
     ),
@@ -127,6 +169,49 @@ async function postQuery(
   return {
     response,
     body: (await response.json()) as GatewayTestResponse,
+  };
+}
+
+function baseClaim(overrides: Record<string, unknown> = {}) {
+  return {
+    claim_type: "descriptive_comparison",
+    direction: "greater_than",
+    left: {
+      geo_id: "25001000100",
+      outcome: "kfr",
+      race: "pooled",
+      sex: "pooled",
+      parent_percentile: 25,
+    },
+    right: {
+      geo_id: "25001000200",
+      outcome: "kfr",
+      race: "pooled",
+      sex: "pooled",
+      parent_percentile: 25,
+    },
+    ...overrides,
+  };
+}
+
+async function postClaim(
+  body: unknown,
+  ip = "203.0.113.30",
+) {
+  const response = await SELF.fetch(
+    "https://example.test/api/data-engine/claim",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "CF-Connecting-IP": ip,
+      },
+      body: JSON.stringify(body),
+    },
+  );
+  return {
+    response,
+    body: (await response.json()) as ClaimGatewayTestResponse,
   };
 }
 
@@ -268,5 +353,114 @@ describe("governed D1 data gateway", () => {
       edgeVariableCount: 2,
       sourceSha256: SOURCE_HASH,
     });
+  });
+});
+
+describe("deterministic Claim Auditor gateway", () => {
+  it("supports a descriptive claim with raw estimates and a receipt", async () => {
+    const { response, body } = await postClaim(
+      baseClaim(),
+      "203.0.113.31",
+    );
+    expect(response.status).toBe(200);
+    expect(body.mode).toBe("live");
+    expect(body.status).toBe("audited");
+    expect(body.verdict.code).toBe("SUPPORTED_DESCRIPTIVELY");
+    expect(body.claimDigest).toMatch(/^[0-9a-f]{64}$/);
+    expect(body.methodology).toMatchObject({
+      version: "claim-auditor-v1",
+      estimateBasis: "raw_published_estimates",
+      shrinkageUsed: false,
+      assumption: "independent_estimates_covariance_unavailable",
+    });
+    expect(body.evidence?.left.geo_id).toBe("25001000100");
+    expect(body.evidence?.right.geo_id).toBe("25001000200");
+    expect(body.statistics?.differenceLeftMinusRight).toBeCloseTo(0.09);
+    expect(body.execution.queries).toBe(2);
+    expect(body.execution.rowsRead).toBeGreaterThan(0);
+    expect(body.audit.rawPublishedEstimatesOnly).toBe(true);
+  });
+
+  it("refuses an incompatible population before D1", async () => {
+    const claim = baseClaim();
+    const { body } = await postClaim(
+      {
+        ...claim,
+        right: {
+          ...(claim.right as Record<string, unknown>),
+          race: "black",
+        },
+      },
+      "203.0.113.32",
+    );
+    expect(body.status).toBe("refused");
+    expect(body.verdict.code).toBe("INCOMPATIBLE_POPULATIONS");
+    expect(body.verdict.mismatchedDimensions).toEqual(["race"]);
+    expect(body.claimDigest).toMatch(/^[0-9a-f]{64}$/);
+    expect(body.execution).toMatchObject({ queries: 0, rowsRead: 0 });
+  });
+
+  it("refuses a causal claim before D1", async () => {
+    const { body } = await postClaim(
+      baseClaim({ claim_type: "causal_effect" }),
+      "203.0.113.33",
+    );
+    expect(body.status).toBe("refused");
+    expect(body.verdict.code).toBe(
+      "NOT_IDENTIFIABLE_FROM_DESCRIPTIVE_DATA",
+    );
+    expect(body.claimDigest).toMatch(/^[0-9a-f]{64}$/);
+    expect(body.execution).toMatchObject({ queries: 0, rowsRead: 0 });
+  });
+
+  it("reports the approximate precision multiplier", async () => {
+    const claim = baseClaim();
+    const { body } = await postClaim(
+      {
+        ...claim,
+        left: {
+          ...(claim.left as Record<string, unknown>),
+          geo_id: "25001000500",
+        },
+        right: {
+          ...(claim.right as Record<string, unknown>),
+          geo_id: "25001000600",
+        },
+      },
+      "203.0.113.34",
+    );
+    expect(body.verdict.code).toBe(
+      "NOT_STATISTICALLY_DISTINGUISHABLE",
+    );
+    expect(
+      body.statistics?.requiredEffectiveCellCountMultiplier,
+    ).toBeCloseTo(38.42, 2);
+  });
+
+  it("distinguishes contradiction from insufficient precision", async () => {
+    const claim = baseClaim();
+    const { body } = await postClaim(
+      {
+        ...claim,
+        left: claim.right,
+        right: claim.left,
+      },
+      "203.0.113.35",
+    );
+    expect(body.verdict.code).toBe("CONTRADICTED_DESCRIPTIVELY");
+    expect(
+      body.statistics?.requiredEffectiveCellCountMultiplier,
+    ).toBeNull();
+  });
+
+  it("issues no digest for a malformed ClaimSpec", async () => {
+    const { response, body } = await postClaim(
+      { ...baseClaim(), sql: "SELECT * FROM estimates" },
+      "203.0.113.36",
+    );
+    expect(response.status).toBe(400);
+    expect(body.verdict.code).toBe("CLAIM_SPEC_VALIDATION");
+    expect(body.claimDigest).toBeUndefined();
+    expect(body.execution).toMatchObject({ queries: 0, rowsRead: 0 });
   });
 });

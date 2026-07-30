@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState, useEffect } from "react";
+import { ClaimAuditor } from "./ClaimAuditor";
 
 type CatalogVariable = {
   key: string;
@@ -119,12 +120,14 @@ type ResearchCatalog = {
     refusalCorrectness: number;
     provenanceCoverage: number;
     policyParityCorrectness?: number;
+    claimParityCorrectness?: number;
     headlineChecksPassed: boolean;
     caseCounts: {
       retrieval: number;
       numeric: number;
       refusal: number;
       policyParity?: number;
+      claimParity?: number;
     };
   };
 };
@@ -424,6 +427,11 @@ function EvidenceFlightRecorder({
           <strong>POST</strong>
           <code>/api/data-engine/query</code>
           <span>Typed QuerySpec through policy, registry, and D1</span>
+        </div>
+        <div className="flight-endpoint-row">
+          <strong>POST</strong>
+          <code>/api/data-engine/claim</code>
+          <span>Typed ClaimSpec through preflight and raw-estimate test</span>
         </div>
         <p>
           This is a per-response research receipt. It is not a durable audit
@@ -918,6 +926,12 @@ export function DataEngineLab() {
             catalog={catalog}
             result={result}
             selectedVariable={selectedVariable}
+          />
+
+          <ClaimAuditor
+            variables={catalog.variables}
+            parityCases={catalog.evals.caseCounts.claimParity ?? 7}
+            parityCorrectness={catalog.evals.claimParityCorrectness ?? 1}
           />
 
           <div className="engine-guardrails">

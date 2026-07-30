@@ -102,7 +102,7 @@ def build_public_catalog(
         else {}
     )
     catalog = {
-        "schemaVersion": "1.1.0",
+        "schemaVersion": "1.2.0",
         "product": "Opportunity Data Engine",
         "scope": (
             "Infrastructure prototype demonstrated on public aggregate research "
@@ -151,6 +151,7 @@ def build_public_catalog(
             "retrievalMrr": evals["retrieval"]["meanReciprocalRank"],
             "numericExactMatch": evals["numericExactness"]["exactMatchRate"],
             "policyParityCorrectness": evals["policyParity"]["correctness"],
+            "claimParityCorrectness": evals["claimParity"]["correctness"],
             "refusalCorrectness": evals["refusal"]["refusalCorrectness"],
             "provenanceCoverage": evals["provenance"]["coverage"],
             "headlineChecksPassed": evals["allHeadlineChecksPassed"],
@@ -158,6 +159,7 @@ def build_public_catalog(
                 "retrieval": evals["retrieval"]["cases"],
                 "numeric": evals["numericExactness"]["cases"],
                 "policyParity": evals["policyParity"]["cases"],
+                "claimParity": evals["claimParity"]["cases"],
                 "refusal": evals["refusal"]["cases"],
             },
         },

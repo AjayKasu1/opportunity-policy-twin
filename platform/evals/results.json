@@ -1,5 +1,76 @@
 {
   "allHeadlineChecksPassed": true,
+  "claimParity": {
+    "cases": 7,
+    "correct": 7,
+    "correctness": 1.0,
+    "details": [
+      {
+        "claimDigest": null,
+        "code": "CLAIM_SPEC_VALIDATION",
+        "expectedCode": "CLAIM_SPEC_VALIDATION",
+        "name": "rejects-raw-sql",
+        "passed": true,
+        "requiredEffectiveCellCountMultiplier": null,
+        "stage": "contract"
+      },
+      {
+        "claimDigest": null,
+        "code": "CLAIM_SPEC_VALIDATION",
+        "expectedCode": "CLAIM_SPEC_VALIDATION",
+        "name": "rejects-same-geography",
+        "passed": true,
+        "requiredEffectiveCellCountMultiplier": null,
+        "stage": "contract"
+      },
+      {
+        "claimDigest": "ce472cb587ff8de6c9b93747f88139b61957d43070b7dd16ad6481d315cf829f",
+        "code": "INCOMPATIBLE_POPULATIONS",
+        "expectedCode": "INCOMPATIBLE_POPULATIONS",
+        "name": "incompatible-populations",
+        "passed": true,
+        "requiredEffectiveCellCountMultiplier": null,
+        "stage": "preflight"
+      },
+      {
+        "claimDigest": "bd3c5e8813c63eb24b71357a0ae951862e4bc2a459d6abe1698927a9e55a9e3e",
+        "code": "NOT_IDENTIFIABLE_FROM_DESCRIPTIVE_DATA",
+        "expectedCode": "NOT_IDENTIFIABLE_FROM_DESCRIPTIVE_DATA",
+        "name": "causal-not-identifiable",
+        "passed": true,
+        "requiredEffectiveCellCountMultiplier": null,
+        "stage": "preflight"
+      },
+      {
+        "claimDigest": "7a54ccdd0cc9284b2796c03473bd83ce58f1c30a2321b758ebbf8c4e1d0c2b41",
+        "code": "SUPPORTED_DESCRIPTIVELY",
+        "expectedCode": "SUPPORTED_DESCRIPTIVELY",
+        "name": "supported-descriptively",
+        "passed": true,
+        "requiredEffectiveCellCountMultiplier": null,
+        "stage": "evidence"
+      },
+      {
+        "claimDigest": "2b2f4dd6aa22ab844fe73ffcc78235d598b8234b9170cf266a971269800cca9a",
+        "code": "NOT_STATISTICALLY_DISTINGUISHABLE",
+        "expectedCode": "NOT_STATISTICALLY_DISTINGUISHABLE",
+        "name": "not-statistically-distinguishable-with-required-precision",
+        "passed": true,
+        "requiredEffectiveCellCountMultiplier": 38.41599999999995,
+        "stage": "evidence"
+      },
+      {
+        "claimDigest": "0b77f9b4b2a1683fb9c9164b9058d9c20477cceaa8e74c54eed893814bd3dba6",
+        "code": "CONTRADICTED_DESCRIPTIVELY",
+        "expectedCode": "CONTRADICTED_DESCRIPTIVELY",
+        "name": "contradicted-descriptively",
+        "passed": true,
+        "requiredEffectiveCellCountMultiplier": null,
+        "stage": "evidence"
+      }
+    ],
+    "schemaVersion": "1.0.0"
+  },
   "numericExactness": {
     "cases": 3,
     "details": [
@@ -519,7 +590,7 @@
     "meanReciprocalRank": 0.9167,
     "recallAt5": 1.0
   },
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "scope": "Deterministic public-data and adversarial policy tests; not a Harvard or Census disclosure certification.",
-  "suite": "public-aggregate-v1"
+  "suite": "public-aggregate-v2"
 }

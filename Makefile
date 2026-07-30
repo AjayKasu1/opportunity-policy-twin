@@ -46,7 +46,8 @@ platform-index:
 
 platform-schema:
 	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data schema \
-		--output platform/contracts/query_spec.schema.json
+		--output platform/contracts/query_spec.schema.json \
+		--claim-output platform/contracts/claim_spec.schema.json
 
 platform-catalog:
 	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data catalog \

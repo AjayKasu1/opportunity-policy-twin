@@ -252,11 +252,13 @@
   ],
   "evals": {
     "caseCounts": {
+      "claimParity": 7,
       "numeric": 3,
       "policyParity": 22,
       "refusal": 21,
       "retrieval": 6
     },
+    "claimParityCorrectness": 1.0,
     "headlineChecksPassed": true,
     "numericExactMatch": 1.0,
     "policyParityCorrectness": 1.0,
@@ -264,7 +266,7 @@
     "refusalCorrectness": 1.0,
     "retrievalMrr": 0.9167,
     "retrievalRecallAt5": 1.0,
-    "suite": "public-aggregate-v1"
+    "suite": "public-aggregate-v2"
   },
   "policy": {
     "causalFromDescriptive": "refuse",
@@ -3446,7 +3448,7 @@
       "status": "ok"
     }
   },
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "scope": "Infrastructure prototype demonstrated on public aggregate research outputs; no confidential administrative microdata.",
   "variables": [
     {

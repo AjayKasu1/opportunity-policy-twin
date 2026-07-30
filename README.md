@@ -58,6 +58,10 @@ statistical, disclosure, evaluation, and deployment boundaries.
   default `n >= 50` rule. Another 194 incomplete triplets are quarantined.
 - A typed `QuerySpec` is compiled to parameterized SQL only after registry
   validation. Neither the UI nor a future model adapter may supply raw SQL.
+- A typed `ClaimSpec` lets a reviewer submit a tract comparison to a
+  deterministic Claim Auditor. It can support or contradict a descriptive
+  claim, withhold an imprecise comparison, reject incompatible populations, or
+  refuse causal identification before D1.
 - Deterministic policy code applies minimum-cell thresholds, mandatory
   uncertainty and provenance, causal-overreach refusals, a strongly consistent
   per-session query budget, and difference-based uncertainty tests before
@@ -70,11 +74,11 @@ statistical, disclosure, evaluation, and deployment boundaries.
 - Hybrid variable discovery fuses BM25 with a local dense latent-semantic index;
   generated vectors are rebuildable Parquet rather than a hosted vector
   database.
-- The v1 public-fixture evaluation reports 100% recall@5, numeric exact match,
-  refusal correctness, policy parity, and provenance coverage. It includes 31
-  targeted cases: 6 retrieval, 3 numeric exactness, and 22 shared policy cases.
-  Twenty-one of the policy cases are expected refusals. The smaller sample size
-  remains visible.
+- The v2 public-fixture evaluation reports 100% recall@5, numeric exact match,
+  refusal correctness, query-policy parity, claim-verdict parity, and
+  provenance coverage. It includes 38 targeted cases: 6 retrieval, 3 numeric
+  exactness, 22 shared policy cases, and 7 shared claim cases. Twenty-one of the
+  policy cases are expected refusals. Every denominator remains visible.
 
 ## Reproduce the data
 
@@ -154,19 +158,26 @@ Massachusetts lookup returned five records from seven D1 rows read in 0.4346 ms.
 A representative ranking read seven rows in 1.2639 ms and was withheld because
 adjacent estimates were not statistically distinguishable under the stated
 independence assumption. A causal-purpose request was refused before D1 with
-zero rows read. These are D1 execution measurements, not end-to-end latency
-guarantees. See [docs/D1_DEPLOYMENT.md](docs/D1_DEPLOYMENT.md) for the receipt.
+zero rows read. The live Claim Auditor also returned descriptive support,
+descriptive contradiction, and non-distinguishability from six D1 rows each,
+while incompatible-population and causal claims stopped at zero D1 reads.
+These are D1 execution measurements, not end-to-end latency guarantees. See
+[docs/D1_DEPLOYMENT.md](docs/D1_DEPLOYMENT.md) for the receipt.
 
 The live interface turns the gateway response into a visible evidence flight
 recorder. The endpoint directory identifies `GET /api/data-engine/health` and
-`POST /api/data-engine/query`; it does not imply that the API root is a health
-route. A SHA-256 query digest identifies the canonical validated QuerySpec
-and disclosure threshold. It is not a keyed signature, proof of authorship, or
-cryptographic attestation.
+the two typed POST routes, `/api/data-engine/query` and
+`/api/data-engine/claim`; it does not imply that the API root is a health route.
+A SHA-256 query digest identifies the canonical validated QuerySpec and
+disclosure threshold. The Claim Auditor separately hashes the canonical
+ClaimSpec, disclosure threshold, confidence multiplier, raw-estimate basis, and
+methodology version. Neither digest is a keyed signature, proof of authorship,
+or cryptographic attestation.
 
 The **Tests & Build** workflow runs fixture-based platform smoke tests, analysis
-tests, application and Worker type checks, 31 Worker-runtime tests, lint, and
-the production web build on pushes and pull requests. The separately labeled
+tests, application and Worker type checks, 44 Worker-runtime tests, lint, and
+the production web build on pushes and pull requests. The Worker suite includes
+the shared seven-case claim contract. The separately labeled
 **National Rebuild** workflow runs `make all` from the checksummed registry each
 week and on demand. Only the second badge represents the full national rebuild.
 

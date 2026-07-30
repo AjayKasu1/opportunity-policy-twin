@@ -104,13 +104,13 @@ export function differenceIsDistinguishable(
   return difference > multiplier * differenceStandardError;
 }
 
-export function enforceResultPolicy(
-  rows: PolicyRow[],
+export function enforceResultPolicy<T extends PolicyRow>(
+  rows: T[],
   spec: QuerySpec,
   config: PolicyConfig = DEFAULT_POLICY_CONFIG,
 ): {
   decision: PolicyDecision;
-  rows: PolicyRow[];
+  rows: T[];
   audit: PolicyAudit;
 } {
   for (const row of rows) {

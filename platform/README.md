@@ -21,6 +21,8 @@ checksummed CSV
   → default-deny evidence and disclosure gate
   → safe-only normalized D1 export
   → structured Cloudflare Worker gateway
+  → validated ClaimSpec
+  → deterministic descriptive verdict
 ```
 
 Variable discovery is separate from numeric retrieval:
@@ -60,8 +62,8 @@ The full target then:
 8. runs the platform test suite.
 
 Raw and generated warehouse files are intentionally ignored by Git. The source
-registry, variable registry, QuerySpec schema, evaluation results, and browser
-catalog are committed.
+registry, variable registry, QuerySpec and ClaimSpec schemas, evaluation
+results, and browser catalog are committed.
 
 Generate the ignored D1 import artifact with:
 
@@ -100,6 +102,44 @@ Every supported result row carries:
 - source table and vintage;
 - source URL; and
 - source SHA-256.
+
+## Claim contract
+
+The Claim Auditor accepts a
+[`ClaimSpec`](contracts/claim_spec.schema.json) naming two tract estimates, a
+direction, and a descriptive or causal claim type. It never accepts raw SQL or
+uses a model to decide the verdict. Compatible descriptive comparisons use raw
+published estimates and standard errors under an explicit independence
+assumption. Empirical-Bayes values are not used for testing.
+
+```bash
+PYTHONPATH=platform python -m opportunity_data claim \
+  --database platform/data/warehouse/opportunity.duckdb \
+  --spec '{
+    "claim_type": "descriptive",
+    "direction": "greater",
+    "left": {
+      "outcome": "kfr",
+      "race": "pooled",
+      "sex": "pooled",
+      "parent_percentile": 25,
+      "geo_id": "25021403300"
+    },
+    "right": {
+      "outcome": "kfr",
+      "race": "pooled",
+      "sex": "pooled",
+      "parent_percentile": 25,
+      "geo_id": "25025020303"
+    }
+  }'
+```
+
+Verdicts are `SUPPORTED_DESCRIPTIVELY`, `CONTRADICTED_DESCRIPTIVELY`,
+`NOT_STATISTICALLY_DISTINGUISHABLE`,
+`NOT_IDENTIFIABLE_FROM_DESCRIPTIVE_DATA`, or
+`INCOMPATIBLE_POPULATIONS`. The Python and Worker implementations run the same
+seven-case contract, including exact digest parity and the precision multiplier.
 
 ## Default-deny controls
 

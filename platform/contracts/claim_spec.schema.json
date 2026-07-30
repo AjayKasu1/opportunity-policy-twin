@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "ClaimTarget": {
+      "additionalProperties": false,
+      "description": "One population and geography referenced by a ClaimSpec.",
+      "properties": {
+        "geo_id": {
+          "pattern": "^\\d{11}$",
+          "title": "Geo Id",
+          "type": "string"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "parent_percentile": {
+          "default": 25,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Parent Percentile",
+          "type": "integer"
+        },
+        "race": {
+          "default": "pooled",
+          "enum": [
+            "pooled",
+            "black",
+            "hisp",
+            "white",
+            "asian",
+            "natam"
+          ],
+          "title": "Race",
+          "type": "string"
+        },
+        "sex": {
+          "default": "pooled",
+          "enum": [
+            "pooled",
+            "female",
+            "male"
+          ],
+          "title": "Sex",
+          "type": "string"
+        }
+      },
+      "required": [
+        "geo_id",
+        "outcome"
+      ],
+      "title": "ClaimTarget",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The only claim shape accepted by the deterministic auditor.",
+  "properties": {
+    "claim_type": {
+      "default": "descriptive_comparison",
+      "enum": [
+        "descriptive_comparison",
+        "causal_effect"
+      ],
+      "title": "Claim Type",
+      "type": "string"
+    },
+    "direction": {
+      "default": "greater_than",
+      "enum": [
+        "greater_than",
+        "less_than"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "left": {
+      "$ref": "#/$defs/ClaimTarget"
+    },
+    "right": {
+      "$ref": "#/$defs/ClaimTarget"
+    }
+  },
+  "required": [
+    "left",
+    "right"
+  ],
+  "title": "ClaimSpec",
+  "type": "object"
+}

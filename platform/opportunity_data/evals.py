@@ -6,6 +6,7 @@ from typing import Any
 
 import duckdb
 
+from .claim_parity import run_claim_parity
 from .models import QuerySpec, VariableSpec
 from .parity import refusal_metrics, run_policy_parity
 from .query import QueryEngine
@@ -185,9 +186,10 @@ def run_evals(
     retriever = HybridRetriever(documents_from_registry(specs))
     engine = QueryEngine(database_path)
     parity = run_policy_parity()
+    claim_parity = run_claim_parity()
     result = {
-        "schemaVersion": "1.0.0",
-        "suite": "public-aggregate-v1",
+        "schemaVersion": "1.1.0",
+        "suite": "public-aggregate-v2",
         "scope": (
             "Deterministic public-data and adversarial policy tests; not a "
             "Harvard or Census disclosure certification."
@@ -195,6 +197,7 @@ def run_evals(
         "retrieval": _retrieval_metrics(retriever),
         "numericExactness": _numeric_exactness(database_path, engine),
         "policyParity": parity,
+        "claimParity": claim_parity,
         "refusal": refusal_metrics(parity),
         "provenance": _provenance_metrics(database_path),
     }
@@ -203,6 +206,7 @@ def run_evals(
             result["retrieval"]["recallAt5"] == 1,
             result["numericExactness"]["exactMatchRate"] == 1,
             result["policyParity"]["correctness"] == 1,
+            result["claimParity"]["correctness"] == 1,
             result["refusal"]["refusalCorrectness"] == 1,
             result["provenance"]["coverage"] == 1,
         )

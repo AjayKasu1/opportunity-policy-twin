@@ -80,6 +80,24 @@ Tied inputs receive average ranks. Missing values remain missing. Source linear
 predictions may be negative; the interface bounds the incarceration prediction
 at zero for display only and preserves the raw value.
 
+The Claim Auditor tests raw published estimates with their published standard
+errors. It does not test empirical-Bayes values. Shrinkage pulls estimates toward
+a shared mean and introduces dependence through estimated hyperparameters, so a
+test on the adjusted values without their covariance would be biased toward
+non-distinguishability.
+
+Pairwise claim verdicts assume independent estimates because the public release
+does not include covariance. `SUPPORTED_DESCRIPTIVELY` is not a causal verdict,
+and `NOT_STATISTICALLY_DISTINGUISHABLE` is not proof of equality. Its required
+precision multiplier is an approximation that holds the observed effect fixed
+and assumes standard errors scale with the inverse square root of effective cell
+count. It is not a recruitment or power guarantee.
+
+Version 1 does not adjust for repeated claim testing. A user who tries many
+pairs can inflate the probability of finding a nominally significant result.
+The interface states this boundary; a future version should track claim attempts
+and add a pre-registered family-wise or false-discovery-rate policy.
+
 ## 5. Disclosure controls are a public-data demonstration
 
 The default `cell_count >= 50` rule is a conservative demonstration threshold,
@@ -98,9 +116,10 @@ not a production privacy accountant, a formal end-to-end differential-privacy
 guarantee, or permission to release data.
 
 The Python and TypeScript implementations run the same 22-case
-`QuerySpec -> rows or refusal code` fixture, and disagreement fails CI. The 21
-adversarial refusal cases all remain correct after replacing the overlapping-CI
-heuristic. A new discriminating case verifies that the corrected two-estimate
+`QuerySpec -> rows or refusal code` fixture and the same seven-case
+`ClaimSpec -> verdict or refusal` fixture. Disagreement fails CI. The 21
+adversarial query refusals all remain correct after replacing the overlapping-CI
+heuristic. A discriminating case verifies that the corrected two-estimate
 difference test allows a result the old rule would have over-refused.
 
 Only records satisfying the minimum-cell rule are exported to the edge. The D1
@@ -110,11 +129,12 @@ impossible.
 
 ## 6. Evaluation results are fixture-bounded
 
-The reported v1 evaluation contains 31 targeted cases:
+The reported v2 evaluation contains 38 targeted cases:
 
 - 6 variable-retrieval cases;
 - 3 numeric exactness cases; and
-- 22 shared policy-parity cases, including 21 expected refusals.
+- 22 shared query-policy cases, including 21 expected refusals; and
+- 7 shared claim-verdict cases.
 
 The reported 100% values mean every case in this small, versioned fixture
 passed. They do not establish general natural-language accuracy, security,

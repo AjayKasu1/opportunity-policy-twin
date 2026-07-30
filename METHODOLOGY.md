@@ -223,6 +223,61 @@ tamper-evident, identity-bound, or durable across sessions. The unkeyed query
 digest identifies identical canonical requests; it does not authenticate a user,
 deployment, or result.
 
+## Deterministic Claim Auditor
+
+The Claim Auditor accepts a versioned `ClaimSpec`, not prose or SQL. Version 1
+supports comparisons between two tract estimates with an explicit descriptive
+or causal claim type and a greater-than or less-than direction. Each side names
+the outcome, race, sex, parent percentile, and tract. Population dimensions must
+match before D1 is queried.
+
+For compatible descriptive estimates A and B, the auditor uses the raw published
+values and standard errors:
+
+\[
+d = y_A-y_B,\qquad
+s_d = \sqrt{s_A^2+s_B^2},\qquad
+CI_{95}(d) = d \pm 1.96s_d.
+\]
+
+The difference calculation assumes independence because the public table does
+not provide covariance. The verdict is therefore provisional. A directionally
+consistent difference whose 95% interval excludes zero is
+`SUPPORTED_DESCRIPTIVELY`; a precise difference in the opposite direction is
+`CONTRADICTED_DESCRIPTIVELY`; otherwise the verdict is
+`NOT_STATISTICALLY_DISTINGUISHABLE`. A causal claim receives
+`NOT_IDENTIFIABLE_FROM_DESCRIPTIVE_DATA`, and mismatched outcome or population
+dimensions receive `INCOMPATIBLE_POPULATIONS`. The latter two checks stop before
+D1.
+
+When a directional difference is not distinguishable, the receipt reports the
+approximate effective-cell-count multiplier needed to reach a two-sided 95%
+threshold if the observed effect and variance scaling stayed fixed:
+
+\[
+m \approx
+\left(\frac{1.96s_d}{|d|}\right)^2.
+\]
+
+This is a study-design diagnostic, not a sample-size guarantee. It assumes
+independent estimates, unchanged effect size, and standard errors that decrease
+with the square root of effective cell count. It does not account for clustering,
+multiple comparisons, design effects, or a future change in the estimate.
+
+The test never uses the empirical-Bayes values from the Massachusetts targeting
+module. Shrinkage pulls both estimates toward a common mean and induces
+dependence through estimated hyperparameters. Testing the shrunk difference
+without its full covariance would bias comparisons toward
+`NOT_STATISTICALLY_DISTINGUISHABLE`. Shrunk values may be shown as separate
+sensitivity context, but the Claim Auditor's verdict is based only on the raw
+published estimate and published standard error.
+
+Every validated claim receives an unkeyed SHA-256 `claimDigest` over the
+canonical ClaimSpec, minimum-cell threshold, confidence multiplier,
+raw-estimate basis, and methodology version. A malformed payload receives no
+digest because no canonical ClaimSpec exists. The digest identifies a
+reproducible request under a stated policy; it is not an authentication proof.
+
 These controls are deterministic and default to refusal. They are not a Census
 or Harvard disclosure authorization.
 
@@ -232,12 +287,15 @@ rankings with reciprocal-rank fusion. The vector artifact is stored in Parquet
 and rebuilt from the registry; persistent experimental DuckDB HNSW indexes are
 not required.
 
-The v1 evaluation suite contains six variable-discovery cases, three numeric
-exactness cases, and a shared 22-case policy contract spanning preflight policy,
-result validation, and the typed query contract. Twenty-one policy cases are
-expected refusals; the remaining case discriminates the corrected difference
-test from the former overlapping-CI heuristic. Python and the Worker must both
-pass the same JSON fixture. The suite also audits provenance over every
-validated warehouse record. Percentages are reported with their denominators;
-the suite is a regression baseline, not evidence of general model accuracy or
-a disclosure certification.
+The v2 evaluation suite contains six variable-discovery cases, three numeric
+exactness cases, a shared 22-case query-policy contract, and a shared seven-case
+ClaimSpec/verdict contract. Twenty-one query-policy cases are expected refusals;
+the remaining query-policy case discriminates the corrected difference test
+from the former overlapping-CI heuristic. The claim contract covers schema
+rejection, same-geography rejection, incompatible populations, causal
+non-identification, descriptive support, descriptive contradiction, and the
+38.42-times precision diagnostic. Python and the Worker must both pass the same
+JSON fixtures. The suite also audits provenance over every validated warehouse
+record. Percentages are reported with their denominators; the suite is a
+regression baseline, not evidence of general model accuracy or a disclosure
+certification.

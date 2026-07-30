@@ -5,10 +5,11 @@ import json
 from pathlib import Path
 
 from .catalog import build_public_catalog
+from .claim import ClaimEngine
 from .d1_export import export_d1_sql
 from .download import download_sources
 from .evals import run_evals
-from .models import QuerySpec
+from .models import ClaimSpec, QuerySpec
 from .query import QueryEngine
 from .registry import estimate_specs, load_registry
 from .retrieval import HybridRetriever, documents_from_registry
@@ -39,6 +40,11 @@ def parser() -> argparse.ArgumentParser:
     query.add_argument("--spec", required=True, help="JSON QuerySpec object")
     query.add_argument("--session-id", default="cli")
 
+    claim = commands.add_parser("claim")
+    claim.add_argument("--database", type=_path, required=True)
+    claim.add_argument("--spec", required=True, help="JSON ClaimSpec object")
+    claim.add_argument("--session-id", default="cli")
+
     search = commands.add_parser("search")
     search.add_argument("--registry", type=_path, required=True)
     search.add_argument("--question", required=True)
@@ -67,6 +73,7 @@ def parser() -> argparse.ArgumentParser:
 
     schema = commands.add_parser("schema")
     schema.add_argument("--output", type=_path, required=True)
+    schema.add_argument("--claim-output", type=_path, required=True)
 
     d1_export = commands.add_parser("d1-export")
     d1_export.add_argument("--database", type=_path, required=True)
@@ -88,6 +95,12 @@ def main(argv: list[str] | None = None) -> int:
     elif arguments.command == "query":
         spec = QuerySpec.model_validate_json(arguments.spec)
         result = QueryEngine(arguments.database).execute(
+            spec,
+            session_id=arguments.session_id,
+        )
+    elif arguments.command == "claim":
+        spec = ClaimSpec.model_validate_json(arguments.spec)
+        result = ClaimEngine(arguments.database).execute(
             spec,
             session_id=arguments.session_id,
         )
@@ -119,10 +132,28 @@ def main(argv: list[str] | None = None) -> int:
             seed=arguments.seed,
         )
     elif arguments.command == "schema":
-        result = QuerySpec.model_json_schema()
+        result = {
+            "querySpec": QuerySpec.model_json_schema(),
+            "claimSpec": ClaimSpec.model_json_schema(),
+        }
         arguments.output.parent.mkdir(parents=True, exist_ok=True)
         arguments.output.write_text(
-            json.dumps(result, indent=2, sort_keys=True) + "\n",
+            json.dumps(
+                result["querySpec"],
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        arguments.claim_output.parent.mkdir(parents=True, exist_ok=True)
+        arguments.claim_output.write_text(
+            json.dumps(
+                result["claimSpec"],
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
             encoding="utf-8",
         )
     elif arguments.command == "d1-export":
