@@ -63,6 +63,24 @@ type HoldoutGroundTruth = {
 
 type EvaluationSuite = "regression" | "holdout";
 
+type EvaluationProviderFailure = {
+  status: "provider_contract_error";
+  code: string;
+  providerId: string;
+  inputText: string;
+  promptVersion: string;
+  requestedModel: string;
+  modelId: string;
+  finishReason: "provider_contract_error";
+  systemFingerprint: null;
+  claimSpec: null;
+  clarification: null;
+  usage: CompilerUsage;
+  translationDigest: null;
+};
+
+type EvaluationOutcome = CompilerTranslation | EvaluationProviderFailure;
+
 type CaseResult = {
   suite: EvaluationSuite;
   id: string;
@@ -70,7 +88,8 @@ type CaseResult = {
   expectedKind: "claim_spec" | "clarification";
   expectedClaimSpec: ClaimSpec | null;
   expectedReasonCode: string | null;
-  status: CompilerTranslation["status"];
+  status: EvaluationOutcome["status"];
+  providerErrorCode: string | null;
   exactSpecMatch: boolean | null;
   clarificationExpected: boolean;
   clarificationReasonMatch: boolean | null;
@@ -79,10 +98,12 @@ type CaseResult = {
     reasonCode: string;
     question: string;
   } | null;
-  translationDigest: string;
+  translationDigest: string | null;
   modelId: string;
+  modelObserved: boolean;
   finishReason: string;
   usage: CompilerUsage;
+  usageMeasured: boolean;
 };
 
 const RESULTS_PATH = new URL(
@@ -111,6 +132,15 @@ const TEMP_CHECKPOINT_PATH = new URL(
 );
 const MINIMUM_START_INTERVAL_MS = 2_100;
 const MAX_RATE_LIMIT_RETRIES = 4;
+const EVALUATOR_VERSION = "2.0.0";
+const SCORABLE_PROVIDER_FAILURES = new Set([
+  "PROVIDER_COMPLETION_INCOMPLETE",
+  "PROVIDER_CONTENT_MISSING",
+  "PROVIDER_CONTENT_INVALID",
+  "PROVIDER_CONTRACT_INVALID",
+  "PROVIDER_SCHEMA_REVALIDATION_FAILED",
+  "PROVIDER_SEMANTIC_REVALIDATION_FAILED",
+]);
 
 let previousCallStartedAt = 0;
 let nextPermittedStartAt = 0;
@@ -178,7 +208,7 @@ const rateLimitTrackingFetch: typeof fetch = async (input, init) => {
 async function compileWithRateLimitRetry(
   apiKey: string,
   inputText: string,
-): Promise<CompilerTranslation> {
+): Promise<EvaluationOutcome> {
   for (let attempt = 0; attempt <= MAX_RATE_LIMIT_RETRIES; attempt += 1) {
     await respectStartInterval();
     try {
@@ -196,6 +226,34 @@ async function compileWithRateLimitRetry(
       }
       return translation;
     } catch (error) {
+      if (
+        error instanceof CompilerProviderError &&
+        SCORABLE_PROVIDER_FAILURES.has(error.code)
+      ) {
+        console.info(
+          `Scoring provider output failure ${error.code} as an incorrect translation.`,
+        );
+        return {
+          status: "provider_contract_error",
+          code: error.code,
+          providerId: CLAIM_COMPILER_PROVIDER_ID,
+          inputText,
+          promptVersion: CLAIM_COMPILER_PROMPT_VERSION,
+          requestedModel: CLAIM_COMPILER_MODEL,
+          modelId: CLAIM_COMPILER_MODEL,
+          finishReason: "provider_contract_error",
+          systemFingerprint: null,
+          claimSpec: null,
+          clarification: null,
+          usage: {
+            inputTokens: 0,
+            outputTokens: 0,
+            cachedInputTokens: 0,
+            totalTokens: 0,
+          },
+          translationDigest: null,
+        };
+      }
       const rateLimited =
         error instanceof CompilerProviderError &&
         error.providerStatus === 429;
@@ -234,6 +292,7 @@ async function compileWithRateLimitRetry(
 }
 
 type Checkpoint = {
+  evaluatorVersion: string;
   corpusVersion: string;
   holdoutVersion: string;
   promptVersion: string;
@@ -251,6 +310,7 @@ async function loadCheckpoint(
       await readFile(CHECKPOINT_PATH, "utf8"),
     ) as Checkpoint;
     if (
+      parsed.evaluatorVersion !== EVALUATOR_VERSION ||
       parsed.corpusVersion !== corpusVersion ||
       parsed.holdoutVersion !== holdoutVersion ||
       parsed.promptVersion !== CLAIM_COMPILER_PROMPT_VERSION ||
@@ -272,6 +332,7 @@ async function saveCheckpoint(
   results: CaseResult[],
 ): Promise<void> {
   const checkpoint: Checkpoint = {
+    evaluatorVersion: EVALUATOR_VERSION,
     corpusVersion,
     holdoutVersion,
     promptVersion: CLAIM_COMPILER_PROMPT_VERSION,
@@ -297,8 +358,15 @@ function usageTotal(
 function evaluateCase(
   suite: EvaluationSuite,
   testCase: EvaluationCase,
-  translation: CompilerTranslation,
+  translation: EvaluationOutcome,
 ): CaseResult {
+  const providerErrorCode =
+    translation.status === "provider_contract_error"
+      ? translation.code
+      : null;
+  const modelObserved = translation.status !== "provider_contract_error";
+  const usageMeasured = translation.status !== "provider_contract_error";
+
   if (testCase.expected.kind === "claim_spec") {
     return {
       suite,
@@ -308,6 +376,7 @@ function evaluateCase(
       expectedClaimSpec: testCase.expected.claimSpec,
       expectedReasonCode: null,
       status: translation.status,
+      providerErrorCode,
       exactSpecMatch:
         translation.status === "compiled" &&
         isDeepStrictEqual(
@@ -320,8 +389,10 @@ function evaluateCase(
       clarification: translation.clarification,
       translationDigest: translation.translationDigest,
       modelId: translation.modelId,
+      modelObserved,
       finishReason: translation.finishReason,
       usage: translation.usage,
+      usageMeasured,
     };
   }
 
@@ -341,6 +412,7 @@ function evaluateCase(
     expectedClaimSpec: null,
     expectedReasonCode: testCase.expected.reasonCode,
     status: translation.status,
+    providerErrorCode,
     exactSpecMatch,
     clarificationExpected: true,
     clarificationReasonMatch,
@@ -348,8 +420,10 @@ function evaluateCase(
     clarification: translation.clarification,
     translationDigest: translation.translationDigest,
     modelId: translation.modelId,
+    modelObserved,
     finishReason: translation.finishReason,
     usage: translation.usage,
+    usageMeasured,
   };
 }
 
@@ -380,6 +454,7 @@ function buildReport(
 
   return {
     schemaVersion: "1.2.0",
+    evaluatorVersion: EVALUATOR_VERSION,
     evaluationRole:
       suite === "regression" ? "tuned_regression" : "held_out",
     ...(suite === "regression"
@@ -392,7 +467,11 @@ function buildReport(
     providerId: CLAIM_COMPILER_PROVIDER_ID,
     requestedModelId: CLAIM_COMPILER_MODEL,
     observedModelIds: [
-      ...new Set(measuredResults.map((result) => result.modelId)),
+      ...new Set(
+        measuredResults
+          .filter((result) => result.modelObserved)
+          .map((result) => result.modelId),
+      ),
     ],
     status: "measured",
     measuredAt: new Date().toISOString(),
@@ -423,6 +502,9 @@ function buildReport(
         clarificationReasonCorrect / expectedClarifications.length,
     },
     usage: {
+      measuredForAllCases: measuredResults.every(
+        (result) => result.usageMeasured,
+      ),
       inputTokens: usageTotal(measuredResults, "inputTokens"),
       outputTokens: usageTotal(measuredResults, "outputTokens"),
       cachedInputTokens: usageTotal(measuredResults, "cachedInputTokens"),
