@@ -550,7 +550,7 @@ export function ClaimAuditor({
               {compilerResult?.providerId ??
                 compilerStatus?.compiler?.providerId ??
                 "groq"}{" "}
-              · {compilerResult?.promptVersion ?? "claim-compiler-v1"} ·{" "}
+              · {compilerResult?.promptVersion ?? "claim-compiler-v2"} ·{" "}
               {compilerResult?.modelId ??
                 compilerStatus?.compiler?.requestedModel ??
                 "openai/gpt-oss-120b"}

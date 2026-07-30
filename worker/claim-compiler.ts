@@ -9,7 +9,7 @@ import { validateClaimSpecSchema } from "./claim-schema";
 
 export const CLAIM_COMPILER_PROVIDER_ID = "groq";
 export const CLAIM_COMPILER_MODEL = "openai/gpt-oss-120b";
-export const CLAIM_COMPILER_PROMPT_VERSION = "claim-compiler-v1";
+export const CLAIM_COMPILER_PROMPT_VERSION = "claim-compiler-v2";
 export const CLAIM_COMPILER_MAX_INPUT_CHARS = 500;
 export const CLAIM_COMPILER_MAX_OUTPUT_TOKENS = 512;
 export const CLAIM_COMPILER_DAILY_CALL_LIMIT = 25;
@@ -115,14 +115,24 @@ ClaimSpec semantics:
 - parent_percentile defaults to 25 for this reviewed registry.
 - race and sex default to pooled only when the wording clearly refers to the
   overall population. Return null for those defaulted fields.
+- all children, children of both sexes, or the pooled population means pooled
+  sex. All races or the overall population means pooled race.
+- low-income families, low-income children, and kids from low-income families
+  map to parent_percentile 25, just like grew up poor.
 - claim_type defaults to descriptive_comparison and direction defaults to
   greater_than only when those defaults exactly match the sentence.
+- When no outcome is named, "better outcomes," "does better," or "better for
+  kids" means a numerically higher kfr estimate. This default never applies
+  when incarceration or jail is named because lower may be normatively better.
 - Never convert a city, neighborhood, ZIP code, county, or abbreviated number
   into a tract GEOID.
 - A claim can be compiled even if it is causal. The deterministic auditor owns
   the identification refusal.
-- Do not compare different population definitions unless the user explicitly
-  states them. The deterministic auditor will surface incompatibility.
+- Compile different population definitions when the user explicitly states
+  both sides. The deterministic auditor will surface incompatibility.
+- For a causal move from one tract to another, the destination is the left
+  target and the origin is the right target. Direction describes the claimed
+  outcome at the destination relative to the origin.
 
 Reviewed variable registry. This contains metadata only, never numeric rows:
 1. kfr | household income rank in adulthood | pooled | pooled | p25
@@ -155,7 +165,7 @@ Language mapping:
 - incarceration, jail, and predicted incarceration map to jail.
 - Black, Hispanic, and White map to black, hisp, and white.
 - boys or men map to male. girls or women map to female.
-- grew up poor maps to parent_percentile 25.
+- grew up poor or from a low-income family maps to parent_percentile 25.
 - better is ambiguous for incarceration because a lower value may be
   normatively better. Ask which numeric direction the user means.
 
@@ -471,6 +481,13 @@ export async function compileClaimText(
   providerFetch: typeof fetch = fetch,
   provider: ClaimCompilerProvider = CLAIM_COMPILER_PROVIDER,
 ): Promise<CompilerTranslation> {
+  if (!apiKey || /\s/.test(apiKey)) {
+    throw new CompilerProviderError(
+      "The translation provider credential is missing or contains whitespace.",
+      "PROVIDER_CREDENTIAL_INVALID",
+    );
+  }
+
   let response: Response;
   try {
     response = await providerFetch(provider.endpoint, {

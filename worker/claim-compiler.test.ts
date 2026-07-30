@@ -136,6 +136,26 @@ describe("Claim Compiler contract", () => {
     });
   });
 
+  it("rejects malformed credentials before constructing a request", async () => {
+    let providerCalled = false;
+    const trackingProvider = (async () => {
+      providerCalled = true;
+      return new Response();
+    }) as typeof fetch;
+
+    await expect(
+      compileClaimText(
+        "not a bearer token\nnpm run eval",
+        "Tract 25001000100 has higher mobility than tract 25001000200.",
+        trackingProvider,
+      ),
+    ).rejects.toMatchObject({
+      code: "PROVIDER_CREDENTIAL_INVALID",
+      providerStatus: undefined,
+    });
+    expect(providerCalled).toBe(false);
+  });
+
   it("applies canonical defaults after strict generation", () => {
     expect(
       applyCanonicalClaimDefaults({

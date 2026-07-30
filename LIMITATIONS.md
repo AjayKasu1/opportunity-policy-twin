@@ -116,11 +116,15 @@ exactly replayable. Only the deterministic path beginning with the accepted
 ClaimSpec is replayable. The receipt is not a durable provider audit log, an
 authenticity proof, or evidence that a human reviewed the draft correctly.
 
-The 48-case hand-labeled corpus is committed, but model translation accuracy and
-clarification rate remain explicitly unmeasured until a paid run records all 48
-outputs. Corpus validation in CI is not a model evaluation. When results are
-added, both metrics must retain their denominators because accuracy alone can be
-inflated by excessive clarification.
+The committed 48-case corpus is a small development evaluation, not an unbiased
+estimate of performance on arbitrary claims. One complete Groq run of prompt v2
+on corpus v2 recorded 37/40 exact ClaimSpecs and 10/48 clarifications. All 8
+intended ambiguous cases were clarified, and the expected clarification reason
+matched 7/8. The result is one non-deterministic model run after prompt tuning
+from a separate incomplete v1 diagnostic. It does not establish deployment-wide
+accuracy, subgroup fairness, robustness to paraphrase, or future model
+stability. Accuracy and clarification are always shown with denominators because
+accuracy alone can be inflated by excessive clarification.
 
 If the Groq key is absent, the provider refuses, the per-IP route limit is
 reached, or the daily model-call ceiling is exhausted, the app degrades to

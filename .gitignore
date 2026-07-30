@@ -56,3 +56,5 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+platform/evals/.claim_compiler_checkpoint.json
+platform/evals/.claim_compiler_checkpoint.json.tmp

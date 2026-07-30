@@ -308,7 +308,7 @@ translation digest and provider token usage. Exact replay begins only at:
 \]
 
 The replaceable provider adapter currently uses Groq model
-`openai/gpt-oss-120b`, prompt version `claim-compiler-v1`,
+`openai/gpt-oss-120b`, prompt version `claim-compiler-v2`,
 `reasoning_effort = low`, and a 512-token completion cap. The stable system
 prefix contains the reviewed 24-variable registry as metadata only. The user's
 sentence is the final message so Groq's automatic exact-prefix cache can reuse
@@ -356,10 +356,16 @@ The versioned ground-truth corpus contains 48 hand-labeled utterances:
 
 Translation accuracy is exact structural equality over the 40 ClaimSpec cases.
 Clarification rate is the number of model clarification responses over all 48
-cases. Both metrics must be reported with denominators. The committed results
-file deliberately reports them as unmeasured until one paid evaluation run
-records every output. CI validates the corpus and denominators; it does not
-pretend that fixture validation is model accuracy.
+cases. Both metrics are reported with denominators. A complete Groq run on July
+30, 2026 bound corpus `2.0.0`, prompt `claim-compiler-v2`, the requested model,
+and the observed model in one result artifact. It recorded 37/40 exact
+ClaimSpecs, 38/40 compile coverage, 10/48 clarifications, and 7/8 exact
+clarification reasons. All 8 intended ambiguous cases received a clarification.
+The artifact retains every expected and actual output, translation digest, and
+token count. This is a small development evaluation and a single
+non-deterministic run, not an unbiased estimate of general model accuracy. CI
+validates the corpus and denominators; it does not substitute fixture validation
+for model evaluation.
 
 Variable discovery does not embed numeric rows. It indexes registry descriptions
 with BM25 and a local TF-IDF/truncated-SVD dense representation, then combines

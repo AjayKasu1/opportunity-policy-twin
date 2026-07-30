@@ -1,6 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "promptVersion": "claim-compiler-v1",
+  "corpusVersion": "2.0.0",
+  "promptVersion": "claim-compiler-v2",
   "providerId": "groq",
   "modelId": "openai/gpt-oss-120b",
   "summary": {
@@ -181,8 +182,8 @@
     },
     {
       "id": "spec-035",
-      "input_text": "In the public estimates, tract 25001000100 exceeds tract 25001000200 on overall household income rank in adulthood for children from low-income families.",
-      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"greater_than","left":{"geo_id":"25001000100","outcome":"kfr","race":"pooled","sex":"pooled","parent_percentile":25},"right":{"geo_id":"25001000200","outcome":"kfr","race":"pooled","sex":"pooled","parent_percentile":25}}}
+      "input_text": "Is tract 25001012200 better than tract 25001011300 for kids from low-income families?",
+      "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"descriptive_comparison","direction":"greater_than","left":{"geo_id":"25001012200","outcome":"kfr","race":"pooled","sex":"pooled","parent_percentile":25},"right":{"geo_id":"25001011300","outcome":"kfr","race":"pooled","sex":"pooled","parent_percentile":25}}}
     },
     {
       "id": "spec-036",

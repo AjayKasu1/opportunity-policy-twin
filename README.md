@@ -87,8 +87,11 @@ statistical, disclosure, evaluation, and deployment boundaries.
   exactness, 22 shared policy cases, and 7 shared claim cases. Twenty-one of the
   policy cases are expected refusals. A separate Claim Compiler corpus contains
   48 hand-labeled utterances, including 40 exact ClaimSpec targets and 8
-  expected clarifications. Model accuracy and clarification rate remain
-  visibly unmeasured until a paid evaluation records all outputs.
+  expected clarifications. One complete Groq run of prompt v2 on corpus v2
+  recorded 37/40 exact ClaimSpecs, compiled 38/40 complete claims, and requested
+  clarification on 10/48 inputs. All 8 intended ambiguous cases were clarified;
+  the expected clarification reason matched 7/8. Every output and denominator
+  is committed in `platform/evals/claim_compiler_results.json`.
 
 ## Reproduce the data
 
