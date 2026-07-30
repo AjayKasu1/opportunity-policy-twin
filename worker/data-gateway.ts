@@ -10,10 +10,7 @@ import {
   type ContractDecision,
   type QuerySpec,
 } from "./query-spec";
-import type {
-  SessionBudget,
-  SessionBudgetDecision,
-} from "./session-budget";
+import type { SessionBudgetDecision } from "./session-budget";
 
 const API_PREFIX = "/api/data-engine";
 const MAX_BODY_BYTES = 16_384;
@@ -23,12 +20,6 @@ const SORT_COLUMNS = {
   value: "e.value",
   cell_count: "e.cell_count",
 } as const;
-
-type GatewayEnv = Env & {
-  DB: D1Database;
-  QUERY_RATE_LIMITER: RateLimit;
-  SESSION_BUDGET: DurableObjectNamespace;
-};
 
 type VariableRow = {
   variable_id: number;
@@ -205,17 +196,15 @@ function d1Execution(...metas: D1Meta[]): D1Execution {
 }
 
 async function consumeSessionBudget(
-  env: GatewayEnv,
+  env: Env,
   sessionId: string,
 ): Promise<SessionBudgetDecision> {
-  const stub = env.SESSION_BUDGET.getByName(
-    sessionId,
-  ) as unknown as SessionBudget;
+  const stub = env.SESSION_BUDGET.getByName(sessionId);
   return stub.consume(DEFAULT_POLICY_CONFIG.maxQueriesPerSession);
 }
 
 async function lookupVariable(
-  env: GatewayEnv,
+  env: Env,
   spec: QuerySpec,
 ): Promise<D1Result<VariableRow>> {
   return env.DB.prepare(
@@ -302,7 +291,7 @@ function hydrateRows(
 
 async function handleQuery(
   request: Request,
-  env: GatewayEnv,
+  env: Env,
   requestId: string,
 ): Promise<Response> {
   const existingSessionId = readSessionId(request);
@@ -345,13 +334,20 @@ async function handleQuery(
     return refusedResponse(contract.decision, requestId, 400);
   }
   const spec = contract.spec;
+  const signature = await querySignature(spec);
   const preflight = validateQueryPolicy(spec);
   if (!preflight.allowed) {
     return refusedResponse(
       preflight,
       requestId,
       200,
-      { querySpec: spec },
+      {
+        querySpec: spec,
+        querySignature: signature,
+        audit: {
+          minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
+        },
+      },
     );
   }
 
@@ -369,7 +365,9 @@ async function handleQuery(
       429,
       {
         querySpec: spec,
+        querySignature: signature,
         audit: {
+          minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
           sessionQueries: session.count,
           sessionQueryLimit: session.limit,
         },
@@ -392,8 +390,10 @@ async function handleQuery(
             "The requested outcome and subgroup combination is not in the reviewed registry.",
         },
         querySpec: spec,
+        querySignature: signature,
         rows: [],
         audit: {
+          minimumCellCount: DEFAULT_POLICY_CONFIG.minCellCount,
           sessionQueries: session.count,
           sessionQueryLimit: session.limit,
         },
@@ -413,7 +413,6 @@ async function handleQuery(
   const hydrated = hydrateRows(estimateResult.results, variable);
   const governed = enforceResultPolicy(hydrated, spec);
   const execution = d1Execution(registryResult.meta, estimateResult.meta);
-  const signature = await querySignature(spec);
 
   console.log(
     JSON.stringify({
@@ -452,7 +451,7 @@ async function handleQuery(
 }
 
 async function handleHealth(
-  env: GatewayEnv,
+  env: Env,
   requestId: string,
 ): Promise<Response> {
   const result = await env.DB.prepare(
@@ -496,10 +495,10 @@ export async function handleDataGateway(
 
   try {
     if (url.pathname === `${API_PREFIX}/health` && request.method === "GET") {
-      return await handleHealth(env as GatewayEnv, requestId);
+      return await handleHealth(env, requestId);
     }
     if (url.pathname === `${API_PREFIX}/query` && request.method === "POST") {
-      return await handleQuery(request, env as GatewayEnv, requestId);
+      return await handleQuery(request, env, requestId);
     }
     return jsonResponse(
       {

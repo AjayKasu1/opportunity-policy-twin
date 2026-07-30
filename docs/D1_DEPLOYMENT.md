@@ -72,6 +72,14 @@ not a simultaneous confidence statement over the entire leaderboard.
 - Explicit `mode: "cached"` for an exact precomputed fallback in the browser.
 - No fallback from a policy refusal, rate limit, or exhausted session budget.
 - Shared 22-case Python and Worker parity fixture.
+- A visible four-stage evidence receipt for contract, policy, execution, and
+  interpretation, plus an explicit endpoint directory.
+- A deterministic query signature for every validated QuerySpec, including
+  refusals that stop before D1. Malformed payloads receive no signature.
 
 These controls are a public-data research demonstration, not authentication,
 restricted-data authorization, or disclosure certification.
+
+The flight recorder is a per-response interface. It is not a durable,
+tamper-evident audit system, and the unkeyed query signature is an identifier
+rather than an authenticity proof.

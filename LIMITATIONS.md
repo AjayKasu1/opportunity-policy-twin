@@ -56,6 +56,14 @@ The full local subsystem:
 The local engine remains the reproducible research implementation. The Worker
 gateway is a separately tested edge implementation over the safe export.
 
+The evidence flight recorder makes the request path and Cloudflare D1 metadata
+visible for each browser response. Its query signature is an unkeyed,
+deterministic identifier for the accepted QuerySpec and threshold. The recorder
+is not an immutable or independently verified audit trail, and it does not
+authenticate the requester, code version, or returned result. Cached examples
+and client-side validation stops remain visibly distinct from live gateway
+responses.
+
 ## 4. Statistical adjustment is a sensitivity analysis
 
 The Massachusetts targeting module uses a normal-normal empirical-Bayes model
@@ -161,6 +169,7 @@ session, so neither mechanism is identity-based authorization.
 The public demonstration does not include user authentication, role-based
 authorization, a cross-session disclosure ledger, a formal threat model,
 service-level objectives, on-call procedures, or a restricted-data audit trail.
+The visible flight recorder does not fill those operational gaps.
 
 Those omissions are why the project is described as a production-quality
 research prototype rather than a production policy platform.

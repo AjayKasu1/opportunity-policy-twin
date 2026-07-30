@@ -2568,6 +2568,11 @@ footer {
   color: var(--coral);
 }
 
+.engine-mode-local {
+  border-color: var(--acid);
+  color: var(--acid);
+}
+
 .engine-fallback-reason {
   border-left: 2px solid var(--coral);
   color: rgba(255, 255, 255, 0.62);
@@ -2632,6 +2637,325 @@ footer {
 .engine-receipt strong {
   color: var(--paper);
   font-size: 9px;
+}
+
+.flight-recorder {
+  background:
+    linear-gradient(90deg, rgba(39, 183, 174, 0.06), transparent 28%),
+    rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  margin-top: 28px;
+  overflow: hidden;
+  position: relative;
+}
+
+.flight-recorder::before {
+  background: var(--teal);
+  content: "";
+  height: 2px;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  transform: scaleX(0.25);
+  transform-origin: left;
+  transition: transform 450ms ease;
+}
+
+.flight-recorder-allowed::before {
+  transform: scaleX(1);
+}
+
+.flight-recorder-refused::before,
+.flight-recorder-error::before {
+  background: var(--coral);
+  transform: scaleX(1);
+}
+
+.flight-recorder-cached::before {
+  background: var(--acid);
+  transform: scaleX(1);
+}
+
+.flight-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 30px;
+  justify-content: space-between;
+  padding: clamp(25px, 3vw, 42px);
+}
+
+.flight-heading > div:first-child > span,
+.flight-track article > span,
+.flight-telemetry span,
+.flight-identifiers span,
+.flight-endpoints summary span {
+  color: rgba(255, 255, 255, 0.48);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.flight-heading h3 {
+  font-family: Georgia, serif;
+  font-size: clamp(24px, 2.6vw, 39px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  margin: 12px 0 0;
+  max-width: 700px;
+}
+
+.flight-mode {
+  align-items: center;
+  border: 1px solid currentColor;
+  color: rgba(255, 255, 255, 0.55);
+  display: grid;
+  flex: 0 0 auto;
+  gap: 2px 9px;
+  grid-template-columns: auto auto;
+  min-width: 150px;
+  padding: 12px 14px;
+}
+
+.flight-mode i {
+  background: currentColor;
+  border-radius: 50%;
+  grid-row: 1 / span 2;
+  height: 7px;
+  width: 7px;
+}
+
+.flight-mode strong,
+.flight-mode small {
+  font-family: var(--font-geist-mono), monospace;
+  text-transform: uppercase;
+}
+
+.flight-mode strong {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.flight-mode small {
+  font-size: 7px;
+  opacity: 0.68;
+}
+
+.flight-mode-live {
+  color: var(--teal);
+}
+
+.flight-mode-cached {
+  color: var(--acid);
+}
+
+.flight-mode-local {
+  color: var(--coral);
+}
+
+.flight-track {
+  border-top: 1px solid rgba(255, 255, 255, 0.23);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: relative;
+}
+
+.flight-track::before {
+  background: rgba(255, 255, 255, 0.17);
+  content: "";
+  height: 1px;
+  left: 8%;
+  position: absolute;
+  right: 8%;
+  top: 48px;
+}
+
+.flight-track article {
+  min-height: 180px;
+  padding: 30px 25px 25px;
+  position: relative;
+}
+
+.flight-track article + article {
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.flight-track article::before {
+  background: var(--ink);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  content: "";
+  display: block;
+  height: 11px;
+  margin-bottom: 27px;
+  position: relative;
+  width: 11px;
+  z-index: 1;
+}
+
+.flight-track article.is-complete::before {
+  background: var(--teal);
+  border-color: var(--teal);
+  box-shadow: 0 0 0 6px rgba(39, 183, 174, 0.11);
+}
+
+.flight-track article.is-stopped::before {
+  background: var(--coral);
+  border-color: var(--coral);
+  box-shadow: 0 0 0 6px rgba(255, 89, 73, 0.11);
+}
+
+.flight-track article.is-skipped::before {
+  border-color: var(--coral);
+}
+
+.flight-track article > strong {
+  display: block;
+  font-size: 12px;
+  line-height: 1.25;
+  margin-top: 11px;
+  overflow-wrap: anywhere;
+}
+
+.flight-track article.is-complete > strong {
+  color: var(--teal);
+}
+
+.flight-track article.is-stopped > strong {
+  color: var(--coral);
+}
+
+.flight-track article p {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  line-height: 1.55;
+  margin: 12px 0 0;
+}
+
+.flight-telemetry {
+  border-top: 1px solid rgba(255, 255, 255, 0.23);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.flight-telemetry > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+}
+
+.flight-telemetry > div + div {
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.flight-telemetry strong {
+  color: var(--paper);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.flight-identifiers {
+  border-top: 1px solid rgba(255, 255, 255, 0.23);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.flight-identifiers > div {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 19px 21px;
+}
+
+.flight-identifiers > div + div {
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.flight-identifiers code {
+  color: var(--acid);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.flight-identifiers small {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.flight-endpoints {
+  border-top: 1px solid rgba(255, 255, 255, 0.23);
+}
+
+.flight-endpoints summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  min-height: 50px;
+  padding: 0 21px;
+}
+
+.flight-endpoints summary::-webkit-details-marker {
+  display: none;
+}
+
+.flight-endpoints summary::after {
+  color: var(--acid);
+  content: "+";
+  font-family: var(--font-geist-mono), monospace;
+  margin-left: 20px;
+}
+
+.flight-endpoints[open] summary::after {
+  content: "−";
+}
+
+.flight-endpoints summary small {
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 8px;
+  margin-left: auto;
+}
+
+.flight-endpoint-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 55px minmax(210px, 0.8fr) 1fr;
+  padding: 16px 21px;
+}
+
+.flight-endpoint-row strong,
+.flight-endpoint-row code,
+.flight-endpoint-row a {
+  color: var(--teal);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+}
+
+.flight-endpoint-row a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.flight-endpoint-row span,
+.flight-endpoints > p {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.flight-endpoints > p {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  margin: 0;
+  padding: 16px 21px;
 }
 
 .query-contract {
@@ -2825,6 +3149,34 @@ footer {
     grid-template-columns: 1fr;
   }
 
+  .flight-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flight-track::before {
+    display: none;
+  }
+
+  .flight-track article:nth-child(3) {
+    border-left: 0;
+  }
+
+  .flight-track article:nth-child(n + 3) {
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .flight-telemetry {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .flight-telemetry > div:nth-child(4) {
+    border-left: 0;
+  }
+
+  .flight-telemetry > div:nth-child(n + 4) {
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
   .topbar nav {
     gap: 22px;
   }
@@ -3012,6 +3364,23 @@ footer {
     grid-template-columns: 1fr 1fr;
   }
 
+  .flight-identifiers {
+    grid-template-columns: 1fr;
+  }
+
+  .flight-identifiers > div + div {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .flight-endpoint-row {
+    grid-template-columns: 55px 1fr;
+  }
+
+  .flight-endpoint-row span {
+    grid-column: 2;
+  }
+
   .engine-proof > div:nth-child(3) {
     border-left: 0;
   }
@@ -3191,6 +3560,44 @@ footer {
   .engine-proof,
   .engine-guardrails {
     grid-template-columns: 1fr;
+  }
+
+  .flight-heading {
+    flex-direction: column;
+  }
+
+  .flight-mode {
+    width: 100%;
+  }
+
+  .flight-track,
+  .flight-telemetry {
+    grid-template-columns: 1fr;
+  }
+
+  .flight-track article + article,
+  .flight-track article:nth-child(3),
+  .flight-telemetry > div + div,
+  .flight-telemetry > div:nth-child(4) {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .flight-track article {
+    min-height: 0;
+  }
+
+  .flight-endpoints summary small {
+    display: none;
+  }
+
+  .flight-endpoint-row {
+    gap: 8px;
+    grid-template-columns: 1fr;
+  }
+
+  .flight-endpoint-row span {
+    grid-column: 1;
   }
 
   .engine-proof > div + div,

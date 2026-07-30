@@ -62,6 +62,11 @@ statistical, disclosure, evaluation, and deployment boundaries.
   uncertainty and provenance, causal-overreach refusals, a strongly consistent
   per-session query budget, and difference-based uncertainty tests before
   ranking.
+- An evidence flight recorder renders the governed path for every attempted
+  query: typed contract, policy decision, D1 execution or preflight stop, and
+  permitted interpretation. It also exposes rows read, D1 duration, database
+  size, edge location, request ID, query signature, and source hash without
+  presenting the receipt as a durable audit log.
 - Hybrid variable discovery fuses BM25 with a local dense latent-semantic index;
   generated vectors are rebuildable Parquet rather than a hosted vector
   database.
@@ -151,6 +156,13 @@ adjacent estimates were not statistically distinguishable under the stated
 independence assumption. A causal-purpose request was refused before D1 with
 zero rows read. These are D1 execution measurements, not end-to-end latency
 guarantees. See [docs/D1_DEPLOYMENT.md](docs/D1_DEPLOYMENT.md) for the receipt.
+
+The live interface turns the gateway response into a visible evidence flight
+recorder. The endpoint directory identifies `GET /api/data-engine/health` and
+`POST /api/data-engine/query`; it does not imply that the API root is a health
+route. A SHA-256 query signature identifies the canonical validated QuerySpec
+and disclosure threshold. It is not a keyed signature, proof of authorship, or
+cryptographic attestation.
 
 The **Tests & Build** workflow runs fixture-based platform smoke tests, analysis
 tests, application and Worker type checks, 31 Worker-runtime tests, lint, and

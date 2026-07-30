@@ -66,7 +66,7 @@ type ExecutionReceipt = {
 };
 
 type GatewayResult = {
-  mode: "live" | "cached";
+  mode: "live" | "cached" | "local";
   status: "ok" | "refused" | "error";
   decision?: {
     allowed: boolean;
@@ -168,6 +168,273 @@ function isExactCachedExample(spec: QuerySpec) {
   );
 }
 
+function compactIdentifier(value: string | undefined, visible = 18) {
+  if (!value) return "Not issued";
+  if (value.length <= visible) return value;
+  return `${value.slice(0, visible)}…`;
+}
+
+function EvidenceFlightRecorder({
+  catalog,
+  result,
+  selectedVariable,
+}: {
+  catalog: ResearchCatalog | null;
+  result: GatewayResult | null;
+  selectedVariable: CatalogVariable | undefined;
+}) {
+  const execution = result?.execution;
+  const source = result?.rows[0];
+  const minimumCellCount =
+    result?.audit?.minimumCellCount ?? catalog?.policy.minimumCellCount;
+  const sessionLimit =
+    result?.audit?.sessionQueryLimit ??
+    catalog?.policy.maximumQueriesPerSession;
+  const decisionCode = result?.decision?.code;
+  const isRefused = result?.status === "refused";
+  const isError = result?.status === "error";
+  const isCached = result?.mode === "cached";
+  const isLocal = result?.mode === "local";
+  const touchedD1 = (execution?.queries ?? 0) > 0;
+  const stageClass = isError
+    ? "error"
+    : isRefused
+      ? "refused"
+      : isCached
+        ? "cached"
+        : result
+          ? "allowed"
+          : "idle";
+  const executionLabel = !result
+    ? "Awaiting request"
+    : isCached
+      ? "D1 not contacted"
+      : isLocal
+        ? "Stopped in browser"
+        : touchedD1
+          ? "D1 executed"
+          : "Stopped before D1";
+  const interpretation = !result
+    ? "No analytical claim yet"
+    : isError
+      ? "No result substituted"
+      : isRefused
+        ? "Result withheld"
+        : isCached
+          ? "Audited example only"
+          : "Descriptive evidence only";
+  const modeLabel = !result
+    ? "READY"
+    : result.mode === "live"
+      ? "LIVE"
+      : result.mode === "cached"
+        ? "CACHED"
+        : "LOCAL";
+  const sourceHash = source?.source_sha256 ?? catalog?.warehouse.sourceSha256;
+
+  return (
+    <section
+      className={`flight-recorder flight-recorder-${stageClass}`}
+      aria-live="polite"
+      aria-label="Evidence flight recorder"
+    >
+      <div className="flight-heading">
+        <div>
+          <span>Evidence flight recorder</span>
+          <h3>See how the answer was allowed, refused, or never executed.</h3>
+        </div>
+        <div className={`flight-mode flight-mode-${result?.mode ?? "idle"}`}>
+          <i aria-hidden="true" />
+          <strong>{modeLabel}</strong>
+          <small>
+            {result?.requestId ? "gateway response" : "no live response"}
+          </small>
+        </div>
+      </div>
+
+      <div className="flight-track">
+        <article className={result ? "is-complete" : "is-pending"}>
+          <span>01 · Contract</span>
+          <strong>
+            {selectedVariable?.variable_name ?? "Registry loading"}
+          </strong>
+          <p>
+            {result
+              ? "A typed QuerySpec entered the governed path. Raw SQL was never accepted."
+              : "Structured controls will produce a reviewed QuerySpec, never SQL."}
+          </p>
+        </article>
+        <article
+          className={
+            !result
+              ? "is-pending"
+              : isRefused || isError
+                ? "is-stopped"
+                : "is-complete"
+          }
+        >
+          <span>02 · Policy</span>
+          <strong>
+            {!result
+              ? "Awaiting preflight"
+              : decisionCode ?? "Contract accepted"}
+          </strong>
+          <p>
+            {isRefused
+              ? result?.decision?.message
+              : isError
+                ? "The request did not produce an analytical result."
+                : result
+                  ? `Minimum cell count ${minimumCellCount ?? "N/A"} and claim boundaries checked.`
+                  : "Disclosure, causal, row, geography, and session rules run before analytical SQL."}
+          </p>
+        </article>
+        <article
+          className={
+            !result
+              ? "is-pending"
+              : touchedD1
+                ? "is-complete"
+                : "is-skipped"
+          }
+        >
+          <span>03 · Execution</span>
+          <strong>{executionLabel}</strong>
+          <p>
+            {touchedD1
+              ? `${execution?.queries} parameterized queries read ${integer.format(execution?.rowsRead ?? 0)} rows in ${oneDecimal.format(execution?.durationMs ?? 0)} ms.`
+              : isCached
+                ? "The visible rows came from an exact precomputed example, not the edge database."
+                : result
+                  ? "No analytical database rows were read."
+                  : "Cloudflare D1 measurements will appear after a live request."}
+          </p>
+        </article>
+        <article
+          className={
+            !result
+              ? "is-pending"
+              : isRefused || isError
+                ? "is-stopped"
+                : "is-complete"
+          }
+        >
+          <span>04 · Interpretation</span>
+          <strong>{interpretation}</strong>
+          <p>
+            {!result
+              ? "The system will state the permitted claim boundary with the result."
+              : isRefused
+                ? "A refusal is the output. It is not replaced with a convenient estimate."
+                : isError
+                  ? "An unavailable service does not silently become a live-looking answer."
+                  : isCached
+                    ? "Use the example to inspect the contract, not as evidence of a live execution."
+                    : "Returned estimates remain descriptive public aggregates, not treatment effects."}
+          </p>
+        </article>
+      </div>
+
+      <div className="flight-telemetry" aria-label="Query telemetry">
+        <div>
+          <span>D1 queries</span>
+          <strong>{execution ? integer.format(execution.queries) : "N/A"}</strong>
+        </div>
+        <div>
+          <span>Rows read</span>
+          <strong>
+            {execution ? integer.format(execution.rowsRead) : "N/A"}
+          </strong>
+        </div>
+        <div>
+          <span>D1 duration</span>
+          <strong>
+            {execution
+              ? `${oneDecimal.format(execution.durationMs)} ms`
+              : "N/A"}
+          </strong>
+        </div>
+        <div>
+          <span>Database</span>
+          <strong>
+            {execution ? formatBytes(execution.databaseSizeBytes) : "N/A"}
+          </strong>
+        </div>
+        <div>
+          <span>Session</span>
+          <strong>
+            {result?.audit?.sessionQueries !== undefined
+              ? `${result.audit.sessionQueries}/${sessionLimit}`
+              : "N/A"}
+          </strong>
+        </div>
+        <div>
+          <span>Edge location</span>
+          <strong>
+            {execution?.servedByColo ??
+              execution?.servedByRegion ??
+              "N/A"}
+          </strong>
+        </div>
+      </div>
+
+      <div className="flight-identifiers">
+        <div>
+          <span>Query signature</span>
+          <code title={result?.querySignature}>
+            {compactIdentifier(result?.querySignature, 24)}
+          </code>
+          <small>deterministic identifier, not authentication</small>
+        </div>
+        <div>
+          <span>Request ID</span>
+          <code title={result?.requestId}>
+            {compactIdentifier(result?.requestId, 24)}
+          </code>
+          <small>unique only when the live gateway responds</small>
+        </div>
+        <div>
+          <span>Source SHA-256</span>
+          <code title={sourceHash}>
+            {compactIdentifier(sourceHash, 24)}
+          </code>
+          <small>
+            {source ? `${source.source_table} · ${source.vintage}` : "catalog manifest"}
+          </small>
+        </div>
+      </div>
+
+      <details className="flight-endpoints">
+        <summary>
+          <span>Endpoint directory</span>
+          <small>public, read-only research gateway</small>
+        </summary>
+        <div className="flight-endpoint-row">
+          <strong>GET</strong>
+          <a
+            href="/api/data-engine/health"
+            target="_blank"
+            rel="noreferrer"
+          >
+            /api/data-engine/health
+          </a>
+          <span>Safe row count, variable count, and source hash</span>
+        </div>
+        <div className="flight-endpoint-row">
+          <strong>POST</strong>
+          <code>/api/data-engine/query</code>
+          <span>Typed QuerySpec through policy, registry, and D1</span>
+        </div>
+        <p>
+          This is a per-response research receipt. It is not a durable audit
+          trail, cryptographic attestation, identity system, or disclosure
+          authorization.
+        </p>
+      </details>
+    </section>
+  );
+}
+
 export function DataEngineLab() {
   const [catalog, setCatalog] = useState<ResearchCatalog | null>(null);
   const [outcome, setOutcome] = useState<"kfr" | "jail">("jail");
@@ -246,7 +513,7 @@ export function DataEngineLab() {
   function cachedFallback(spec: QuerySpec, reason: string) {
     if (!catalog || !selectedVariable || !isExactCachedExample(spec)) {
       setResult({
-        mode: "live",
+        mode: "local",
         status: "error",
         querySpec: spec,
         rows: [],
@@ -258,7 +525,7 @@ export function DataEngineLab() {
     const example = catalog.queryExamples[resolveKey(selectedVariable)];
     if (!example) {
       setResult({
-        mode: "live",
+        mode: "local",
         status: "error",
         querySpec: spec,
         rows: [],
@@ -283,7 +550,7 @@ export function DataEngineLab() {
     if (!querySpec || running) return;
     if (querySpec.state_fips && !/^\d{2}$/.test(querySpec.state_fips)) {
       setResult({
-        mode: "live",
+        mode: "local",
         status: "refused",
         decision: {
           allowed: false,
@@ -341,9 +608,16 @@ export function DataEngineLab() {
       </div>
 
       {!catalog ? (
-        <div className="engine-loading" role="status">
-          Loading the checksummed research catalog…
-        </div>
+        <>
+          <div className="engine-loading" role="status">
+            Loading the checksummed research catalog…
+          </div>
+          <EvidenceFlightRecorder
+            catalog={null}
+            result={result}
+            selectedVariable={selectedVariable}
+          />
+        </>
       ) : (
         <>
           <div className="engine-proof" aria-label="Data engine measurements">
@@ -546,12 +820,16 @@ export function DataEngineLab() {
                     <strong>
                       {result.mode === "live"
                         ? "LIVE D1 QUERY"
-                        : "PRECOMPUTED FALLBACK"}
+                        : result.mode === "cached"
+                          ? "PRECOMPUTED FALLBACK"
+                          : "LOCAL CONTRACT CHECK"}
                     </strong>
                     <span>
                       {result.mode === "live"
                         ? "Cloudflare D1 plus deterministic policy"
-                        : "Cached public-data example, never presented as live"}
+                        : result.mode === "cached"
+                          ? "Cached public-data example, never presented as live"
+                          : "The request stopped in the browser before the gateway"}
                     </span>
                   </div>
 
@@ -623,35 +901,6 @@ export function DataEngineLab() {
                     </>
                   )}
 
-                  {result.execution && (
-                    <div className="engine-receipt">
-                      <span>
-                        rows read{" "}
-                        <strong>{integer.format(result.execution.rowsRead)}</strong>
-                      </span>
-                      <span>
-                        D1 duration{" "}
-                        <strong>
-                          {oneDecimal.format(result.execution.durationMs)} ms
-                        </strong>
-                      </span>
-                      <span>
-                        database{" "}
-                        <strong>
-                          {formatBytes(result.execution.databaseSizeBytes)}
-                        </strong>
-                      </span>
-                      <span>
-                        session{" "}
-                        <strong>
-                          {result.audit?.sessionQueries ?? 0}/
-                          {result.audit?.sessionQueryLimit ??
-                            catalog.policy.maximumQueriesPerSession}
-                        </strong>
-                      </span>
-                    </div>
-                  )}
-
                   {selectedVariable?.outcome === "jail" &&
                     result.status === "ok" && (
                       <p className="engine-linear-note">
@@ -664,6 +913,12 @@ export function DataEngineLab() {
               )}
             </div>
           </div>
+
+          <EvidenceFlightRecorder
+            catalog={catalog}
+            result={result}
+            selectedVariable={selectedVariable}
+          />
 
           <div className="engine-guardrails">
             <div className="guardrail-intro">

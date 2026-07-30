@@ -44,6 +44,10 @@ test("renders the complete policy product with production metadata", async () =>
   assert.match(html, /Connection frontier · January 2026/);
   assert.match(html, /Structure the question\. Query the evidence\./);
   assert.match(html, /Loading the checksummed research catalog/);
+  assert.match(html, /Evidence flight recorder/);
+  assert.match(html, /\/api\/data-engine\/health/);
+  assert.match(html, /\/api\/data-engine\/query/);
+  assert.match(html, /not a durable audit trail/i);
   assert.match(html, /Make privacy/);
   assert.match(html, /\/og\.png/);
   assert.doesNotMatch(html, /codex-preview|SkeletonPreview|react-loading-skeleton/);
