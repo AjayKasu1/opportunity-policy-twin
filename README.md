@@ -1,5 +1,8 @@
 # Opportunity Policy Twin
 
+[![Tests & Build](https://github.com/AjayKasu1/opportunity-policy-twin/actions/workflows/tests-build.yml/badge.svg?branch=main)](https://github.com/AjayKasu1/opportunity-policy-twin/actions/workflows/tests-build.yml)
+[![National Rebuild](https://github.com/AjayKasu1/opportunity-policy-twin/actions/workflows/national-rebuild.yml/badge.svg)](https://github.com/AjayKasu1/opportunity-policy-twin/actions/workflows/national-rebuild.yml)
+
 **Evidence before allocation.**
 
 Built by Ajay Kasu as an independent data science and research engineering
@@ -28,6 +31,9 @@ national analytical subsystem that converts wide public research tables into
 validated value/standard-error/count records and exposes a model-agnostic,
 default-deny query contract. The browser’s “Ask the Data” lab is a compact,
 auditable surface over that engine, not a chatbot over serialized numeric rows.
+
+Read [LIMITATIONS.md](LIMITATIONS.md) for the project's data, causal,
+statistical, disclosure, evaluation, and deployment boundaries.
 
 ## What makes this a data-science project
 
@@ -125,6 +131,12 @@ registry, and runs the platform tests. Only the contracts, manifests,
 evaluation results, and browser catalog are committed. See
 [platform/README.md](platform/README.md) and [docs/DATA.md](docs/DATA.md).
 
+The **Tests & Build** workflow runs fixture-based platform smoke tests, analysis
+tests, lint, and the production web build on pushes and pull requests. The
+separately labeled **National Rebuild** workflow runs `make all` from the
+checksummed registry each week and on demand. Only the second badge represents
+the full national rebuild.
+
 ## Evidence and assumptions
 
 - The Atlas outcomes are descriptive public estimates for children born
@@ -155,7 +167,8 @@ evaluation results, and browser catalog are committed. See
   policy and governance process.
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the full estimand and data-governance
-contract.
+contract, and [LIMITATIONS.md](LIMITATIONS.md) for the concise interpretation
+and deployment boundaries.
 
 ## Development workflow
 
