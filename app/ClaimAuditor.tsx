@@ -189,6 +189,20 @@ function variableLabel(variable: ClaimCatalogVariable) {
   return `${variable.outcome_label} · ${variable.race} · ${variable.sex} · p${variable.parent_percentile}`;
 }
 
+function mismatchedVariableDimensions(
+  left: ClaimCatalogVariable,
+  right: ClaimCatalogVariable,
+) {
+  const dimensions: string[] = [];
+  if (left.outcome !== right.outcome) dimensions.push("outcome");
+  if (left.race !== right.race) dimensions.push("race");
+  if (left.sex !== right.sex) dimensions.push("sex");
+  if (left.parent_percentile !== right.parent_percentile) {
+    dimensions.push("parent percentile");
+  }
+  return dimensions;
+}
+
 function dispositionClass(result: ClaimResult | null) {
   if (!result) return "idle";
   if (result.status === "error") return "error";
@@ -255,6 +269,11 @@ export function ClaimAuditor({
     variables.find((item) => item.key === leftVariableKey) ?? variables[0];
   const rightVariable =
     variables.find((item) => item.key === rightVariableKey) ?? variables[0];
+  const mismatchedDimensions =
+    leftVariable && rightVariable
+      ? mismatchedVariableDimensions(leftVariable, rightVariable)
+      : [];
+  const definitionsMatch = mismatchedDimensions.length === 0;
 
   const claimSpec =
     leftVariable && rightVariable
@@ -333,6 +352,12 @@ export function ClaimAuditor({
     setRightGeoId(draft.right.geo_id);
     setResult(null);
     setCompilerApplied(true);
+  }
+
+  function setSharedDefinition(variableKey: string) {
+    setLeftVariableKey(variableKey);
+    setRightVariableKey(variableKey);
+    setResult(null);
   }
 
   async function runAudit(event: FormEvent<HTMLFormElement>) {
@@ -652,7 +677,65 @@ export function ClaimAuditor({
             </select>
           </label>
 
-          <div className="claim-target">
+          <div
+            className={`claim-comparison-contract ${
+              definitionsMatch ? "is-ready" : "is-mismatched"
+            }`}
+            id="claim-comparison-rule"
+            role="status"
+          >
+            <div>
+              <span>Comparison rule</span>
+              <strong>
+                {definitionsMatch
+                  ? "One definition, two tracts"
+                  : `Mismatched: ${mismatchedDimensions.join(", ")}`}
+              </strong>
+              <p>
+                Choose one outcome and population for both tracts. This
+                Auditor compares places within one defined population; it
+                does not compare demographic groups or different outcomes.
+              </p>
+            </div>
+            {definitionsMatch ? (
+              <small>Ready for a tract-to-tract comparison</small>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSharedDefinition(leftVariableKey)}
+              >
+                Match Tract B to A
+              </button>
+            )}
+          </div>
+
+          <label className="claim-shared-definition">
+            Shared outcome and population
+            <select
+              aria-describedby="claim-comparison-rule"
+              value={definitionsMatch ? leftVariableKey : ""}
+              onChange={(event) =>
+                setSharedDefinition(event.target.value)
+              }
+            >
+              {!definitionsMatch && (
+                <option value="" disabled>
+                  Choose one definition for both tracts
+                </option>
+              )}
+              {orderedVariables.map((variable) => (
+                <option value={variable.key} key={variable.key}>
+                  {variableLabel(variable)}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div
+            className={`claim-target ${
+              definitionsMatch ? "" : "claim-target-mismatched"
+            }`}
+          >
             <span>Tract A</span>
             <label>
               Census tract GEOID
@@ -666,25 +749,17 @@ export function ClaimAuditor({
                 }}
               />
             </label>
-            <label>
-              Population and outcome
-              <select
-                value={leftVariableKey}
-                onChange={(event) => {
-                  setLeftVariableKey(event.target.value);
-                  setResult(null);
-                }}
-              >
-                {orderedVariables.map((variable) => (
-                  <option value={variable.key} key={variable.key}>
-                    {variableLabel(variable)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="claim-target-definition">
+              <span>Applied definition</span>
+              <strong>{variableLabel(leftVariable)}</strong>
+            </div>
           </div>
 
-          <div className="claim-target">
+          <div
+            className={`claim-target ${
+              definitionsMatch ? "" : "claim-target-mismatched"
+            }`}
+          >
             <span>Tract B</span>
             <label>
               Census tract GEOID
@@ -698,22 +773,10 @@ export function ClaimAuditor({
                 }}
               />
             </label>
-            <label>
-              Population and outcome
-              <select
-                value={rightVariableKey}
-                onChange={(event) => {
-                  setRightVariableKey(event.target.value);
-                  setResult(null);
-                }}
-              >
-                {orderedVariables.map((variable) => (
-                  <option value={variable.key} key={variable.key}>
-                    {variableLabel(variable)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="claim-target-definition">
+              <span>Applied definition</span>
+              <strong>{variableLabel(rightVariable)}</strong>
+            </div>
           </div>
 
           <div className="claim-statement">

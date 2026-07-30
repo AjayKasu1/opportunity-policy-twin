@@ -3489,6 +3489,8 @@ footer {
 }
 
 .claim-controls .engine-label,
+.claim-comparison-contract,
+.claim-shared-definition,
 .claim-target,
 .claim-statement,
 .claim-controls button,
@@ -3540,6 +3542,83 @@ footer {
   color: var(--paper);
 }
 
+.claim-comparison-contract {
+  align-items: center;
+  background: rgba(76, 196, 188, 0.07);
+  border: 1px solid rgba(76, 196, 188, 0.55);
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  padding: 16px 18px;
+}
+
+.claim-comparison-contract > div {
+  min-width: 0;
+}
+
+.claim-comparison-contract span,
+.claim-target-definition span {
+  color: rgba(255, 255, 255, 0.48);
+  display: block;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 8px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.claim-comparison-contract strong {
+  color: var(--paper);
+  display: block;
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.claim-comparison-contract p {
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 9px;
+  line-height: 1.5;
+  margin: 7px 0 0;
+  max-width: 540px;
+}
+
+.claim-comparison-contract small {
+  color: var(--teal);
+  flex: 0 0 auto;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.claim-comparison-contract.is-mismatched {
+  background: rgba(255, 99, 77, 0.08);
+  border-color: rgba(255, 99, 77, 0.72);
+}
+
+.claim-comparison-contract.is-mismatched strong {
+  color: var(--coral);
+}
+
+.claim-controls .claim-comparison-contract button {
+  background: transparent;
+  border: 1px solid var(--coral);
+  color: var(--coral);
+  flex: 0 0 auto;
+  font-size: 8px;
+  min-height: 38px;
+  padding: 0 13px;
+}
+
+.claim-controls .claim-comparison-contract button:not(:disabled):hover {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: var(--ink);
+}
+
+.claim-shared-definition {
+  border-left: 3px solid var(--teal);
+  padding-left: 14px;
+}
+
 .claim-target {
   border: 1px solid rgba(255, 255, 255, 0.22);
   display: grid;
@@ -3551,6 +3630,27 @@ footer {
 .claim-target > span {
   color: var(--teal);
   grid-column: 1 / -1;
+}
+
+.claim-target-mismatched {
+  border-color: rgba(255, 99, 77, 0.54);
+}
+
+.claim-target-definition {
+  align-self: stretch;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  min-width: 0;
+  padding: 10px 12px;
+}
+
+.claim-target-definition strong {
+  color: var(--paper);
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+  margin-top: 7px;
 }
 
 .claim-statement {
@@ -4167,6 +4267,19 @@ footer {
   .claim-evidence,
   .claim-receipt {
     grid-template-columns: 1fr;
+  }
+
+  .claim-comparison-contract {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .claim-comparison-contract small {
+    line-height: 1.45;
+  }
+
+  .claim-controls .claim-comparison-contract button {
+    width: 100%;
   }
 
   .claim-compiler-copy,
