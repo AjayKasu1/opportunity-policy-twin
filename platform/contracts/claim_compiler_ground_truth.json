@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "corpusVersion": "2.0.0",
-  "promptVersion": "claim-compiler-v2",
+  "corpusVersion": "3.0.0",
+  "promptVersion": "claim-compiler-v3",
   "providerId": "groq",
   "modelId": "openai/gpt-oss-120b",
   "summary": {
@@ -202,7 +202,7 @@
     },
     {
       "id": "spec-039",
-      "input_text": "Changing the neighborhood conditions in tract 25025020303 to match tract 25021403300 would cause higher adult income rank for White children of both sexes who grew up poor.",
+      "input_text": "For White children of both sexes who grew up poor, replacing tract 25025020303 conditions with tract 25021403300 conditions would cause the higher adult income rank associated with tract 25021403300 rather than the lower rank associated with tract 25025020303.",
       "expected": {"kind":"claim_spec","claimSpec":{"claim_type":"causal_effect","direction":"greater_than","left":{"geo_id":"25021403300","outcome":"kfr","race":"white","sex":"pooled","parent_percentile":25},"right":{"geo_id":"25025020303","outcome":"kfr","race":"white","sex":"pooled","parent_percentile":25}}}
     },
     {
@@ -217,7 +217,7 @@
     },
     {
       "id": "clarify-002",
-      "input_text": "Compare tract 25021403300 with tract 25025020303 for Black boys who grew up poor.",
+      "input_text": "Tract 25021403300 has a higher published estimate than tract 25025020303 for Black boys who grew up poor.",
       "expected": {"kind":"clarification","reasonCode":"missing_outcome"}
     },
     {

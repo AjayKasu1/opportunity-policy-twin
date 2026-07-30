@@ -9,7 +9,7 @@ import { validateClaimSpecSchema } from "./claim-schema";
 
 export const CLAIM_COMPILER_PROVIDER_ID = "groq";
 export const CLAIM_COMPILER_MODEL = "openai/gpt-oss-120b";
-export const CLAIM_COMPILER_PROMPT_VERSION = "claim-compiler-v2";
+export const CLAIM_COMPILER_PROMPT_VERSION = "claim-compiler-v3";
 export const CLAIM_COMPILER_MAX_INPUT_CHARS = 500;
 export const CLAIM_COMPILER_MAX_OUTPUT_TOKENS = 512;
 export const CLAIM_COMPILER_DAILY_CALL_LIMIT = 25;
@@ -115,15 +115,20 @@ ClaimSpec semantics:
 - parent_percentile defaults to 25 for this reviewed registry.
 - race and sex default to pooled only when the wording clearly refers to the
   overall population. Return null for those defaulted fields.
-- all children, children of both sexes, or the pooled population means pooled
-  sex. All races or the overall population means pooled race.
+- Every registry estimate follows children into an adult outcome. Children or
+  kids is cohort language, not an additional population dimension. All
+  children, children of both sexes, or the pooled population means pooled sex.
+  All children without a named race, all races, or the overall population means
+  pooled race.
 - low-income families, low-income children, and kids from low-income families
   map to parent_percentile 25, just like grew up poor.
 - claim_type defaults to descriptive_comparison and direction defaults to
   greater_than only when those defaults exactly match the sentence.
-- When no outcome is named, "better outcomes," "does better," or "better for
-  kids" means a numerically higher kfr estimate. This default never applies
-  when incarceration or jail is named because lower may be normatively better.
+- When no outcome is named, any claim that one tract is "better than" another
+  for children, has "better outcomes," or where children "do better" means a
+  numerically higher kfr estimate. For low-income children, use p25. This
+  default never applies when incarceration or jail is named because lower may
+  be normatively better.
 - Never convert a city, neighborhood, ZIP code, county, or abbreviated number
   into a tract GEOID.
 - A claim can be compiled even if it is causal. The deterministic auditor owns
