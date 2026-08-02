@@ -17174,7 +17174,7 @@
       "25027761100"
     ]
   ],
-  "graphDigest": "3a8af8a5fd457924c65b2ef8b62a9a86c3ccfc4cfbc16db86a5947e370545cf0",
+  "graphDigest": "504d6862ccd761df904ab609f97286cac9f9b81019c9b10459352aef249a421a",
   "method": {
     "boundarySource": "massachusetts_2010_tract_boundaries",
     "componentConstraint": "sum-to-zero imposed separately within every component containing at least two tracts",
@@ -28778,10 +28778,10 @@
       "longitude": -71.5888888
     }
   ],
-  "preregistrationDigest": "059ead949cd49bc3d17275f6456eb3eaee2223cc5bb661b16ea346c4db160ff1",
+  "preregistrationDigest": "484877bc3f33760350242faf4356d04675ce335f64662cc57c41e4ccaea90d03",
   "schemaVersion": "1.0.0",
   "singletonCount": 0,
-  "status": "FROZEN_BEFORE_FIRST_FIT",
+  "status": "FROZEN_WITH_REPLAY_TOLERANCE_AMENDMENT_BEFORE_DEPLOYMENT",
   "tractArtifact": {
     "path": "/Users/ajaykasu/Documents/Harvard/public/data/ma_opportunity_tracts.json",
     "sha256": "6bed6e558f8b3e790ea7e615fe35c046eec241e00d7fe185ac81317b79cb903e"

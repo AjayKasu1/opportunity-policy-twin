@@ -11,9 +11,11 @@ SYNTHETIC_DIR ?= platform/data/synthetic
 D1_DIR ?= platform/data/d1
 SPATIAL_DATA_DIR ?= platform/data/spatial
 SPATIAL_CACHE_DIR ?= /tmp/opportunity-spatial-cache
+SPATIAL_R_LIB ?= .r-spatial
+RSCRIPT ?= Rscript
 PLATFORM_ENV = PYTHONPATH=platform
 
-.PHONY: all install spatial-install platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke spatial-download spatial-freeze spatial-fit spatial-test d1-export d1-local
+.PHONY: all install spatial-install spatial-r-install spatial-r-check platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke spatial-download spatial-freeze spatial-export spatial-fit spatial-test d1-export d1-local
 
 all: platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-evals platform-catalog platform-test
 
@@ -30,6 +32,12 @@ $(SPATIAL_INSTALL_STAMP): platform/requirements.txt platform/spatial-requirement
 	$(SYSTEM_PYTHON) -m venv $(SPATIAL_VENV_DIR)
 	$(SPATIAL_VENV_DIR)/bin/python -m pip install --disable-pip-version-check -r platform/spatial-requirements.txt
 	touch $(SPATIAL_INSTALL_STAMP)
+
+spatial-r-install:
+	$(RSCRIPT) scripts/install_spatial_r.R $(CURDIR) $(SPATIAL_R_LIB)
+
+spatial-r-check:
+	R_LIBS_USER=$(SPATIAL_R_LIB) $(RSCRIPT) scripts/install_spatial_r.R $(CURDIR) $(SPATIAL_R_LIB)
 
 platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test: | install
 
@@ -94,19 +102,31 @@ spatial-freeze: spatial-download | spatial-install
 		--graph-output platform/spatial/adjacency.json \
 		--fold-output platform/spatial/folds.json
 
-spatial-fit: | spatial-install
-	mkdir -p $(SPATIAL_CACHE_DIR)/xdg $(SPATIAL_CACHE_DIR)/matplotlib
-	XDG_CACHE_HOME=$(SPATIAL_CACHE_DIR)/xdg MPLCONFIGDIR=$(SPATIAL_CACHE_DIR)/matplotlib \
-	$(PLATFORM_ENV) $(SPATIAL_PYTHON) -m opportunity_data.spatial_cli fit \
-		--tracts public/data/ma_opportunity_tracts.json \
+spatial-export: platform-warehouse | spatial-install
+	$(PLATFORM_ENV) $(SPATIAL_PYTHON) -m opportunity_data.spatial_cli inla-export \
+		--database $(WAREHOUSE_DIR)/opportunity.duckdb \
 		--graph platform/spatial/adjacency.json \
+		--folds platform/spatial/folds.json \
+		--data-output $(SPATIAL_DATA_DIR)/ma_input.csv \
+		--graph-output $(SPATIAL_DATA_DIR)/ma_adjacency.graph \
+		--manifest-output $(SPATIAL_DATA_DIR)/input_manifest.json
+
+spatial-fit: spatial-export spatial-r-check
+	R_LIBS_USER=$(SPATIAL_R_LIB) $(RSCRIPT) platform/spatial/fit_bym2.R \
+		$(SPATIAL_DATA_DIR)/ma_input.csv \
+		$(SPATIAL_DATA_DIR)/ma_adjacency.graph \
+		platform/spatial/preregistration.json \
+		$(SPATIAL_DATA_DIR)/input_manifest.json \
+		$(SPATIAL_DATA_DIR)/run \
+		512
+	$(PLATFORM_ENV) $(SPATIAL_PYTHON) -m opportunity_data.spatial_cli artifact \
+		--run-dir $(SPATIAL_DATA_DIR)/run \
 		--preregistration platform/spatial/preregistration.json \
-		--trace-output $(SPATIAL_DATA_DIR)/ma_bym2_trace.nc \
-		--public-output public/data/ma_spatial_posterior.json
+		--graph platform/spatial/adjacency.json \
+		--input-manifest $(SPATIAL_DATA_DIR)/input_manifest.json \
+		--output public/data/ma_spatial_posterior.json
 
 spatial-test: | spatial-install
-	mkdir -p $(SPATIAL_CACHE_DIR)/xdg $(SPATIAL_CACHE_DIR)/matplotlib
-	XDG_CACHE_HOME=$(SPATIAL_CACHE_DIR)/xdg MPLCONFIGDIR=$(SPATIAL_CACHE_DIR)/matplotlib \
 	$(PLATFORM_ENV) $(SPATIAL_PYTHON) -m unittest discover -s platform/spatial/tests -p "test_*.py"
 
 d1-export: | install

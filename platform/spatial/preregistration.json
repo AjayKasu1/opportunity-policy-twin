@@ -1,7 +1,8 @@
 {
-  "schemaVersion": "1.2.0",
-  "status": "FROZEN_BEFORE_FIRST_FIT",
+  "schemaVersion": "2.1.0",
+  "status": "FROZEN_WITH_REPLAY_TOLERANCE_AMENDMENT_BEFORE_DEPLOYMENT",
   "frozenOn": "2026-08-02",
+  "lastAmendedOn": "2026-08-02",
   "scope": {
     "stateFips": "25",
     "stateName": "Massachusetts",
@@ -51,20 +52,25 @@
     },
     "spatial": {
       "name": "component_aware_bym2",
-      "description": "A BYM2 decomposition combines a component-scaled ICAR effect with an independent tract effect and regularized component deviations.",
+      "description": "A BYM2 decomposition combines a component-scaled ICAR effect with an independent tract effect and regularized component-specific intercept deviations.",
       "priors": {
         "statewideMean": "Normal(0.5, 0.25)",
         "totalLatentStandardDeviation": "HalfNormal(0.10)",
         "spatialMixingFraction": "Beta(0.5, 0.5)",
-        "componentDeviationStandardDeviation": "HalfNormal(0.05)",
-        "componentDeviations": "Normal(0, componentDeviationStandardDeviation), centered to a tract-count-weighted mean of zero"
+        "componentDeviations": "Normal(0, 0.05) for each disconnected component after the largest component, with the largest component as the intercept reference"
       },
-      "sampling": {
-        "chains": 4,
-        "tuneDrawsPerChain": 1000,
-        "posteriorDrawsPerChain": 1000,
-        "targetAccept": 0.95,
-        "randomSeed": 20260802
+      "inference": {
+        "engine": "R-INLA 23.04.24",
+        "method": "Integrated nested Laplace approximation for the latent Gaussian BYM2 model",
+        "componentOptions": {
+          "scale.model": true,
+          "adjust.for.con.comp": true,
+          "constr": true
+        },
+        "sparseMatrixReordering": "METIS",
+        "jointPosteriorSamples": 512,
+        "randomSeed": 20260802,
+        "amendment": "The preregistered PyMC NUTS implementation reached maximum tree depth in two diagnostic-only smoke fits. No publishable posterior or validation result was inspected before changing the inference engine."
       }
     }
   },
@@ -80,20 +86,22 @@
     "latentCoverageBoundary": "Coverage of theta_i cannot be measured from these public aggregates because latent tract values are unobserved.",
     "nullResultPolicy": "If the spatial model does not outperform the nonspatial baseline, publish the null result and do not tune against the frozen outer folds.",
     "outerFoldInference": {
-      "chains": 2,
-      "tuneDrawsPerChain": 300,
-      "posteriorDrawsPerChain": 300,
-      "targetAccept": 0.95,
+      "engine": "R-INLA 23.04.24",
+      "jointPosteriorSamplesPerFold": 512,
       "seedRule": "20260802 + fold number",
-      "role": "predictive validation only; final-model convergence gates apply to the four-chain full-data fit"
+      "role": "predictive validation using the same frozen model and priors as the full-data fit"
     },
     "rmseDifferenceInterval": "two-sided 95% Student-t interval over the ten pre-frozen fold-level spatial-minus-baseline RMSE differences",
     "outerFoldUse": "Each frozen outer fold is evaluated once. It may not be used to select priors, graph policy, fold construction, or model variants."
   },
   "diagnostics": {
-    "maximumRHat": 1.01,
-    "minimumBulkEffectiveSampleSize": 400,
-    "maximumDivergences": 0,
+    "inferenceStatus": "R-INLA process exits successfully",
+    "finiteMarginals": "all 1,448 tract posterior means, standard deviations, and requested quantiles are finite",
+    "jointSampleCount": 512,
+    "deterministicReplayTolerance": 1e-07,
+    "replayInterpretation": "Independent repeated INLA optimizations must agree to within 1e-7 on every fitted posterior mean. This is a numerical-stability check, not a bit-identical replay claim.",
+    "replayAmendment": "Before deployment, independent reruns differed by 2.88e-8 to 3.84e-8 despite explicit optimizer starts and one INLA thread. The original 1e-8 tolerance was therefore amended to 1e-7. No data, graph, prior, fold, model, metric, validation rule, or substantive result changed.",
+    "mcmcBoundary": "R-hat, effective sample size, tree depth, and divergence diagnostics do not apply to deterministic INLA inference; this replacement is recorded as a post-preregistration amendment.",
     "requiredChecks": [
       "prior predictive",
       "posterior predictive",

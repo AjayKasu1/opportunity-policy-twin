@@ -98,7 +98,50 @@ pairs can inflate the probability of finding a nominally significant result.
 The interface states this boundary; a future version should track claim attempts
 and add a pre-registered family-wise or false-discovery-rate policy.
 
-## 5. The Claim Compiler is non-deterministic and review-only
+## 5. The spatial posterior is model-dependent context
+
+The Spatial Uncertainty Lab is a sensitivity analysis, not a replacement for
+the raw Opportunity Atlas estimate or the Claim Auditor's primary test. Its
+posterior depends on a Gaussian likelihood, fixed reported standard errors,
+rook adjacency, BYM2 priors, component handling, and R-INLA's deterministic
+approximation. Different defensible choices can produce different posterior
+ranks and pairwise probabilities.
+
+The frozen graph has three disconnected components. The model constrains and
+scales the ICAR effect separately within the mainland, Nantucket, and Dukes
+County components and estimates regularized component deviations. This avoids
+silently treating an island as a mainland neighbor, but estimates in the two
+small island components remain more prior-sensitive than mainland estimates.
+
+The prior predictive distribution allows some latent and observed draws
+outside the unit interval because the model is Gaussian. In the preregistered
+check, 6.04% of latent draws and 6.26% of observed draws were outside [0, 1].
+The interface does not clip these draws. A bounded likelihood would be a
+different model and was not substituted after seeing the result.
+
+The primary validation target is a held-out published point estimate, not the
+unobserved latent tract value. Spatial held-out RMSE was 6.02 rank points versus
+6.66 for independent empirical Bayes, but the frozen fold-level difference
+interval was -1.38 to 0.08 rank points and crossed zero. The project therefore
+reports no detected RMSE improvement. It does not retune the model on those
+outer folds or reinterpret the lower point estimate as a confirmed win.
+
+The browser's 512 joint samples are quantized display artifacts. They support
+interactive rank and pairwise exploration but are not publication-grade
+posterior draws. Raw published comparisons remain visually primary and retain
+their provisional independence assumption. Posterior covariance among latent
+spatial effects is not substituted for unavailable sampling covariance among
+the published estimates.
+
+R-INLA replay is a numerical-stability check, not a claim of bit-identical
+optimization. Independent reruns must agree within `1e-7` on every fitted
+posterior mean. The original `1e-8` tolerance was amended before deployment
+after clean reruns differed by less than `4e-8`; the failed runs did not replace
+the validation artifact. The amendment and its timing are committed. The model
+is reproducible only within the pinned macOS arm64 R 4.2 package lock and the
+stated numeric tolerance.
+
+## 6. The Claim Compiler is non-deterministic and review-only
 
 The optional Claim Compiler can mistranslate a sentence even when its JSON is
 schema-valid. Strict Structured Outputs controls shape, not truth. The
@@ -139,7 +182,7 @@ structured-controls-only mode. The deterministic Claim Auditor remains
 available. Prompt-cache misses can increase cost and latency but do not change
 the contract.
 
-## 6. Disclosure controls are a public-data demonstration
+## 7. Disclosure controls are a public-data demonstration
 
 The default `cell_count >= 50` rule is a conservative demonstration threshold,
 not a policy approved by a data owner. The query compiler also enforces row,
@@ -168,7 +211,7 @@ schema also rejects `cell_count < 50`, and the Worker repeats the check at
 runtime. This is defense in depth, not a claim that disclosure violations are
 impossible.
 
-## 7. Evaluation results are fixture-bounded
+## 8. Evaluation results are fixture-bounded
 
 The reported v2 evaluation contains 38 targeted cases:
 
@@ -185,7 +228,7 @@ The Claim Compiler's 48-case tuned regression corpus and 15-case frozen holdout
 are reported separately. Fixture validation in CI does not contribute to any
 model-accuracy claim.
 
-## 8. Geography and time are constrained
+## 9. Geography and time are constrained
 
 The Opportunity Atlas estimates describe children born from 1978 through 1983
 and use 2010 Census tract definitions. They should not be read as measurements
@@ -196,7 +239,7 @@ shortlist. Its review weighting operates only within that supplied candidate
 set. It neither recreates Opportunity Insights' selection process nor evaluates
 excluded neighborhoods.
 
-## 9. Scores support review, not decisions
+## 10. Scores support review, not decisions
 
 The tract priority score and candidate review score are transparent,
 user-adjustable ordering devices. They are not official Opportunity Insights
@@ -206,7 +249,7 @@ The interface intentionally does not combine unlike quantities such as families
 served, places funded, and evaluation capacity into one synthetic impact total.
 Human judgment and additional evidence remain necessary.
 
-## 10. Benchmarks are machine-specific
+## 11. Benchmarks are machine-specific
 
 Runtime measurements report their iteration counts and environment. They are
 useful for regression detection on comparable hardware, not universal latency
@@ -224,7 +267,7 @@ rows. D1 duration excludes network and rendering time, so these values are not
 end-to-end latency guarantees. The dated receipt is in
 [`docs/D1_DEPLOYMENT.md`](docs/D1_DEPLOYMENT.md).
 
-## 10. Operational production controls are not present
+## 12. Operational production controls are not present
 
 The public demonstration has a strongly consistent 25-query budget per opaque
 browser session and a generous IP-based edge rate limiter. The latter is

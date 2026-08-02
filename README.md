@@ -43,6 +43,15 @@ statistical, disclosure, evaluation, and deployment boundaries.
 - A normal-normal empirical-Bayes model separates cross-tract signal from
   sampling variance, estimates tract reliability, and exposes raw-versus-shrunk
   rank sensitivity.
+- A separately labeled Spatial Uncertainty Lab fits a component-aware BYM2
+  posterior over all 1,448 Massachusetts tracts. It leads with posterior rank
+  intervals and top-decile probabilities while keeping raw published
+  comparisons primary.
+- The spatial model was evaluated once on ten frozen geographic folds. Its
+  point RMSE was 6.02 rank points versus 6.66 for independent empirical Bayes,
+  but the preregistered fold-level difference interval was -1.38 to 0.08 rank
+  points. Because that interval crosses zero, the deployed result is `NO
+  DETECTED RMSE IMPROVEMENT`, not a performance claim.
 - Missing values stay missing; tied observations receive average percentile
   ranks; linear predictions are never silently rewritten in the stored data.
 - Source hashes make the exact inputs auditable.
@@ -169,6 +178,24 @@ make d1-export
 The export contains only the 936,979 records satisfying `cell_count >= 50`.
 The D1 schema repeats that threshold as a `CHECK` constraint, so the runtime
 filter is defense in depth rather than the only boundary.
+
+Rebuild the Massachusetts spatial model and its browser artifact:
+
+```bash
+make spatial-r-install
+make spatial-freeze
+make spatial-fit
+make spatial-test
+```
+
+The first fit requires R 4.2 and installs the exact binary package versions in
+`platform/spatial/r-package-lock.json` into the ignored `.r-spatial` library.
+The frozen rook graph has 1,448 tracts, 3,922 edges, and three connected
+components with 1,439, 5, and 4 tracts. The model scales and constrains the ICAR
+effect within each component and estimates regularized component deviations.
+It never inserts artificial island-to-mainland edges. Generated fit files stay
+out of Git; the verified summary and 512 quantized display draws are committed
+as `public/data/ma_spatial_posterior.json` with an object digest.
 
 The deployed gateway was verified on July 30, 2026. Cloudflare reported a
 208,756,736-byte database after the indexed import. A representative

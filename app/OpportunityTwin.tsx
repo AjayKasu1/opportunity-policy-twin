@@ -13,6 +13,7 @@ import {
 } from "./atlasManifest";
 import { DataEngineLab } from "./DataEngineLab";
 import { PolicySpace } from "./PolicySpace";
+import { SpatialUncertaintyLab } from "./SpatialUncertaintyLab";
 type Design = "randomized" | "stepped" | "matched";
 type TargetMode = "connection" | "atlas";
 
@@ -273,6 +274,7 @@ export function OpportunityTwin() {
         <nav aria-label="Primary navigation">
           <a href="#sandbox">Sandbox</a>
           <a href="#targeting">Targeting</a>
+          <a href="#spatial-uncertainty">Uncertainty</a>
           <a href="#data-engine">Data engine</a>
           <a href="#evidence">Evidence</a>
           <a href="#methods">Methods</a>
@@ -1060,11 +1062,13 @@ export function OpportunityTwin() {
           )}
         </section>
 
+        <SpatialUncertaintyLab tracts={tracts} />
+
         <DataEngineLab />
 
         <section className="section evidence-section" id="evidence">
           <div className="section-heading light">
-            <p className="section-number">04 / Identify</p>
+            <p className="section-number">05 / Identify</p>
             <div>
               <h2>Put the estimand on the screen.</h2>
               <p>
@@ -1151,7 +1155,7 @@ export function OpportunityTwin() {
 
         <section className="section privacy-section" id="methods">
           <div className="section-heading">
-            <p className="section-number">05 / Protect</p>
+            <p className="section-number">06 / Protect</p>
             <div>
               <h2>Make privacy–precision tradeoffs visible.</h2>
               <p>

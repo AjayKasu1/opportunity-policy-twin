@@ -42,6 +42,8 @@ test("renders the complete policy product with production metadata", async () =>
   assert.match(html, /Interrogate the priority frontier/);
   assert.match(html, /2026 connection candidates/);
   assert.match(html, /Connection frontier · January 2026/);
+  assert.match(html, /Rank uncertainty, not just tracts\./);
+  assert.match(html, /Loading 512 joint posterior draws/);
   assert.match(html, /Structure the question\. Query the evidence\./);
   assert.match(html, /Loading the checksummed research catalog/);
   assert.match(html, /Evidence flight recorder/);

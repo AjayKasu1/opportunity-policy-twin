@@ -93,6 +93,84 @@ mean sampling variance is 10.97, and the fitted signal share is 74.16%. The UI
 shows how the top-50 review queue and the largest mobility ranks change after
 shrinkage.
 
+## Spatial Uncertainty Lab
+
+The spatial layer uses the same 1,448 Massachusetts tract outcomes as a
+separate model-dependent sensitivity analysis. It does not replace the raw
+published comparison in the Claim Auditor and it does not change the targeting
+score.
+
+For published estimate (y_i), reported standard error (s_i), and latent
+tract value \(\theta_i\), the measurement model is:
+
+\[
+y_i \sim \operatorname{Normal}(\theta_i, s_i^2).
+\]
+
+The reported standard errors are treated as fixed, known standard deviations.
+Opportunity Insights' current Table 4 codebook states that these standard
+errors account for both sampling error and the noise added to point estimates
+for privacy protection. The likelihood therefore represents total published
+measurement uncertainty under this approximation, not sampling error alone.
+
+The latent field is a component-aware BYM2 model fitted with R-INLA 23.04.24.
+It combines a scaled intrinsic conditional autoregressive effect with an
+independent tract effect. The total latent standard deviation has a
+Half-Normal(0.10) prior, the spatial mixing fraction has a Beta(0.5, 0.5)
+prior, and component deviations have Normal(0, 0.05) priors around the
+statewide intercept.
+
+Rook contiguity means two tracts share a positive-length polygon boundary.
+Point-only contacts are not edges. The frozen Census boundary graph contains
+1,448 nodes and 3,922 edges. It has three connected components: 1,439 mainland
+tracts, five Nantucket tracts, and four Dukes County tracts. The build fails if
+multiple components exist without an explicit policy. The selected policy
+uses `scale.model=TRUE`, `adjust.for.con.comp=TRUE`, and `constr=TRUE`, imposing
+and scaling the ICAR constraint inside each component. Regularized component
+deviations permit island components to differ from the statewide intercept.
+No artificial island-to-mainland edges are inserted.
+
+The graph, ten balanced geographic folds, metric, comparator, priors, and
+decision rule were committed before the first fit. The comparator is the same
+independent normal-normal empirical-Bayes model, refitted within each training
+fold. The primary validation target is the held-out published point estimate
+(y_i), because the latent \(\theta_i\) is unobserved. The preregistered success
+rule required both a negative spatial-minus-EB RMSE difference and a two-sided
+95% Student-t interval over the ten fold differences that excluded zero.
+
+The spatial model produced a 0.06020 held-out RMSE and independent empirical
+Bayes produced 0.06660. The mean fold-level RMSE difference was -0.00647, with
+a 95% interval from -0.01376 to 0.00082. Because the interval crosses zero, the
+frozen verdict is `NO_DETECTED_RMSE_IMPROVEMENT`. Spatial predictive interval
+coverage was 92.40% versus 94.75% for empirical Bayes. These are 1,448
+held-out predictions across ten folds, not in-sample fit statistics.
+
+The browser leads the spatial panel with posterior rank intervals and the
+probability that a tract belongs to the top decile. Pairwise posterior
+probabilities use 512 joint posterior samples and remain visibly secondary.
+The public samples are quantized for display and are explicitly unsuitable for
+publication-grade inference. The exact tract summaries, validation metrics,
+graph provenance, diagnostic receipts, and object digest remain in the
+artifact.
+
+The original preregistration selected PyMC NUTS. Two diagnostic-only smoke fits
+reached maximum tree depth before any publishable posterior or validation score
+was inspected. The inference engine was then amended to the component-aware
+R-INLA implementation without changing the estimand, graph, priors, folds,
+metric, or null-result rule. The dated rationale is preserved in
+`platform/spatial/INFERENCE_AMENDMENT.md`.
+
+Before deployment, clean independent INLA reruns exposed numerical differences
+of `2.88e-8` to `3.84e-8` in fitted posterior means, exceeding an initially
+frozen `1e-8` replay tolerance. The build stopped before replacing the
+validation artifact. The diagnostic was then amended to a `1e-7` numerical
+stability tolerance, equal to `0.00001` percentage points on the modeled scale.
+The UI reports the measured maximum difference and `Passed`, not `Exact`.
+METIS sparse-matrix reordering is frozen. Explicit optimizer starting values
+were tested, did not reduce the drift, and were not retained. Fit timings and
+the physical DuckDB file hash are excluded from the scientific artifact because
+neither changes the extracted data or statistical result.
+
 ## Linear predictions and display bounds
 
 The Atlas incarceration field is a linear prediction at parental income rank

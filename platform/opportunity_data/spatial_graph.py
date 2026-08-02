@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import math
+import csv
 import zipfile
 from collections import deque
 from pathlib import Path
@@ -11,6 +12,7 @@ from typing import Iterable
 
 import numpy as np
 import shapefile
+import duckdb
 from shapely import make_valid
 from shapely.geometry import shape
 from shapely.geometry.base import BaseGeometry
@@ -235,7 +237,11 @@ def build_spatial_freeze(
     fold_output: Path,
 ) -> dict[str, object]:
     preregistration = json.loads(preregistration_path.read_text(encoding="utf-8"))
-    if preregistration.get("status") != "FROZEN_BEFORE_FIRST_FIT":
+    if preregistration.get("status") not in {
+        "FROZEN_BEFORE_FIRST_FIT",
+        "AMENDED_BEFORE_PUBLISHABLE_FIT",
+        "FROZEN_WITH_REPLAY_TOLERANCE_AMENDMENT_BEFORE_DEPLOYMENT",
+    }:
         raise ValueError("spatial preregistration is not frozen")
     geoids = load_tract_ids(tracts_path)
     expected = int(preregistration["scope"]["expectedEligibleTracts"])
@@ -273,7 +279,7 @@ def build_spatial_freeze(
     ]
     graph_payload: dict[str, object] = {
         "schemaVersion": GRAPH_SCHEMA_VERSION,
-        "status": "FROZEN_BEFORE_FIRST_FIT",
+        "status": preregistration["status"],
         "artifactDate": preregistration["frozenOn"],
         "preregistrationDigest": file_digest(preregistration_path),
         "tractArtifact": {
@@ -320,7 +326,7 @@ def build_spatial_freeze(
     }
     fold_payload: dict[str, object] = {
         "schemaVersion": FOLD_SCHEMA_VERSION,
-        "status": "FROZEN_BEFORE_FIRST_FIT",
+        "status": preregistration["status"],
         "artifactDate": preregistration["frozenOn"],
         "preregistrationDigest": graph_payload["preregistrationDigest"],
         "graphDigest": graph_payload["graphDigest"],
@@ -347,4 +353,134 @@ def build_spatial_freeze(
         "graphDigest": graph_payload["graphDigest"],
         "foldDigest": fold_payload["foldDigest"],
         "foldCounts": fold_counts,
+    }
+
+
+def export_inla_inputs(
+    database_path: Path,
+    graph_path: Path,
+    folds_path: Path,
+    data_output: Path,
+    graph_output: Path,
+    manifest_output: Path,
+) -> dict[str, object]:
+    graph = json.loads(graph_path.read_text(encoding="utf-8"))
+    folds = json.loads(folds_path.read_text(encoding="utf-8"))
+    graph_without_digest = dict(graph)
+    graph_digest = str(graph_without_digest.pop("graphDigest"))
+    if object_digest(graph_without_digest) != graph_digest:
+        raise ValueError("spatial graph digest does not match its contents")
+    folds_without_digest = dict(folds)
+    fold_digest = str(folds_without_digest.pop("foldDigest"))
+    if object_digest(folds_without_digest) != fold_digest:
+        raise ValueError("spatial fold digest does not match its contents")
+    if folds.get("graphDigest") != graph_digest:
+        raise ValueError("fold assignment was not built from the supplied graph")
+
+    geoids = [str(node["geoId"]) for node in graph["nodes"]]
+    index = {geoid: position + 1 for position, geoid in enumerate(geoids)}
+    fold_lookup = {
+        str(row["geoId"]): int(row["fold"]) for row in folds["assignments"]
+    }
+    connection = duckdb.connect(str(database_path), read_only=True)
+    try:
+        rows = connection.execute(
+            """
+            SELECT geo_id, value, standard_error, cell_count, source_sha256
+            FROM estimates
+            WHERE state_fips = '25'
+              AND outcome = 'kfr'
+              AND race = 'pooled'
+              AND sex = 'pooled'
+              AND parent_percentile = 25
+            ORDER BY geo_id
+            """
+        ).fetchall()
+    finally:
+        connection.close()
+    warehouse = {
+        str(geoid): (float(value), float(se), float(count), str(source_hash))
+        for geoid, value, se, count, source_hash in rows
+    }
+    if set(warehouse) != set(geoids):
+        missing = sorted(set(geoids) - set(warehouse))
+        extra = sorted(set(warehouse) - set(geoids))
+        raise ValueError(
+            f"warehouse/graph GEOID mismatch: missing={missing[:3]}, extra={extra[:3]}"
+        )
+    source_hashes = sorted({row[3] for row in warehouse.values()})
+    if len(source_hashes) != 1:
+        raise ValueError(f"expected one source hash; found {source_hashes}")
+
+    data_output.parent.mkdir(parents=True, exist_ok=True)
+    temporary_data = data_output.with_suffix(data_output.suffix + ".tmp")
+    with temporary_data.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=[
+                "spatial_id",
+                "geo_id",
+                "value",
+                "standard_error",
+                "cell_count",
+                "fold",
+                "component_id",
+            ],
+        )
+        writer.writeheader()
+        for node in graph["nodes"]:
+            geoid = str(node["geoId"])
+            value, standard_error, cell_count, _ = warehouse[geoid]
+            writer.writerow(
+                {
+                    "spatial_id": index[geoid],
+                    "geo_id": geoid,
+                    "value": format(value, ".17g"),
+                    "standard_error": format(standard_error, ".17g"),
+                    "cell_count": format(cell_count, ".17g"),
+                    "fold": fold_lookup[geoid],
+                    "component_id": int(node["componentId"]),
+                }
+            )
+    temporary_data.replace(data_output)
+
+    neighbors: dict[int, set[int]] = {
+        position: set() for position in range(1, len(geoids) + 1)
+    }
+    for left, right in graph["edges"]:
+        left_index = index[str(left)]
+        right_index = index[str(right)]
+        neighbors[left_index].add(right_index)
+        neighbors[right_index].add(left_index)
+    temporary_graph = graph_output.with_suffix(graph_output.suffix + ".tmp")
+    with temporary_graph.open("w", encoding="utf-8") as handle:
+        handle.write(f"{len(geoids)}\n")
+        for position in range(1, len(geoids) + 1):
+            adjacent = sorted(neighbors[position])
+            suffix = " ".join(map(str, adjacent))
+            handle.write(
+                f"{position} {len(adjacent)}{(' ' + suffix) if suffix else ''}\n"
+            )
+    temporary_graph.replace(graph_output)
+
+    manifest: dict[str, object] = {
+        "schemaVersion": "1.1.0",
+        "status": "FROZEN_INPUT",
+        "rowCount": len(geoids),
+        "edgeCount": len(graph["edges"]),
+        "componentCount": int(graph["componentCount"]),
+        "componentSizes": graph["componentSizes"],
+        "sourceSha256": source_hashes[0],
+        "graphDigest": graph_digest,
+        "foldDigest": fold_digest,
+        "dataCsvSha256": file_digest(data_output),
+        "inlaGraphSha256": file_digest(graph_output),
+    }
+    manifest["inputManifestDigest"] = object_digest(manifest)
+    _write_json(manifest_output, manifest)
+    return {
+        "dataOutput": str(data_output),
+        "graphOutput": str(graph_output),
+        "manifestOutput": str(manifest_output),
+        **manifest,
     }

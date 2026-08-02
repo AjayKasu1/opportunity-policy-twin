@@ -23,6 +23,9 @@ checksummed CSV
   → structured Cloudflare Worker gateway
   → validated ClaimSpec
   → deterministic descriptive verdict
+  → frozen Massachusetts rook graph + geographic folds
+  → component-aware BYM2 posterior
+  → rank-uncertainty artifact with validation receipt
 ```
 
 Variable discovery is separate from numeric retrieval:
@@ -73,6 +76,31 @@ make d1-export
 
 The exporter writes only `cell_count >= 50` rows. `make d1-local` applies the
 schema and imports the full safe artifact into Wrangler's local D1 runtime.
+
+## Spatial model reproduction
+
+The Massachusetts spatial model is a separately reproducible subsystem:
+
+```bash
+make spatial-r-install
+make spatial-freeze
+make spatial-fit
+make spatial-test
+```
+
+`spatial-freeze` validates the official boundary source hash, constructs rook
+adjacency, fails if disconnected components lack an explicit policy, and writes
+the deterministic ten-fold geographic partition. `spatial-fit` exports the
+full-precision warehouse values, runs the pinned R-INLA 23.04.24 model, evaluates
+all frozen folds once, and emits the browser artifact. Generated R libraries,
+input files, and run outputs remain ignored. The preregistration, graph, folds,
+package lock, public summary artifact, and invariant tests are committed.
+
+The frozen outer-fold result is intentionally a null finding under the
+preregistered rule. Spatial RMSE was 0.06020 versus 0.06660 for independent
+empirical Bayes, while the 95% interval for the fold-level spatial-minus-EB
+difference was [-0.01376, 0.00082]. Because zero is inside the interval, the
+artifact reports `NO_DETECTED_RMSE_IMPROVEMENT`.
 
 ## Query contract
 

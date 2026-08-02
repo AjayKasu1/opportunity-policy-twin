@@ -605,7 +605,7 @@ export function DataEngineLab() {
   return (
     <section className="section data-engine-section" id="data-engine">
       <div className="section-heading engine-heading">
-        <p className="section-number">03 / Query</p>
+        <p className="section-number">04 / Query</p>
         <div>
           <h2>Structure the question. Query the evidence.</h2>
           <p>

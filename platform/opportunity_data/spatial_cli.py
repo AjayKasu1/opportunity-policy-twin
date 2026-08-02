@@ -4,7 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
-from .spatial_graph import build_spatial_freeze
+from .spatial_artifact import build_spatial_artifact
+from .spatial_graph import build_spatial_freeze, export_inla_inputs
 
 
 def _path(value: str) -> Path:
@@ -21,18 +22,20 @@ def parser() -> argparse.ArgumentParser:
     graph.add_argument("--graph-output", type=_path, required=True)
     graph.add_argument("--fold-output", type=_path, required=True)
 
-    fit = commands.add_parser("fit")
-    fit.add_argument("--tracts", type=_path, required=True)
-    fit.add_argument("--graph", type=_path, required=True)
-    fit.add_argument("--preregistration", type=_path, required=True)
-    fit.add_argument("--trace-output", type=_path, required=True)
-    fit.add_argument("--public-output", type=_path, required=True)
-    fit.add_argument("--draws", type=int)
-    fit.add_argument("--tune", type=int)
-    fit.add_argument("--chains", type=int)
-    fit.add_argument("--cores", type=int)
-    fit.add_argument("--target-accept", type=float)
-    fit.add_argument("--random-seed", type=int)
+    export = commands.add_parser("inla-export")
+    export.add_argument("--database", type=_path, required=True)
+    export.add_argument("--graph", type=_path, required=True)
+    export.add_argument("--folds", type=_path, required=True)
+    export.add_argument("--data-output", type=_path, required=True)
+    export.add_argument("--graph-output", type=_path, required=True)
+    export.add_argument("--manifest-output", type=_path, required=True)
+
+    artifact = commands.add_parser("artifact")
+    artifact.add_argument("--run-dir", type=_path, required=True)
+    artifact.add_argument("--preregistration", type=_path, required=True)
+    artifact.add_argument("--graph", type=_path, required=True)
+    artifact.add_argument("--input-manifest", type=_path, required=True)
+    artifact.add_argument("--output", type=_path, required=True)
     return root
 
 
@@ -46,28 +49,22 @@ def main(argv: list[str] | None = None) -> int:
             arguments.graph_output,
             arguments.fold_output,
         )
-    elif arguments.command == "fit":
-        from .spatial_model import fit_spatial_model, load_spatial_inputs
-
-        preregistration = json.loads(
-            arguments.preregistration.read_text(encoding="utf-8")
-        )
-        sampling = preregistration["models"]["spatial"]["sampling"]
-        inputs = load_spatial_inputs(
-            arguments.tracts,
+    elif arguments.command == "inla-export":
+        result = export_inla_inputs(
+            arguments.database,
             arguments.graph,
-            arguments.preregistration,
+            arguments.folds,
+            arguments.data_output,
+            arguments.graph_output,
+            arguments.manifest_output,
         )
-        result = fit_spatial_model(
-            inputs,
-            arguments.trace_output,
-            arguments.public_output,
-            draws=arguments.draws or int(sampling["posteriorDrawsPerChain"]),
-            tune=arguments.tune or int(sampling["tuneDrawsPerChain"]),
-            chains=arguments.chains or int(sampling["chains"]),
-            cores=arguments.cores,
-            target_accept=arguments.target_accept or float(sampling["targetAccept"]),
-            random_seed=arguments.random_seed or int(sampling["randomSeed"]),
+    elif arguments.command == "artifact":
+        result = build_spatial_artifact(
+            arguments.run_dir,
+            arguments.preregistration,
+            arguments.graph,
+            arguments.input_manifest,
+            arguments.output,
         )
     else:
         raise AssertionError(f"unhandled command: {arguments.command}")

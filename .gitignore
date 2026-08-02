@@ -19,6 +19,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 .venv-spatial/
+.r-spatial/
 /platform/data/raw/
 /platform/data/warehouse/
 /platform/data/synthetic/
