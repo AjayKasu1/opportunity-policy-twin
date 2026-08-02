@@ -10,9 +10,10 @@ WAREHOUSE_DIR ?= platform/data/warehouse
 SYNTHETIC_DIR ?= platform/data/synthetic
 D1_DIR ?= platform/data/d1
 SPATIAL_DATA_DIR ?= platform/data/spatial
+SPATIAL_CACHE_DIR ?= /tmp/opportunity-spatial-cache
 PLATFORM_ENV = PYTHONPATH=platform
 
-.PHONY: all install spatial-install platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke spatial-download spatial-freeze spatial-test d1-export d1-local
+.PHONY: all install spatial-install platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke spatial-download spatial-freeze spatial-fit spatial-test d1-export d1-local
 
 all: platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-evals platform-catalog platform-test
 
@@ -93,7 +94,19 @@ spatial-freeze: spatial-download | spatial-install
 		--graph-output platform/spatial/adjacency.json \
 		--fold-output platform/spatial/folds.json
 
+spatial-fit: | spatial-install
+	mkdir -p $(SPATIAL_CACHE_DIR)/xdg $(SPATIAL_CACHE_DIR)/matplotlib
+	XDG_CACHE_HOME=$(SPATIAL_CACHE_DIR)/xdg MPLCONFIGDIR=$(SPATIAL_CACHE_DIR)/matplotlib \
+	$(PLATFORM_ENV) $(SPATIAL_PYTHON) -m opportunity_data.spatial_cli fit \
+		--tracts public/data/ma_opportunity_tracts.json \
+		--graph platform/spatial/adjacency.json \
+		--preregistration platform/spatial/preregistration.json \
+		--trace-output $(SPATIAL_DATA_DIR)/ma_bym2_trace.nc \
+		--public-output public/data/ma_spatial_posterior.json
+
 spatial-test: | spatial-install
+	mkdir -p $(SPATIAL_CACHE_DIR)/xdg $(SPATIAL_CACHE_DIR)/matplotlib
+	XDG_CACHE_HOME=$(SPATIAL_CACHE_DIR)/xdg MPLCONFIGDIR=$(SPATIAL_CACHE_DIR)/matplotlib \
 	$(PLATFORM_ENV) $(SPATIAL_PYTHON) -m unittest discover -s platform/spatial/tests -p "test_*.py"
 
 d1-export: | install

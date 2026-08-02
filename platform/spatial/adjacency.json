@@ -17174,7 +17174,7 @@
       "25027761100"
     ]
   ],
-  "graphDigest": "f074acd73866eaa2932d72da43c50492285f3f8cc1bba1b1f971b683990b2651",
+  "graphDigest": "3a8af8a5fd457924c65b2ef8b62a9a86c3ccfc4cfbc16db86a5947e370545cf0",
   "method": {
     "boundarySource": "massachusetts_2010_tract_boundaries",
     "componentConstraint": "sum-to-zero imposed separately within every component containing at least two tracts",
@@ -28778,7 +28778,7 @@
       "longitude": -71.5888888
     }
   ],
-  "preregistrationDigest": "cb31f262bc8cf7d5ab65ad9cbf2b04740d5628ad9f4ff9920ff2a0e43d50054a",
+  "preregistrationDigest": "059ead949cd49bc3d17275f6456eb3eaee2223cc5bb661b16ea346c4db160ff1",
   "schemaVersion": "1.0.0",
   "singletonCount": 0,
   "status": "FROZEN_BEFORE_FIRST_FIT",

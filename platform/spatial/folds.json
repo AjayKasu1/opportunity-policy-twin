@@ -5807,8 +5807,8 @@
     "8": 145,
     "9": 145
   },
-  "foldDigest": "55cad206245ebc81ae6d5fe2e81786fc12e3260db36b15a92668b031e4bb5bdd",
-  "graphDigest": "f074acd73866eaa2932d72da43c50492285f3f8cc1bba1b1f971b683990b2651",
+  "foldDigest": "f4e1c13a95f95a83313bcabebd59fe2b184c52871155581a20a840cf6927e3fb",
+  "graphDigest": "3a8af8a5fd457924c65b2ef8b62a9a86c3ccfc4cfbc16db86a5947e370545cf0",
   "method": {
     "artifact": "platform/spatial/folds.json",
     "balanceRule": "Final fold sizes differ by at most one tract.",
@@ -5818,7 +5818,7 @@
     "method": "balanced recursive spatial partition over deterministic local planar coordinates derived from Census internal points",
     "partitionRule": "Recursively split on the coordinate with the larger range and allocate observations in proportion to the requested number of child folds; ties break by GEOID."
   },
-  "preregistrationDigest": "cb31f262bc8cf7d5ab65ad9cbf2b04740d5628ad9f4ff9920ff2a0e43d50054a",
+  "preregistrationDigest": "059ead949cd49bc3d17275f6456eb3eaee2223cc5bb661b16ea346c4db160ff1",
   "schemaVersion": "1.0.0",
   "status": "FROZEN_BEFORE_FIRST_FIT",
   "tractCount": 1448

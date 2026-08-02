@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "status": "FROZEN_BEFORE_FIRST_FIT",
   "frozenOn": "2026-08-02",
   "scope": {
@@ -78,7 +78,17 @@
     "secondaryMetric": "mean held-out log predictive density",
     "rawEstimateRole": "The held-out published estimate is the validation target, not a predictor. Raw estimates remain an in-sample descriptive and rank-sensitivity reference.",
     "latentCoverageBoundary": "Coverage of theta_i cannot be measured from these public aggregates because latent tract values are unobserved.",
-    "nullResultPolicy": "If the spatial model does not outperform the nonspatial baseline, publish the null result and do not tune against the frozen outer folds."
+    "nullResultPolicy": "If the spatial model does not outperform the nonspatial baseline, publish the null result and do not tune against the frozen outer folds.",
+    "outerFoldInference": {
+      "chains": 2,
+      "tuneDrawsPerChain": 300,
+      "posteriorDrawsPerChain": 300,
+      "targetAccept": 0.95,
+      "seedRule": "20260802 + fold number",
+      "role": "predictive validation only; final-model convergence gates apply to the four-chain full-data fit"
+    },
+    "rmseDifferenceInterval": "two-sided 95% Student-t interval over the ten pre-frozen fold-level spatial-minus-baseline RMSE differences",
+    "outerFoldUse": "Each frozen outer fold is evaluated once. It may not be used to select priors, graph policy, fold construction, or model variants."
   },
   "diagnostics": {
     "maximumRHat": 1.01,
