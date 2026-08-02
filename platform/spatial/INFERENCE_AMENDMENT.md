@@ -1,4 +1,4 @@
-# Spatial inference amendment
+# Spatial model and inference amendments
 
 The original preregistration selected PyMC NUTS for the component-aware BYM2
 model. That implementation was tested only in two diagnostic smoke runs after
@@ -10,10 +10,31 @@ non-centered spectral ICAR representation. Neither run met the frozen
 diagnostics, neither output was committed or deployed, and no posterior finding
 or cross-validation score was inspected.
 
+## Model amendment before validation
+
+The component-deviation prior changed from a hierarchical
+`HalfNormal(0.05)` hyperprior on its standard deviation to fixed
+`Normal(0, 0.05)` deviations for the components after the largest component,
+which remains the intercept reference. This changes the model's prior structure
+and is distinct from changing the inference engine.
+
+The amendment was made because the selected R-INLA parameterization did not
+cleanly preserve the original component-level scale hyperprior. It was made
+before any frozen validation fold was evaluated and before any publishable
+posterior was inspected. It does not change the estimand, public inputs,
+adjacency graph, tract-to-fold assignments, validation metrics, or null-result
+decision rule. The implemented fixed prior is recorded in
+`preregistration.json` and used consistently in the full fit and all ten outer
+folds.
+
+## Inference-engine amendment before validation
+
 Before any publishable fit, the inference engine was changed to R-INLA's native
-BYM2 implementation. The estimand, public inputs, graph, disconnected-component
-policy, priors, geographic folds, primary RMSE metric, interval-coverage metric,
-and null-result rule are unchanged. R-INLA uses `scale.model=TRUE`,
+BYM2 implementation. Apart from the separately documented component-deviation
+prior amendment above, the estimand, public inputs, graph,
+disconnected-component policy, remaining priors, geographic folds, primary
+RMSE metric, interval-coverage metric, and null-result rule are unchanged.
+R-INLA uses `scale.model=TRUE`,
 `adjust.for.con.comp=TRUE`, and `constr=TRUE`, which scale and constrain each
 connected component separately. Component-specific intercept deviations remain
 regularized and are expressed relative to the largest component.
