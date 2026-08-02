@@ -18,10 +18,12 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+.venv-spatial/
 /platform/data/raw/
 /platform/data/warehouse/
 /platform/data/synthetic/
 /platform/data/d1/
+/platform/data/spatial/
 /d1_fit.sqlite
 
 # next.js

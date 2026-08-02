@@ -8,8 +8,30 @@
       "filename": "tract_outcomes_simple.csv",
       "url": "https://www2.census.gov/ces/opportunity/tract_outcomes_simple.csv",
       "vintage": "2018-10",
+      "artifactVerifiedOn": "2026-07-28",
+      "cohorts": "1978-1983",
+      "geographyVintage": "2010 Census tracts",
+      "standardErrorDefinition": "The current Table 4 codebook states that reported standard errors incorporate sampling error and the noise added to point estimates for privacy protection.",
+      "codebookSource": "opportunity_atlas_table4_codebook",
       "sha256": "d246a041179cac832983f1814725e91c8f99adc41d31b06ee3ac9b4f662be10b",
       "requiredFor": ["warehouse", "registry", "evals"]
+    },
+    {
+      "name": "opportunity_atlas_table4_codebook",
+      "filename": "opportunity_atlas_table4_codebook.pdf",
+      "url": "https://opportunityinsights.org/wp-content/uploads/2019/07/Codebook-for-Table-4.pdf",
+      "artifactVerifiedOn": "2026-08-02",
+      "sha256": "ec27ad5648adedbd1946ca19c2c96648c26b364c319f1b19d09276d86fb15af4",
+      "requiredFor": ["warehouse-documentation", "spatial-model"]
+    },
+    {
+      "name": "massachusetts_2010_tract_boundaries",
+      "filename": "tl_2010_25_tract10.zip",
+      "url": "https://www2.census.gov/geo/tiger/TIGER2010/TRACT/2010/tl_2010_25_tract10.zip",
+      "vintage": "2010-01-01",
+      "artifactVerifiedOn": "2026-08-02",
+      "sha256": "9e63b0fa9d078328f403936686dfebb8493484aacfee832084bbe01fbf804651",
+      "requiredFor": ["spatial-model"]
     },
     {
       "name": "tract_covariates",

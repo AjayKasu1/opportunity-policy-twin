@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.1.0",
+  "status": "FROZEN_BEFORE_FIRST_FIT",
+  "frozenOn": "2026-08-02",
+  "scope": {
+    "stateFips": "25",
+    "stateName": "Massachusetts",
+    "outcome": "kfr_pooled_pooled_p25",
+    "outcomeLabel": "Household income rank in adulthood for children with parents at the 25th percentile",
+    "cohorts": "1978-1983",
+    "geography": "2010 Census tract",
+    "analysisUnit": "rank fraction on [0, 1]",
+    "expectedEligibleTracts": 1448
+  },
+  "measurementModel": {
+    "likelihood": "y_i ~ Normal(theta_i, reported_se_i)",
+    "reportedStandardErrorsTreatedAs": "fixed known standard deviations",
+    "reportedStandardErrorContents": "sampling uncertainty plus the uncertainty from privacy-protection noise added to the published point estimate, according to the current Opportunity Atlas Table 4 codebook",
+    "latentQuantity": "tract outcome net of sampling variation and infused point-estimate noise",
+    "approximation": "The Gaussian likelihood and fixed-standard-error treatment are modeling assumptions."
+  },
+  "graph": {
+    "boundarySource": "massachusetts_2010_tract_boundaries",
+    "contiguity": "rook",
+    "rookDefinition": "positive-length shared polygon boundary; point-only contact is not an edge",
+    "primaryDisconnectedComponentPolicy": "component_scaled_icar",
+    "componentConstraint": "sum-to-zero imposed separately within every component containing at least two tracts",
+    "componentMeanPolicy": "regularized hierarchical component deviations around the statewide intercept",
+    "singletonPolicy": "structured effect fixed to zero; singleton retains the unstructured effect and regularized component deviation",
+    "validatorRule": "fail when the graph has more than one component and no disconnected-component policy is configured",
+    "sensitivityGraph": {
+      "status": "secondary_only",
+      "method": "centroid_knn",
+      "k": 3,
+      "purpose": "measure sensitivity to artificial links; never replace the primary contiguity graph silently"
+    }
+  },
+  "folds": {
+    "artifact": "platform/spatial/folds.json",
+    "count": 10,
+    "method": "balanced recursive spatial partition over deterministic local planar coordinates derived from Census internal points",
+    "coordinateTransform": "x = longitude_radians * cos(mean_latitude_radians); y = latitude_radians",
+    "partitionRule": "Recursively split on the coordinate with the larger range and allocate observations in proportion to the requested number of child folds; ties break by GEOID.",
+    "balanceRule": "Final fold sizes differ by at most one tract.",
+    "freezeRule": "The tract-to-fold assignment and its digest must be committed before the first model fit."
+  },
+  "models": {
+    "baseline": {
+      "name": "independent_empirical_bayes_refit",
+      "description": "The existing nonspatial normal-normal empirical-Bayes model is refit inside every training fold. Held-out tract outcomes are not used to construct held-out predictions."
+    },
+    "spatial": {
+      "name": "component_aware_bym2",
+      "description": "A BYM2 decomposition combines a component-scaled ICAR effect with an independent tract effect and regularized component deviations.",
+      "priors": {
+        "statewideMean": "Normal(0.5, 0.25)",
+        "totalLatentStandardDeviation": "HalfNormal(0.10)",
+        "spatialMixingFraction": "Beta(0.5, 0.5)",
+        "componentDeviationStandardDeviation": "HalfNormal(0.05)",
+        "componentDeviations": "Normal(0, componentDeviationStandardDeviation), centered to a tract-count-weighted mean of zero"
+      },
+      "sampling": {
+        "chains": 4,
+        "tuneDrawsPerChain": 1000,
+        "posteriorDrawsPerChain": 1000,
+        "targetAccept": 0.95,
+        "randomSeed": 20260802
+      }
+    }
+  },
+  "validation": {
+    "target": "held-out published point estimate y_i",
+    "primaryMetric": "out-of-sample RMSE under the frozen geographic folds",
+    "primaryComparator": "independent_empirical_bayes_refit under identical folds",
+    "improvementClaimRule": "Claim lower RMSE only if the spatial-minus-baseline RMSE difference is below zero and its pre-specified block-level 95% interval excludes zero.",
+    "calibrationMetric": "empirical coverage of nominal 95% posterior predictive intervals for held-out published y_i",
+    "calibrationCompanion": "mean posterior predictive interval width",
+    "secondaryMetric": "mean held-out log predictive density",
+    "rawEstimateRole": "The held-out published estimate is the validation target, not a predictor. Raw estimates remain an in-sample descriptive and rank-sensitivity reference.",
+    "latentCoverageBoundary": "Coverage of theta_i cannot be measured from these public aggregates because latent tract values are unobserved.",
+    "nullResultPolicy": "If the spatial model does not outperform the nonspatial baseline, publish the null result and do not tune against the frozen outer folds."
+  },
+  "diagnostics": {
+    "maximumRHat": 1.01,
+    "minimumBulkEffectiveSampleSize": 400,
+    "maximumDivergences": 0,
+    "requiredChecks": [
+      "prior predictive",
+      "posterior predictive",
+      "component-aware graph validation",
+      "geographically blocked out-of-sample validation"
+    ]
+  },
+  "presentation": {
+    "primary": "raw published comparison under the provisional independence assumption",
+    "secondary": "model-dependent spatial posterior context",
+    "leadSpatialOutputs": [
+      "posterior rank interval",
+      "probability of belonging to the top 10 percent",
+      "pairwise posterior probability"
+    ],
+    "prohibited": "The raw and spatial analyses may not be collapsed into one verdict."
+  }
+}

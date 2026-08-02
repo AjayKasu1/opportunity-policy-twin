@@ -2,13 +2,17 @@ SYSTEM_PYTHON ?= python3
 VENV_DIR ?= .venv
 PYTHON ?= $(VENV_DIR)/bin/python
 INSTALL_STAMP = $(VENV_DIR)/.opportunity-data-installed
+SPATIAL_VENV_DIR ?= .venv-spatial
+SPATIAL_PYTHON ?= $(SPATIAL_VENV_DIR)/bin/python
+SPATIAL_INSTALL_STAMP = $(SPATIAL_VENV_DIR)/.opportunity-spatial-installed
 RAW_DIR ?= platform/data/raw
 WAREHOUSE_DIR ?= platform/data/warehouse
 SYNTHETIC_DIR ?= platform/data/synthetic
 D1_DIR ?= platform/data/d1
+SPATIAL_DATA_DIR ?= platform/data/spatial
 PLATFORM_ENV = PYTHONPATH=platform
 
-.PHONY: all install platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke d1-export d1-local
+.PHONY: all install spatial-install platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke spatial-download spatial-freeze spatial-test d1-export d1-local
 
 all: platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-evals platform-catalog platform-test
 
@@ -18,6 +22,13 @@ $(INSTALL_STAMP): platform/requirements.txt
 	$(SYSTEM_PYTHON) -m venv $(VENV_DIR)
 	$(VENV_DIR)/bin/python -m pip install --disable-pip-version-check -r platform/requirements.txt
 	touch $(INSTALL_STAMP)
+
+spatial-install: $(SPATIAL_INSTALL_STAMP)
+
+$(SPATIAL_INSTALL_STAMP): platform/requirements.txt platform/spatial-requirements.txt
+	$(SYSTEM_PYTHON) -m venv $(SPATIAL_VENV_DIR)
+	$(SPATIAL_VENV_DIR)/bin/python -m pip install --disable-pip-version-check -r platform/spatial-requirements.txt
+	touch $(SPATIAL_INSTALL_STAMP)
 
 platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test: | install
 
@@ -71,6 +82,19 @@ platform-smoke: platform-test
 		--database /tmp/opportunity-platform-smoke.duckdb \
 		--parquet-dir /tmp/opportunity-platform-smoke-parquet \
 		--registry /tmp/opportunity-platform-smoke-registry.json
+
+spatial-download: platform-download
+
+spatial-freeze: spatial-download | spatial-install
+	$(PLATFORM_ENV) $(SPATIAL_PYTHON) -m opportunity_data.spatial_cli graph \
+		--tracts public/data/ma_opportunity_tracts.json \
+		--boundaries $(RAW_DIR)/tl_2010_25_tract10.zip \
+		--preregistration platform/spatial/preregistration.json \
+		--graph-output platform/spatial/adjacency.json \
+		--fold-output platform/spatial/folds.json
+
+spatial-test: | spatial-install
+	$(PLATFORM_ENV) $(SPATIAL_PYTHON) -m unittest discover -s platform/spatial/tests -p "test_*.py"
 
 d1-export: | install
 	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data d1-export \
