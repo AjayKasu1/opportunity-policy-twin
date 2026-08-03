@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-async function render() {
+async function importServer() {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
+  return import(workerUrl.href);
+}
+
+async function render() {
+  const { default: worker } = await importServer();
 
   return worker.fetch(
     new Request("http://localhost/", {
@@ -24,6 +28,15 @@ async function render() {
     },
   );
 }
+
+test("production bundle preserves Agents SDK callback class names", async () => {
+  const server = await importServer();
+  assert.equal(server.ResearchAgent.name, "ResearchAgent");
+  assert.equal(
+    server.ResearchExecutionWorkflow.name,
+    "ResearchExecutionWorkflow",
+  );
+});
 
 test("renders the complete policy product with production metadata", async () => {
   const response = await render();

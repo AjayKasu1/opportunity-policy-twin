@@ -481,12 +481,13 @@ record. Percentages are reported with their denominators; the suite is a
 regression baseline, not evidence of general model accuracy or a disclosure
 certification.
 
-## Verified Research Agent preregistration
+## Verified Research Agent contract and execution substrate
 
-The repository freezes `verified-research-agent-contract-v1` before any
-multi-step orchestration code or agent evaluation. This is a preregistration of
-the grading rubric and conduct boundary, not a claim that the agent already
-exists and not a frozen substantive answer.
+The repository froze `verified-research-agent-contract-v1` before any
+multi-step orchestration code or agent evaluation. This preregistered the
+grading rubric and conduct boundary, not a substantive answer. The subsequent
+implementation preserves the frozen schemas and corpus and now enforces the
+deterministic execution substrate in both Python and the Worker runtime.
 
 The immutable `ResearchPlanSpec` contains the question, dataset snapshot,
 hypotheses, exact governed tool inputs, alpha, named multiple-testing method,
@@ -523,16 +524,30 @@ reclassifies a confirmatory run as exploratory. Null results remain reportable
 results. Missing attempts, hidden nulls, unreconciled citation counts, a broken
 hash chain, approval mismatch, or a stale correction block publication.
 
-The finalized receipt is designed for an Ed25519 proof over `planDigest ||
-ledgerRoot`. That proof establishes deployment-key origin and post-issuance
-tamper evidence, not honest execution. Independent attestation would require a
-third party observing execution.
+The implemented `ResearchAgent` is a named SQLite Durable Object. A Cloudflare
+Workflow pauses on `waitForApproval()` until the exact plan digest is approved
+or rejected. Event appends are transactional, and database triggers reject
+updates or deletes from the ledger table. Receipt summaries and correction
+counts are recomputed from stored events.
+
+Finalized receipts carry an Ed25519 proof over `planDigest || ledgerRoot`. The
+private JWK is a Cloudflare secret; issuance fails when it is absent or does
+not match the committed public key. That proof establishes deployment-key
+origin and post-issuance tamper evidence, not honest execution. Independent
+attestation would require a third party observing execution.
+
+The final publication event also commits to a canonical SHA-256 digest of the
+complete receipt body, including the multiple-testing adjustments. Verification
+recomputes that commitment and the event chain before checking the signature,
+so altering a result field invalidates the signed root.
 
 The 20 visible cases in `research_agent_eval_v1.json` were frozen before
-orchestration. They are a preregistered contract-regression suite. Because the
-future implementation can see them, their eventual pass rate will not be
+orchestration. They are a preregistered contract-regression suite and now pass
+in both runtimes. Because implementation can see them, the pass rate is not
 described as held out or unbiased. A planner-quality holdout may be authored
-only after the planner prompt and orchestration policy are frozen.
+only after a planner prompt and orchestration policy are frozen.
 
 The complete frozen contract and implementation order are in
 [`platform/research-agent/PREREGISTRATION.md`](platform/research-agent/PREREGISTRATION.md).
+Runtime details and the public receipt key are documented in
+[`docs/RESEARCH_AGENT_EXECUTION.md`](docs/RESEARCH_AGENT_EXECUTION.md).

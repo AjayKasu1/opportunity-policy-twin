@@ -11,6 +11,7 @@ import {
   ledgerEventHash,
   publicationOutcome,
   researchPlanDigest,
+  researchReceiptContentDigest,
   summarizeLedger,
   validateResearchPlanSpec,
   validateResearchReceipt,
@@ -189,10 +190,6 @@ async function receiptPayload(): Promise<ResearchReceipt> {
       eventType: "verification_completed" as const,
       statusCode: "VERIFICATION_PASSED",
     },
-    {
-      eventType: "publication_decided" as const,
-      statusCode: "PUBLICATION_ALLOWED",
-    },
   ];
   for (const [sequence, spec] of specs.entries()) {
     const next = await event({
@@ -204,53 +201,79 @@ async function receiptPayload(): Promise<ResearchReceipt> {
     events.push(next);
     previous = next.event_hash;
   }
+  const approval: ResearchReceipt["approval"] = {
+    plan_digest: planDigest,
+    decision: "approved",
+    decided_at: "2026-08-03T12:00:00Z",
+    decided_by: "human-reviewer",
+    exact_plan_was_visible: true,
+    any_plan_edit_requires_new_digest_and_approval: true,
+  };
+  const summary = summarizeLedger(plan, events);
+  const multipleTesting: ResearchReceipt["multiple_testing"] = {
+    method: "none",
+    alpha: 0.05,
+    correction_count: 1,
+    correction_count_rule: CORRECTION_COUNT_RULE,
+    adjustments: [
+      {
+        hypothesis_id: "H1",
+        raw_p_value: 0.5,
+        adjusted_p_value: 0.5,
+        outcome: "null",
+      },
+    ],
+  };
+  const verification: ResearchReceipt["verification"] = {
+    status: "passed",
+    chain_valid: true,
+    plan_digest_matches_approval: true,
+    ledger_complete: true,
+    correction_recomputed: true,
+    all_attempts_recorded: true,
+    null_results_reported: true,
+    citation_counts_reconciled: true,
+    failure_codes: [],
+  };
+  const publication: ResearchReceipt["publication"] = {
+    classification: "confirmatory",
+    allowed: true,
+    reason_codes: [],
+    final_report_digest: "e".repeat(64),
+  };
+  const contentDigest = await researchReceiptContentDigest({
+    schema_version: "1.0.0",
+    contract_version: "verified-research-agent-contract-v1",
+    plan,
+    plan_digest: planDigest,
+    approval,
+    events_before_publication: events,
+    summary,
+    multiple_testing: multipleTesting,
+    verification,
+    publication,
+  });
+  const publicationEvent = await event({
+    sequence: events.length,
+    eventType: "publication_decided",
+    previousHash: previous,
+    planDigest,
+    statusCode:
+      `PUBLICATION_ALLOWED:RECEIPT_CONTENT_SHA256:${contentDigest}`,
+  });
+  events.push(publicationEvent);
   return {
     schema_version: "1.0.0",
     contract_version: "verified-research-agent-contract-v1",
     plan,
     plan_digest: planDigest,
-    approval: {
-      plan_digest: planDigest,
-      decision: "approved",
-      decided_at: "2026-08-03T12:00:00Z",
-      decided_by: "human-reviewer",
-      exact_plan_was_visible: true,
-      any_plan_edit_requires_new_digest_and_approval: true,
-    },
+    approval,
     events,
-    ledger_root: events.at(-1)?.event_hash ?? "",
-    summary: summarizeLedger(plan, events),
-    multiple_testing: {
-      method: "none",
-      alpha: 0.05,
-      correction_count: 1,
-      correction_count_rule: CORRECTION_COUNT_RULE,
-      adjustments: [
-        {
-          hypothesis_id: "H1",
-          raw_p_value: 0.5,
-          adjusted_p_value: 0.5,
-          outcome: "null",
-        },
-      ],
-    },
-    verification: {
-      status: "passed",
-      chain_valid: true,
-      plan_digest_matches_approval: true,
-      ledger_complete: true,
-      correction_recomputed: true,
-      all_attempts_recorded: true,
-      null_results_reported: true,
-      citation_counts_reconciled: true,
-      failure_codes: [],
-    },
-    publication: {
-      classification: "confirmatory",
-      allowed: true,
-      reason_codes: [],
-      final_report_digest: "e".repeat(64),
-    },
+    ledger_root: publicationEvent.event_hash,
+    summary,
+    multiple_testing: multipleTesting,
+    verification,
+    publication,
     proof: {
       algorithm: "Ed25519",
       key_id: "deployment_key_v1",
@@ -321,6 +344,10 @@ describe("frozen research-agent contract parity", () => {
 
   it("recomputes receipt summaries and rejects tampering", async () => {
     const receipt = await receiptPayload();
+    expect(receipt.events.at(-1)?.status_code).toBe(
+      "PUBLICATION_ALLOWED:RECEIPT_CONTENT_SHA256:" +
+        "4774a4ff36caf562d5a3f29acb69b3cd78afb2fe2d6ed0b7fd5a4264a533c5d1",
+    );
     await expect(validateResearchReceipt(receipt)).resolves.toEqual(receipt);
 
     const summaryTamper = structuredClone(receipt);

@@ -22,6 +22,10 @@
       {
         "name": "COMPILER_BUDGET",
         "class_name": "CompilerBudget"
+      },
+      {
+        "name": "RESEARCH_AGENT",
+        "class_name": "ResearchAgent"
       }
     ]
   },
@@ -33,8 +37,19 @@
     "CompilerBudget": {
       "type": "durable-object",
       "storage": "sqlite"
+    },
+    "ResearchAgent": {
+      "type": "durable-object",
+      "storage": "sqlite"
     }
   },
+  "workflows": [
+    {
+      "name": "research-execution",
+      "binding": "RESEARCH_EXECUTION",
+      "class_name": "ResearchExecutionWorkflow"
+    }
+  ],
   "ratelimits": [
     {
       "name": "QUERY_RATE_LIMITER",

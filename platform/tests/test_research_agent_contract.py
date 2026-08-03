@@ -18,6 +18,7 @@ from opportunity_data.research_contract import (
     ledger_event_hash,
     publication_outcome,
     research_plan_digest,
+    research_receipt_content_digest,
     summarize_ledger,
 )
 
@@ -219,10 +220,6 @@ def _receipt_payload() -> dict:
             event_type="verification_completed",
             status_code="VERIFICATION_PASSED",
         ),
-        dict(
-            event_type="publication_decided",
-            status_code="PUBLICATION_ALLOWED",
-        ),
     ]
     for sequence, event_spec in enumerate(event_specs):
         event = _event(
@@ -233,54 +230,84 @@ def _receipt_payload() -> dict:
         )
         events.append(event)
         previous = event.event_hash
+    approval = {
+        "plan_digest": plan_digest,
+        "decision": "approved",
+        "decided_at": "2026-08-03T12:00:00Z",
+        "decided_by": "human-reviewer",
+        "exact_plan_was_visible": True,
+        "any_plan_edit_requires_new_digest_and_approval": True,
+    }
     summary = summarize_ledger(plan, events)
+    multiple_testing = {
+        "method": "none",
+        "alpha": 0.05,
+        "correction_count": 1,
+        "correction_count_rule": CORRECTION_COUNT_RULE,
+        "adjustments": [
+            {
+                "hypothesis_id": "H1",
+                "raw_p_value": 0.5,
+                "adjusted_p_value": 0.5,
+                "outcome": "null",
+            }
+        ],
+    }
+    verification = {
+        "status": "passed",
+        "chain_valid": True,
+        "plan_digest_matches_approval": True,
+        "ledger_complete": True,
+        "correction_recomputed": True,
+        "all_attempts_recorded": True,
+        "null_results_reported": True,
+        "citation_counts_reconciled": True,
+        "failure_codes": [],
+    }
+    publication = {
+        "classification": "confirmatory",
+        "allowed": True,
+        "reason_codes": [],
+        "final_report_digest": "e" * 64,
+    }
+    content_digest = research_receipt_content_digest(
+        {
+            "schema_version": "1.0.0",
+            "contract_version": "verified-research-agent-contract-v1",
+            "plan": plan.model_dump(mode="json"),
+            "plan_digest": plan_digest,
+            "approval": approval,
+            "events_before_publication": [
+                event.model_dump(mode="json") for event in events
+            ],
+            "summary": summary,
+            "multiple_testing": multiple_testing,
+            "verification": verification,
+            "publication": publication,
+        }
+    )
+    publication_event = _event(
+        sequence=len(events),
+        previous_hash=previous,
+        plan_digest=plan_digest,
+        event_type="publication_decided",
+        status_code=(
+            "PUBLICATION_ALLOWED:RECEIPT_CONTENT_SHA256:" + content_digest
+        ),
+    )
+    events.append(publication_event)
     return {
         "schema_version": "1.0.0",
         "contract_version": "verified-research-agent-contract-v1",
         "plan": plan.model_dump(mode="json"),
         "plan_digest": plan_digest,
-        "approval": {
-            "plan_digest": plan_digest,
-            "decision": "approved",
-            "decided_at": "2026-08-03T12:00:00Z",
-            "decided_by": "human-reviewer",
-            "exact_plan_was_visible": True,
-            "any_plan_edit_requires_new_digest_and_approval": True,
-        },
+        "approval": approval,
         "events": [event.model_dump(mode="json") for event in events],
         "ledger_root": events[-1].event_hash,
         "summary": summary,
-        "multiple_testing": {
-            "method": "none",
-            "alpha": 0.05,
-            "correction_count": 1,
-            "correction_count_rule": CORRECTION_COUNT_RULE,
-            "adjustments": [
-                {
-                    "hypothesis_id": "H1",
-                    "raw_p_value": 0.5,
-                    "adjusted_p_value": 0.5,
-                    "outcome": "null",
-                }
-            ],
-        },
-        "verification": {
-            "status": "passed",
-            "chain_valid": True,
-            "plan_digest_matches_approval": True,
-            "ledger_complete": True,
-            "correction_recomputed": True,
-            "all_attempts_recorded": True,
-            "null_results_reported": True,
-            "citation_counts_reconciled": True,
-            "failure_codes": [],
-        },
-        "publication": {
-            "classification": "confirmatory",
-            "allowed": True,
-            "reason_codes": [],
-            "final_report_digest": "e" * 64,
-        },
+        "multiple_testing": multiple_testing,
+        "verification": verification,
+        "publication": publication,
         "proof": {
             "algorithm": "Ed25519",
             "key_id": "deployment_key_v1",
@@ -313,6 +340,11 @@ class ResearchAgentContractTests(unittest.TestCase):
 
     def test_receipt_recomputes_chain_and_summary(self) -> None:
         receipt = ResearchReceipt.model_validate(_receipt_payload())
+        self.assertEqual(
+            receipt.events[-1].status_code,
+            "PUBLICATION_ALLOWED:RECEIPT_CONTENT_SHA256:"
+            "4774a4ff36caf562d5a3f29acb69b3cd78afb2fe2d6ed0b7fd5a4264a533c5d1",
+        )
         self.assertEqual(receipt.summary.null_results, 1)
         self.assertEqual(receipt.events[0].previous_event_hash, receipt.plan_digest)
         self.assertEqual(receipt.ledger_root, receipt.events[-1].event_hash)
@@ -326,6 +358,11 @@ class ResearchAgentContractTests(unittest.TestCase):
         broken["events"][2]["previous_event_hash"] = "f" * 64
         with self.assertRaises(ValidationError):
             ResearchReceipt.model_validate(broken)
+
+        result_tamper = _receipt_payload()
+        result_tamper["multiple_testing"]["adjustments"][0]["raw_p_value"] = 0.01
+        with self.assertRaises(ValidationError):
+            ResearchReceipt.model_validate(result_tamper)
 
     def test_execution_key_distinguishes_real_retries(self) -> None:
         base = {
