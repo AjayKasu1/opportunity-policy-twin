@@ -49,6 +49,9 @@ jobs:
       - name: Validate committed spatial artifact
         run: make spatial-test
 
+      - name: Validate frozen research-agent contract
+        run: make research-agent-contract-test
+
       - name: Run platform fixture smoke test
         run: make platform-smoke
 

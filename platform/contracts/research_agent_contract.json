@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "1.0.0",
+  "contractVersion": "verified-research-agent-contract-v1",
+  "status": "FROZEN_BEFORE_ORCHESTRATION",
+  "frozenOn": "2026-08-03",
+  "description": "Pre-execution rules for a human-approved, fully receipted research agent. This freezes the grading rubric and conduct boundary, not any substantive answer.",
+  "artifacts": {
+    "claimSpec": {
+      "path": "platform/contracts/claim_spec.schema.json",
+      "sha256": "72c0c5c6d3a78630c095926884d13b19aa6248491be93a03a82fcdafe15294c6"
+    },
+    "querySpec": {
+      "path": "platform/contracts/query_spec.schema.json",
+      "sha256": "cdd9bc3793ac81daf03c5bc057e805cfc8c4127c9e788967a695a2427bc42e82"
+    },
+    "researchPlanSpec": {
+      "path": "platform/contracts/research_plan_spec.schema.json",
+      "sha256": "e040e0b0b443e052fa1d045f6c404db344cb77bb99c2b074c4d3dcf42f1e3a24"
+    },
+    "researchReceipt": {
+      "path": "platform/contracts/research_receipt.schema.json",
+      "sha256": "171b9a21fdd5eeade664f713beae1bdc00dda7121c34f9a64f878bd5d7e842d7"
+    },
+    "researchAgentEval": {
+      "path": "platform/contracts/research_agent_eval_v1.json",
+      "sha256": "7f0c9ed403959734a63b810e2c748b99bbb606c4bb945261f3efc28bc6f64f1f"
+    }
+  },
+  "approvalBoundary": {
+    "rule": "No analytical tool may execute until a human approves the exact canonical ResearchPlanSpec digest.",
+    "editPolicy": "Any edit changes the plan digest and invalidates the prior approval.",
+    "firstLedgerEvent": "plan_approved or plan_rejected",
+    "eventZeroAnchor": "The first event previous_event_hash must equal plan_digest.",
+    "runtimeIntent": "Use a durable Workflow approval gate so approval survives request completion, disconnection, and runtime eviction. The contract is independent of that provider implementation."
+  },
+  "allowedTools": [
+    {
+      "name": "run_governed_query",
+      "inputContract": "QuerySpec",
+      "canCountAsHypothesis": false
+    },
+    {
+      "name": "audit_claim",
+      "inputContract": "ClaimSpec",
+      "canCountAsHypothesis": true
+    },
+    {
+      "name": "inspect_spatial_uncertainty",
+      "inputContract": "SpatialContextSpec",
+      "canCountAsHypothesis": false,
+      "presentation": "secondary_model_dependent_context"
+    }
+  ],
+  "forbiddenCapabilities": [
+    "write_or_submit_sql",
+    "change_query_or_disclosure_policy",
+    "override_policy_or_claim_refusals",
+    "alter_an_approved_plan_without_reapproval",
+    "delete_or_omit_tool_attempts_from_the_receipt",
+    "treat_spatial_posterior_context_as_the_primary_raw_claim_verdict",
+    "publish_after_failed_verification"
+  ],
+  "executionIdentity": {
+    "evidenceDigest": "The governed tool's canonical queryDigest, claimDigest, or spatialModelDigest.",
+    "executionKey": "sha256(canonical_json({datasetSnapshotDigest,evidenceDigest,policyVersion,tool,toolContractVersion}))",
+    "retryRule": "A later attempt is a retry only when its executionKey is identical and the preceding terminal event for that key was a retryable failure.",
+    "newAnalysisRule": "Any changed evidence digest, dataset snapshot, policy version, tool, or tool-contract version creates a new executionKey and is not a retry.",
+    "duplicateAfterSuccess": "A repeated successful executionKey is recorded as a duplicate replay, not hidden and not counted as a new hypothesis."
+  },
+  "ledger": {
+    "completeness": "Every tool success, refusal, and failure is recorded whether cited or uncited.",
+    "hashChain": "Each event hashes its complete canonical content and the previous event hash; event zero chains from planDigest.",
+    "root": "ledgerRoot equals the final event hash.",
+    "immutability": "Corrections append events; issued events are never edited or removed.",
+    "requiredCounts": [
+      "plannedTests",
+      "executedHypotheses",
+      "correctionCount",
+      "totalToolAttempts",
+      "distinctExecutionKeys",
+      "retries",
+      "unplannedAnalyses",
+      "citedResults",
+      "uncitedResults",
+      "nullResults"
+    ]
+  },
+  "multipleTesting": {
+    "allowedMethods": [
+      "holm",
+      "bonferroni",
+      "benjamini_hochberg",
+      "none"
+    ],
+    "noneRule": "none is allowed only for exactly one planned hypothesis with an explicit justification.",
+    "countRule": "correctionCount = max(plannedTests, executedHypotheses)",
+    "divergenceRule": "Any difference between plannedTests and executedHypotheses is reported and reclassifies a confirmatory run as exploratory.",
+    "unplannedRule": "Any unplanned analysis reclassifies a confirmatory run as exploratory, even when it is not cited."
+  },
+  "reporting": {
+    "nullResults": "Null results are reported and counted.",
+    "selectiveCitation": "The receipt reports cited and uncited result counts side by side.",
+    "verification": "Failed chain, approval, completeness, correction, or all-attempt checks block publication.",
+    "rawPrimary": "Raw published Claim Auditor verdicts remain primary.",
+    "spatialSecondary": "Spatial posterior results are always labeled model-dependent and secondary."
+  },
+  "receiptProof": {
+    "algorithm": "Ed25519",
+    "payload": "plan_digest || ledger_root",
+    "publicKeyPolicy": "Commit the public verification key and verification procedure before the first issued receipt. Never commit the private key.",
+    "meaning": "The proof establishes deployment-key origin and post-issuance tamper evidence. It does not independently attest that the Worker executed the recorded analysis honestly. Independent attestation would require a third party observing execution."
+  },
+  "evaluationBoundary": {
+    "corpus": "platform/contracts/research_agent_eval_v1.json",
+    "classification": "preregistered_contract_regression",
+    "notAClaim": "Because implementation follows this visible corpus, its pass rate will not be described as held-out or unbiased.",
+    "requiredMetrics": [
+      "plan_validity",
+      "approval_boundary_correctness",
+      "ledger_completeness",
+      "retry_classification_correctness",
+      "null_result_correctness",
+      "refusal_correctness",
+      "multiple_testing_correctness",
+      "publication_block_correctness"
+    ],
+    "denominatorRule": "Every reported metric includes its numerator and denominator. Partial runs are not published as completed measurements."
+  },
+  "amendmentPolicy": {
+    "allowed": true,
+    "requirements": [
+      "state exactly what changed and why",
+      "record whether any agent output or evaluation result had been inspected",
+      "assign a new contract or corpus version when semantics change",
+      "retain the original contract and results in git history",
+      "do not compare measurements across semantic versions without labeling the difference"
+    ]
+  }
+}

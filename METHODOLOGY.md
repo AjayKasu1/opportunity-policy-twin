@@ -480,3 +480,59 @@ JSON fixtures. The suite also audits provenance over every validated warehouse
 record. Percentages are reported with their denominators; the suite is a
 regression baseline, not evidence of general model accuracy or a disclosure
 certification.
+
+## Verified Research Agent preregistration
+
+The repository freezes `verified-research-agent-contract-v1` before any
+multi-step orchestration code or agent evaluation. This is a preregistration of
+the grading rubric and conduct boundary, not a claim that the agent already
+exists and not a frozen substantive answer.
+
+The immutable `ResearchPlanSpec` contains the question, dataset snapshot,
+hypotheses, exact governed tool inputs, alpha, named multiple-testing method,
+success rule, null-result rule, and reporting policy. The canonical plan digest
+must be shown to and approved by a human before execution. Any edit produces a
+new digest and requires new approval.
+
+Version 1 permits only the existing deterministic interfaces:
+
+- `run_governed_query(QuerySpec)` for descriptive context;
+- `audit_claim(ClaimSpec)` for hypothesis tests; and
+- `inspect_spatial_uncertainty(SpatialContextSpec)` for secondary,
+  model-dependent context.
+
+Every terminal tool attempt receives an execution key binding the governed
+evidence digest, dataset snapshot, policy version, tool, and tool-contract
+version. An identical key after a retryable failure is a retry. Any changed key
+is a new analysis. This prevents a reformulated hypothesis or changed data
+snapshot from being disguised as an operational retry.
+
+The receipt's first event chains from the approved plan digest. Every event then
+hashes its canonical content and the previous hash. The ledger records all
+successes, refusals, and failures whether cited or uncited. Summary counts are
+recomputed from the event rows rather than trusted as supplied headlines.
+
+The multiple-testing denominator is fixed as:
+
+\[
+m = \max(m_{planned}, m_{executed}).
+\]
+
+Any unplanned analysis or difference between planned and executed hypotheses
+reclassifies a confirmatory run as exploratory. Null results remain reportable
+results. Missing attempts, hidden nulls, unreconciled citation counts, a broken
+hash chain, approval mismatch, or a stale correction block publication.
+
+The finalized receipt is designed for an Ed25519 proof over `planDigest ||
+ledgerRoot`. That proof establishes deployment-key origin and post-issuance
+tamper evidence, not honest execution. Independent attestation would require a
+third party observing execution.
+
+The 20 visible cases in `research_agent_eval_v1.json` were frozen before
+orchestration. They are a preregistered contract-regression suite. Because the
+future implementation can see them, their eventual pass rate will not be
+described as held out or unbiased. A planner-quality holdout may be authored
+only after the planner prompt and orchestration policy are frozen.
+
+The complete frozen contract and implementation order are in
+[`platform/research-agent/PREREGISTRATION.md`](platform/research-agent/PREREGISTRATION.md).

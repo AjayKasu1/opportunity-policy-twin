@@ -182,7 +182,25 @@ structured-controls-only mode. The deterministic Claim Auditor remains
 available. Prompt-cache misses can increase cost and latency but do not change
 the contract.
 
-## 7. Disclosure controls are a public-data demonstration
+## 7. The Verified Research Agent is preregistered, not implemented
+
+The repository now contains a frozen `ResearchPlanSpec`, execution-ledger
+contract, receipt schema, and 20-case contract-regression corpus. There is no
+multi-step research agent and no MCP server in the deployed product. The freeze
+defines what later implementation must obey; it is not evidence that an agent
+already follows those rules.
+
+The regression corpus is visible to future implementation. A pass rate on it
+will measure contract conformance, not held-out or unbiased agent quality. A
+separate planner holdout may be authored only after the planner prompt and
+orchestration policy are frozen.
+
+The planned Ed25519 receipt proof establishes deployment-key origin and
+post-issuance tamper evidence. It cannot prove that the Worker executed the
+recorded analysis honestly. Independent attestation would require a third party
+observing execution.
+
+## 8. Disclosure controls are a public-data demonstration
 
 The default `cell_count >= 50` rule is a conservative demonstration threshold,
 not a policy approved by a data owner. The query compiler also enforces row,
@@ -211,7 +229,7 @@ schema also rejects `cell_count < 50`, and the Worker repeats the check at
 runtime. This is defense in depth, not a claim that disclosure violations are
 impossible.
 
-## 8. Evaluation results are fixture-bounded
+## 9. Evaluation results are fixture-bounded
 
 The reported v2 evaluation contains 38 targeted cases:
 
@@ -228,7 +246,7 @@ The Claim Compiler's 48-case tuned regression corpus and 15-case frozen holdout
 are reported separately. Fixture validation in CI does not contribute to any
 model-accuracy claim.
 
-## 9. Geography and time are constrained
+## 10. Geography and time are constrained
 
 The Opportunity Atlas estimates describe children born from 1978 through 1983
 and use 2010 Census tract definitions. They should not be read as measurements
@@ -239,7 +257,7 @@ shortlist. Its review weighting operates only within that supplied candidate
 set. It neither recreates Opportunity Insights' selection process nor evaluates
 excluded neighborhoods.
 
-## 10. Scores support review, not decisions
+## 11. Scores support review, not decisions
 
 The tract priority score and candidate review score are transparent,
 user-adjustable ordering devices. They are not official Opportunity Insights
@@ -249,7 +267,7 @@ The interface intentionally does not combine unlike quantities such as families
 served, places funded, and evaluation capacity into one synthetic impact total.
 Human judgment and additional evidence remain necessary.
 
-## 11. Benchmarks are machine-specific
+## 12. Benchmarks are machine-specific
 
 Runtime measurements report their iteration counts and environment. They are
 useful for regression detection on comparable hardware, not universal latency
@@ -267,7 +285,7 @@ rows. D1 duration excludes network and rendering time, so these values are not
 end-to-end latency guarantees. The dated receipt is in
 [`docs/D1_DEPLOYMENT.md`](docs/D1_DEPLOYMENT.md).
 
-## 12. Operational production controls are not present
+## 13. Operational production controls are not present
 
 The public demonstration has a strongly consistent 25-query budget per opaque
 browser session and a generous IP-based edge rate limiter. The latter is

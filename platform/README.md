@@ -102,6 +102,27 @@ empirical Bayes, while the 95% interval for the fold-level spatial-minus-EB
 difference was [-0.01376, 0.00082]. Because zero is inside the interval, the
 artifact reports `NO_DETECTED_RMSE_IMPROVEMENT`.
 
+## Verified Research Agent contract freeze
+
+The repository freezes the conduct contract for a future multi-step research
+agent before any orchestration code exists:
+
+```bash
+make research-agent-contract-test
+```
+
+The freeze includes a strict `ResearchPlanSpec`, a plan-digest approval gate,
+execution keys that distinguish exact retries from new analyses, a complete
+hash-chained receipt, `max(plannedTests, executedHypotheses)` multiple-testing
+accounting, null-result reporting, cited and uncited result reconciliation, and
+publication-blocking verification rules. The visible 20-case corpus is labeled
+contract regression, not held out, because the future implementation can see
+it.
+
+This is a contract and preregistration, not a functioning agent or MCP server.
+See
+[`research-agent/PREREGISTRATION.md`](research-agent/PREREGISTRATION.md).
+
 ## Query contract
 
 The UI, CLI, or any future model adapter never supplies SQL. It submits a

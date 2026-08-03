@@ -15,7 +15,7 @@ SPATIAL_R_LIB ?= .r-spatial
 RSCRIPT ?= Rscript
 PLATFORM_ENV = PYTHONPATH=platform
 
-.PHONY: all install spatial-install spatial-r-install spatial-r-check platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke spatial-download spatial-freeze spatial-export spatial-fit spatial-test d1-export d1-local
+.PHONY: all install spatial-install spatial-r-install spatial-r-check platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-catalog platform-evals platform-test platform-smoke research-agent-contract-test spatial-download spatial-freeze spatial-export spatial-fit spatial-test d1-export d1-local
 
 all: platform-download platform-warehouse platform-synthetic platform-index platform-schema platform-evals platform-catalog platform-test
 
@@ -67,7 +67,9 @@ platform-index:
 platform-schema:
 	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data schema \
 		--output platform/contracts/query_spec.schema.json \
-		--claim-output platform/contracts/claim_spec.schema.json
+		--claim-output platform/contracts/claim_spec.schema.json \
+		--research-plan-output platform/contracts/research_plan_spec.schema.json \
+		--research-receipt-output platform/contracts/research_receipt.schema.json
 	node scripts/generate-claim-compiler-schema.mjs
 
 platform-catalog:
@@ -84,6 +86,9 @@ platform-evals:
 
 platform-test:
 	$(PLATFORM_ENV) $(PYTHON) -m unittest discover -s platform/tests -p "test_*.py"
+
+research-agent-contract-test: | install
+	$(PLATFORM_ENV) $(PYTHON) -m unittest discover -s platform/tests -p "test_research_agent_contract.py"
 
 platform-smoke: platform-test
 	$(PLATFORM_ENV) $(PYTHON) -m opportunity_data build \

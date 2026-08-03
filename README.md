@@ -197,6 +197,18 @@ It never inserts artificial island-to-mainland edges. Generated fit files stay
 out of Git; the verified summary and 512 quantized display draws are committed
 as `public/data/ma_spatial_posterior.json` with an object digest.
 
+Validate the frozen Verified Research Agent contract:
+
+```bash
+make research-agent-contract-test
+```
+
+This validates the immutable `ResearchPlanSpec`, plan-anchored receipt and
+ledger rules, schema hashes, and 20-case contract-regression corpus. It does not
+run an agent and is not an MCP server. The contract was frozen before any
+orchestration implementation or agent evaluation. See
+[`platform/research-agent/PREREGISTRATION.md`](platform/research-agent/PREREGISTRATION.md).
+
 The deployed gateway was verified on July 30, 2026. Cloudflare reported a
 208,756,736-byte database after the indexed import. A representative
 Massachusetts lookup returned five records from seven D1 rows read in 0.4346 ms.
@@ -233,8 +245,9 @@ bundle. If the key is absent, rate limited, refused, or over its conservative
 daily model-call ceiling, the product stays in structured-controls-only mode.
 The deterministic Claim Auditor works identically.
 
-The **Tests & Build** workflow runs fixture-based platform smoke tests, analysis
-tests, application and Worker type checks, 57 Worker-runtime tests, lint, and
+The **Tests & Build** workflow runs fixture-based platform smoke tests, the
+frozen research-agent contract tests, analysis tests, application and Worker
+type checks, 65 Worker-runtime tests, lint, and
 the production web build on pushes and pull requests. The Worker suite includes
 the shared seven-case claim contract. The separately labeled
 **National Rebuild** workflow runs `make all` from the checksummed registry each

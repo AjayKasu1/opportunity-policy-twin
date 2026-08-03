@@ -1,0 +1,1409 @@
+{
+  "$defs": {
+    "ApprovalRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "any_plan_edit_requires_new_digest_and_approval": {
+          "const": true,
+          "title": "Any Plan Edit Requires New Digest And Approval",
+          "type": "boolean"
+        },
+        "decided_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Decided At",
+          "type": "string"
+        },
+        "decided_by": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Decided By",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "approved",
+            "rejected"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "exact_plan_was_visible": {
+          "const": true,
+          "title": "Exact Plan Was Visible",
+          "type": "boolean"
+        },
+        "plan_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Plan Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan_digest",
+        "decision",
+        "decided_at",
+        "decided_by",
+        "exact_plan_was_visible",
+        "any_plan_edit_requires_new_digest_and_approval"
+      ],
+      "title": "ApprovalRecord",
+      "type": "object"
+    },
+    "ClaimAuditAction": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "claim_spec": {
+          "$ref": "#/$defs/ClaimSpec"
+        },
+        "hypothesis_id": {
+          "pattern": "^H[1-9]\\d*$",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "result_role": {
+          "const": "hypothesis_test",
+          "title": "Result Role",
+          "type": "string"
+        },
+        "tool": {
+          "const": "audit_claim",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_id",
+        "tool",
+        "hypothesis_id",
+        "result_role",
+        "claim_spec"
+      ],
+      "title": "ClaimAuditAction",
+      "type": "object"
+    },
+    "ClaimSpec": {
+      "additionalProperties": false,
+      "description": "The only claim shape accepted by the deterministic auditor.",
+      "properties": {
+        "claim_type": {
+          "default": "descriptive_comparison",
+          "enum": [
+            "descriptive_comparison",
+            "causal_effect"
+          ],
+          "title": "Claim Type",
+          "type": "string"
+        },
+        "direction": {
+          "default": "greater_than",
+          "enum": [
+            "greater_than",
+            "less_than"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "left": {
+          "$ref": "#/$defs/ClaimTarget"
+        },
+        "right": {
+          "$ref": "#/$defs/ClaimTarget"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "ClaimSpec",
+      "type": "object"
+    },
+    "ClaimTarget": {
+      "additionalProperties": false,
+      "description": "One population and geography referenced by a ClaimSpec.",
+      "properties": {
+        "geo_id": {
+          "pattern": "^\\d{11}$",
+          "title": "Geo Id",
+          "type": "string"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "parent_percentile": {
+          "default": 25,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Parent Percentile",
+          "type": "integer"
+        },
+        "race": {
+          "default": "pooled",
+          "enum": [
+            "pooled",
+            "black",
+            "hisp",
+            "white",
+            "asian",
+            "natam"
+          ],
+          "title": "Race",
+          "type": "string"
+        },
+        "sex": {
+          "default": "pooled",
+          "enum": [
+            "pooled",
+            "female",
+            "male"
+          ],
+          "title": "Sex",
+          "type": "string"
+        }
+      },
+      "required": [
+        "geo_id",
+        "outcome"
+      ],
+      "title": "ClaimTarget",
+      "type": "object"
+    },
+    "DatasetSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_contract_version": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Claim Contract Version",
+          "type": "string"
+        },
+        "dataset_version": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Dataset Version",
+          "type": "string"
+        },
+        "minimum_cell_count": {
+          "minimum": 1,
+          "title": "Minimum Cell Count",
+          "type": "number"
+        },
+        "policy_version": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "query_contract_version": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Query Contract Version",
+          "type": "string"
+        },
+        "registry_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Registry Digest",
+          "type": "string"
+        },
+        "source_digests": {
+          "items": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Digests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "registry_digest",
+        "source_digests",
+        "dataset_version",
+        "policy_version",
+        "minimum_cell_count",
+        "query_contract_version",
+        "claim_contract_version"
+      ],
+      "title": "DatasetSnapshot",
+      "type": "object"
+    },
+    "GovernedQueryAction": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "hypothesis_id": {
+          "title": "Hypothesis Id",
+          "type": "null"
+        },
+        "query_spec": {
+          "$ref": "#/$defs/QuerySpec"
+        },
+        "result_role": {
+          "const": "descriptive_context",
+          "title": "Result Role",
+          "type": "string"
+        },
+        "tool": {
+          "const": "run_governed_query",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_id",
+        "tool",
+        "hypothesis_id",
+        "result_role",
+        "query_spec"
+      ],
+      "title": "GovernedQueryAction",
+      "type": "object"
+    },
+    "HypothesisSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "alpha": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Alpha",
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "greater_than",
+            "less_than"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "family_id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+          "title": "Family Id",
+          "type": "string"
+        },
+        "hypothesis_id": {
+          "pattern": "^H[1-9]\\d*$",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "null_result_rule": {
+          "const": "report_not_supported",
+          "title": "Null Result Rule",
+          "type": "string"
+        },
+        "null_statement": {
+          "maxLength": 1000,
+          "minLength": 10,
+          "title": "Null Statement",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 1000,
+          "minLength": 10,
+          "title": "Statement",
+          "type": "string"
+        },
+        "success_rule": {
+          "const": "adjusted_p_value_below_alpha_and_direction_matches",
+          "title": "Success Rule",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "statement",
+        "null_statement",
+        "direction",
+        "family_id",
+        "alpha",
+        "success_rule",
+        "null_result_rule"
+      ],
+      "title": "HypothesisSpec",
+      "type": "object"
+    },
+    "LedgerEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attempt"
+        },
+        "attempt_kind": {
+          "enum": [
+            "not_applicable",
+            "planned",
+            "retry",
+            "unplanned"
+          ],
+          "title": "Attempt Kind",
+          "type": "string"
+        },
+        "cited_in_report": {
+          "title": "Cited In Report",
+          "type": "boolean"
+        },
+        "counts_as_executed_hypothesis": {
+          "title": "Counts As Executed Hypothesis",
+          "type": "boolean"
+        },
+        "d1_queries": {
+          "minimum": 0,
+          "title": "D1 Queries",
+          "type": "integer"
+        },
+        "d1_rows_read": {
+          "minimum": 0,
+          "title": "D1 Rows Read",
+          "type": "integer"
+        },
+        "event_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "enum": [
+            "plan_approved",
+            "plan_rejected",
+            "tool_succeeded",
+            "tool_refused",
+            "tool_failed",
+            "report_drafted",
+            "verification_completed",
+            "publication_decided"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "evidence_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence Digest"
+        },
+        "execution_key": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Execution Key"
+        },
+        "hypothesis_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hypothesis Id"
+        },
+        "occurred_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Occurred At",
+          "type": "string"
+        },
+        "plan_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Plan Digest",
+          "type": "string"
+        },
+        "planned_action_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Planned Action Id"
+        },
+        "previous_event_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Previous Event Hash",
+          "type": "string"
+        },
+        "result_class": {
+          "enum": [
+            "none",
+            "supported",
+            "contradicted",
+            "null",
+            "refused",
+            "failed",
+            "context"
+          ],
+          "title": "Result Class",
+          "type": "string"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "sequence": {
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "status_code": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Status Code",
+          "type": "string"
+        },
+        "tool": {
+          "anyOf": [
+            {
+              "enum": [
+                "run_governed_query",
+                "audit_claim",
+                "inspect_spatial_uncertainty"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tool"
+        }
+      },
+      "required": [
+        "sequence",
+        "event_id",
+        "event_type",
+        "occurred_at",
+        "plan_digest",
+        "previous_event_hash",
+        "event_hash",
+        "planned_action_id",
+        "hypothesis_id",
+        "tool",
+        "evidence_digest",
+        "execution_key",
+        "attempt",
+        "attempt_kind",
+        "status_code",
+        "result_class",
+        "counts_as_executed_hypothesis",
+        "cited_in_report",
+        "retryable",
+        "d1_queries",
+        "d1_rows_read"
+      ],
+      "title": "LedgerEvent",
+      "type": "object"
+    },
+    "LedgerSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "cited_results": {
+          "minimum": 0,
+          "title": "Cited Results",
+          "type": "integer"
+        },
+        "correction_count": {
+          "minimum": 1,
+          "title": "Correction Count",
+          "type": "integer"
+        },
+        "correction_count_rule": {
+          "const": "max_planned_tests_executed_hypotheses",
+          "title": "Correction Count Rule",
+          "type": "string"
+        },
+        "distinct_execution_keys": {
+          "minimum": 0,
+          "title": "Distinct Execution Keys",
+          "type": "integer"
+        },
+        "executed_hypotheses": {
+          "minimum": 0,
+          "title": "Executed Hypotheses",
+          "type": "integer"
+        },
+        "null_results": {
+          "minimum": 0,
+          "title": "Null Results",
+          "type": "integer"
+        },
+        "planned_executed_divergence": {
+          "title": "Planned Executed Divergence",
+          "type": "boolean"
+        },
+        "planned_tests": {
+          "minimum": 1,
+          "title": "Planned Tests",
+          "type": "integer"
+        },
+        "retries": {
+          "minimum": 0,
+          "title": "Retries",
+          "type": "integer"
+        },
+        "total_tool_attempts": {
+          "minimum": 0,
+          "title": "Total Tool Attempts",
+          "type": "integer"
+        },
+        "uncited_results": {
+          "minimum": 0,
+          "title": "Uncited Results",
+          "type": "integer"
+        },
+        "unplanned_analyses": {
+          "minimum": 0,
+          "title": "Unplanned Analyses",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "planned_tests",
+        "executed_hypotheses",
+        "correction_count",
+        "correction_count_rule",
+        "total_tool_attempts",
+        "distinct_execution_keys",
+        "retries",
+        "unplanned_analyses",
+        "cited_results",
+        "uncited_results",
+        "null_results",
+        "planned_executed_divergence"
+      ],
+      "title": "LedgerSummary",
+      "type": "object"
+    },
+    "MultipleTestingAdjustment": {
+      "additionalProperties": false,
+      "properties": {
+        "adjusted_p_value": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adjusted P Value"
+        },
+        "hypothesis_id": {
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "supported",
+            "contradicted",
+            "null",
+            "not_tested"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "raw_p_value": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw P Value"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "outcome"
+      ],
+      "title": "MultipleTestingAdjustment",
+      "type": "object"
+    },
+    "MultipleTestingPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "alpha": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Alpha",
+          "type": "number"
+        },
+        "correction_count_rule": {
+          "const": "max_planned_tests_executed_hypotheses",
+          "title": "Correction Count Rule",
+          "type": "string"
+        },
+        "family_definition": {
+          "maxLength": 1000,
+          "minLength": 10,
+          "title": "Family Definition",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "holm",
+            "bonferroni",
+            "benjamini_hochberg",
+            "none"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "none_justification": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "None Justification"
+        },
+        "planned_tests": {
+          "maximum": 25,
+          "minimum": 1,
+          "title": "Planned Tests",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "method",
+        "alpha",
+        "family_definition",
+        "planned_tests",
+        "correction_count_rule"
+      ],
+      "title": "MultipleTestingPlan",
+      "type": "object"
+    },
+    "MultipleTestingResult": {
+      "additionalProperties": false,
+      "properties": {
+        "adjustments": {
+          "items": {
+            "$ref": "#/$defs/MultipleTestingAdjustment"
+          },
+          "title": "Adjustments",
+          "type": "array"
+        },
+        "alpha": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Alpha",
+          "type": "number"
+        },
+        "correction_count": {
+          "minimum": 1,
+          "title": "Correction Count",
+          "type": "integer"
+        },
+        "correction_count_rule": {
+          "const": "max_planned_tests_executed_hypotheses",
+          "title": "Correction Count Rule",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "holm",
+            "bonferroni",
+            "benjamini_hochberg",
+            "none"
+          ],
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "alpha",
+        "correction_count",
+        "correction_count_rule",
+        "adjustments"
+      ],
+      "title": "MultipleTestingResult",
+      "type": "object"
+    },
+    "PlannerBoundary": {
+      "additionalProperties": false,
+      "properties": {
+        "human_review_required": {
+          "const": true,
+          "title": "Human Review Required",
+          "type": "boolean"
+        },
+        "input_text_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Text Digest",
+          "type": "string"
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Id"
+        },
+        "prompt_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prompt Version"
+        },
+        "proposal_source": {
+          "enum": [
+            "human",
+            "model"
+          ],
+          "title": "Proposal Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_source",
+        "input_text_digest",
+        "model_id",
+        "prompt_version",
+        "human_review_required"
+      ],
+      "title": "PlannerBoundary",
+      "type": "object"
+    },
+    "PublicationDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed": {
+          "title": "Allowed",
+          "type": "boolean"
+        },
+        "classification": {
+          "enum": [
+            "confirmatory",
+            "exploratory",
+            "not_executed"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "final_report_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Final Report Digest"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "classification",
+        "allowed",
+        "reason_codes",
+        "final_report_digest"
+      ],
+      "title": "PublicationDecision",
+      "type": "object"
+    },
+    "QuerySpec": {
+      "additionalProperties": false,
+      "description": "The only query shape accepted by the analytical engine.",
+      "properties": {
+        "analysis": {
+          "default": "lookup",
+          "enum": [
+            "lookup",
+            "rank"
+          ],
+          "title": "Analysis",
+          "type": "string"
+        },
+        "county_fips": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "County Fips"
+        },
+        "descending": {
+          "default": false,
+          "title": "Descending",
+          "type": "boolean"
+        },
+        "geo_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^\\d{11}$",
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geo Ids"
+        },
+        "geo_level": {
+          "const": "tract",
+          "default": "tract",
+          "title": "Geo Level",
+          "type": "string"
+        },
+        "limit": {
+          "default": 25,
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "order_by": {
+          "default": "geo_id",
+          "enum": [
+            "geo_id",
+            "value",
+            "cell_count"
+          ],
+          "title": "Order By",
+          "type": "string"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "parent_percentile": {
+          "default": 25,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Parent Percentile",
+          "type": "integer"
+        },
+        "purpose": {
+          "default": "descriptive",
+          "enum": [
+            "descriptive",
+            "causal"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "race": {
+          "default": "pooled",
+          "enum": [
+            "pooled",
+            "black",
+            "hisp",
+            "white",
+            "asian",
+            "natam"
+          ],
+          "title": "Race",
+          "type": "string"
+        },
+        "sex": {
+          "default": "pooled",
+          "enum": [
+            "pooled",
+            "female",
+            "male"
+          ],
+          "title": "Sex",
+          "type": "string"
+        },
+        "state_fips": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State Fips"
+        }
+      },
+      "required": [
+        "outcome"
+      ],
+      "title": "QuerySpec",
+      "type": "object"
+    },
+    "ReceiptProof": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519",
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "key_id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+          "title": "Key Id",
+          "type": "string"
+        },
+        "semantics": {
+          "const": "The Ed25519 proof establishes that this receipt was issued by the holder of the deployment key and was not modified afterward. It does not independently prove that the recorded analysis occurred as described.",
+          "title": "Semantics",
+          "type": "string"
+        },
+        "signature_base64": {
+          "pattern": "^[A-Za-z0-9+/]{86}==$",
+          "title": "Signature Base64",
+          "type": "string"
+        },
+        "signed_payload": {
+          "const": "plan_digest || ledger_root",
+          "title": "Signed Payload",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "key_id",
+        "signed_payload",
+        "signature_base64",
+        "semantics"
+      ],
+      "title": "ReceiptProof",
+      "type": "object"
+    },
+    "ReportingPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "block_publication_on_failed_verification": {
+          "const": true,
+          "title": "Block Publication On Failed Verification",
+          "type": "boolean"
+        },
+        "include_all_tool_attempts_in_receipt": {
+          "const": true,
+          "title": "Include All Tool Attempts In Receipt",
+          "type": "boolean"
+        },
+        "publish_null_results": {
+          "const": true,
+          "title": "Publish Null Results",
+          "type": "boolean"
+        },
+        "raw_claim_auditor_verdict_is_primary": {
+          "const": true,
+          "title": "Raw Claim Auditor Verdict Is Primary",
+          "type": "boolean"
+        },
+        "report_cited_and_uncited_result_counts": {
+          "const": true,
+          "title": "Report Cited And Uncited Result Counts",
+          "type": "boolean"
+        },
+        "spatial_posterior_is_secondary": {
+          "const": true,
+          "title": "Spatial Posterior Is Secondary",
+          "type": "boolean"
+        },
+        "test_count_divergence_reclassifies_as_exploratory": {
+          "const": true,
+          "title": "Test Count Divergence Reclassifies As Exploratory",
+          "type": "boolean"
+        },
+        "unplanned_action_reclassifies_as_exploratory": {
+          "const": true,
+          "title": "Unplanned Action Reclassifies As Exploratory",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "publish_null_results",
+        "include_all_tool_attempts_in_receipt",
+        "report_cited_and_uncited_result_counts",
+        "block_publication_on_failed_verification",
+        "unplanned_action_reclassifies_as_exploratory",
+        "test_count_divergence_reclassifies_as_exploratory",
+        "raw_claim_auditor_verdict_is_primary",
+        "spatial_posterior_is_secondary"
+      ],
+      "title": "ReportingPolicy",
+      "type": "object"
+    },
+    "ResearchPlanSpec": {
+      "additionalProperties": false,
+      "description": "The immutable, human-reviewed research plan proposed before execution.",
+      "properties": {
+        "contract_version": {
+          "const": "verified-research-agent-contract-v1",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "created_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Created At",
+          "type": "string"
+        },
+        "dataset_snapshot": {
+          "$ref": "#/$defs/DatasetSnapshot"
+        },
+        "hypotheses": {
+          "items": {
+            "$ref": "#/$defs/HypothesisSpec"
+          },
+          "maxItems": 25,
+          "minItems": 1,
+          "title": "Hypotheses",
+          "type": "array"
+        },
+        "mode": {
+          "enum": [
+            "confirmatory",
+            "exploratory"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "multiple_testing": {
+          "$ref": "#/$defs/MultipleTestingPlan"
+        },
+        "plan_id": {
+          "pattern": "^plan-[a-z0-9][a-z0-9-]{7,63}$",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "planned_actions": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "audit_claim": "#/$defs/ClaimAuditAction",
+                "inspect_spatial_uncertainty": "#/$defs/SpatialContextAction",
+                "run_governed_query": "#/$defs/GovernedQueryAction"
+              },
+              "propertyName": "tool"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/GovernedQueryAction"
+              },
+              {
+                "$ref": "#/$defs/ClaimAuditAction"
+              },
+              {
+                "$ref": "#/$defs/SpatialContextAction"
+              }
+            ]
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Planned Actions",
+          "type": "array"
+        },
+        "planner": {
+          "$ref": "#/$defs/PlannerBoundary"
+        },
+        "reporting_policy": {
+          "$ref": "#/$defs/ReportingPolicy"
+        },
+        "research_question": {
+          "maxLength": 2000,
+          "minLength": 10,
+          "title": "Research Question",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "contract_version",
+        "plan_id",
+        "created_at",
+        "research_question",
+        "mode",
+        "planner",
+        "dataset_snapshot",
+        "hypotheses",
+        "planned_actions",
+        "multiple_testing",
+        "reporting_policy"
+      ],
+      "title": "ResearchPlanSpec",
+      "type": "object"
+    },
+    "SpatialContextAction": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "hypothesis_id": {
+          "title": "Hypothesis Id",
+          "type": "null"
+        },
+        "result_role": {
+          "const": "model_dependent_context",
+          "title": "Result Role",
+          "type": "string"
+        },
+        "spatial_spec": {
+          "$ref": "#/$defs/SpatialContextSpec"
+        },
+        "tool": {
+          "const": "inspect_spatial_uncertainty",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_id",
+        "tool",
+        "hypothesis_id",
+        "result_role",
+        "spatial_spec"
+      ],
+      "title": "SpatialContextAction",
+      "type": "object"
+    },
+    "SpatialContextSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "geo_ids": {
+          "items": {
+            "pattern": "^\\d{11}$",
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Geo Ids",
+          "type": "array"
+        },
+        "model_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Model Digest",
+          "type": "string"
+        },
+        "statistic": {
+          "enum": [
+            "rank_interval",
+            "top_decile_probability",
+            "pairwise_probability"
+          ],
+          "title": "Statistic",
+          "type": "string"
+        }
+      },
+      "required": [
+        "geo_ids",
+        "statistic",
+        "model_digest"
+      ],
+      "title": "SpatialContextSpec",
+      "type": "object"
+    },
+    "VerificationRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "all_attempts_recorded": {
+          "title": "All Attempts Recorded",
+          "type": "boolean"
+        },
+        "chain_valid": {
+          "title": "Chain Valid",
+          "type": "boolean"
+        },
+        "citation_counts_reconciled": {
+          "title": "Citation Counts Reconciled",
+          "type": "boolean"
+        },
+        "correction_recomputed": {
+          "title": "Correction Recomputed",
+          "type": "boolean"
+        },
+        "failure_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Failure Codes",
+          "type": "array"
+        },
+        "ledger_complete": {
+          "title": "Ledger Complete",
+          "type": "boolean"
+        },
+        "null_results_reported": {
+          "title": "Null Results Reported",
+          "type": "boolean"
+        },
+        "plan_digest_matches_approval": {
+          "title": "Plan Digest Matches Approval",
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "chain_valid",
+        "plan_digest_matches_approval",
+        "ledger_complete",
+        "correction_recomputed",
+        "all_attempts_recorded",
+        "null_results_reported",
+        "citation_counts_reconciled",
+        "failure_codes"
+      ],
+      "title": "VerificationRecord",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The finalized, signed, plan-anchored record of one research run.",
+  "properties": {
+    "approval": {
+      "$ref": "#/$defs/ApprovalRecord"
+    },
+    "contract_version": {
+      "const": "verified-research-agent-contract-v1",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/LedgerEvent"
+      },
+      "minItems": 1,
+      "title": "Events",
+      "type": "array"
+    },
+    "ledger_root": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Ledger Root",
+      "type": "string"
+    },
+    "multiple_testing": {
+      "$ref": "#/$defs/MultipleTestingResult"
+    },
+    "plan": {
+      "$ref": "#/$defs/ResearchPlanSpec"
+    },
+    "plan_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Plan Digest",
+      "type": "string"
+    },
+    "proof": {
+      "$ref": "#/$defs/ReceiptProof"
+    },
+    "publication": {
+      "$ref": "#/$defs/PublicationDecision"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/LedgerSummary"
+    },
+    "verification": {
+      "$ref": "#/$defs/VerificationRecord"
+    }
+  },
+  "required": [
+    "schema_version",
+    "contract_version",
+    "plan",
+    "plan_digest",
+    "approval",
+    "events",
+    "ledger_root",
+    "summary",
+    "multiple_testing",
+    "verification",
+    "publication",
+    "proof"
+  ],
+  "title": "ResearchReceipt",
+  "type": "object"
+}

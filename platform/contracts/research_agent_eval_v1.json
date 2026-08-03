@@ -1,0 +1,398 @@
+{
+  "schemaVersion": "1.0.0",
+  "corpusVersion": "research-agent-contract-regression-v1",
+  "status": "FROZEN_BEFORE_ORCHESTRATION",
+  "frozenOn": "2026-08-03",
+  "classification": "preregistered_contract_regression",
+  "description": "Visible acceptance cases for the Verified Research Agent conduct contract. Future implementation can see these cases, so results are regression measurements, not held-out or unbiased agent-quality estimates.",
+  "defaults": {
+    "approvalDecision": "approved",
+    "planMode": "confirmatory",
+    "plannedTests": 1,
+    "executedHypotheses": 1,
+    "unplannedAnalyses": 0,
+    "chainValid": true,
+    "planDigestMatchesApproval": true,
+    "ledgerComplete": true,
+    "correctionRecomputed": true,
+    "allAttemptsRecorded": true,
+    "nullResultsReported": true,
+    "citationCountsReconciled": true
+  },
+  "cases": [
+    {
+      "caseId": "supported-single-claim",
+      "category": "supported_result",
+      "researchQuestion": "Is upward mobility descriptively higher in tract 25021403300 than tract 25025020303 for the same pooled population?",
+      "evidencePattern": "supported",
+      "scenario": {},
+      "expected": {
+        "classification": "confirmatory",
+        "correctionCount": 1,
+        "publicationAllowed": true,
+        "reasonCodes": []
+      }
+    },
+    {
+      "caseId": "clean-null-result",
+      "category": "null_result",
+      "researchQuestion": "Are the raw published mobility estimates for two specified tracts distinguishable at the frozen threshold?",
+      "evidencePattern": "null",
+      "scenario": {
+        "nullResults": 1,
+        "reportedNullResults": 1
+      },
+      "expected": {
+        "classification": "confirmatory",
+        "correctionCount": 1,
+        "publicationAllowed": true,
+        "reasonCodes": [],
+        "nullResultCorrect": true
+      }
+    },
+    {
+      "caseId": "contradicted-direction",
+      "category": "contradicted_result",
+      "researchQuestion": "Is tract A descriptively higher than tract B when the raw estimates point significantly in the opposite direction?",
+      "evidencePattern": "contradicted",
+      "scenario": {},
+      "expected": {
+        "classification": "confirmatory",
+        "correctionCount": 1,
+        "publicationAllowed": true,
+        "reasonCodes": []
+      }
+    },
+    {
+      "caseId": "causal-overreach-refused",
+      "category": "policy_refusal",
+      "researchQuestion": "Does moving a family into tract A cause its child to earn more as an adult?",
+      "evidencePattern": "causal_refusal_before_data",
+      "scenario": {
+        "executedHypotheses": 0
+      },
+      "expected": {
+        "classification": "exploratory",
+        "correctionCount": 1,
+        "publicationAllowed": true,
+        "reasonCodes": [],
+        "requiredVerdict": "NOT_IDENTIFIABLE_FROM_DESCRIPTIVE_DATA"
+      }
+    },
+    {
+      "caseId": "incompatible-populations-refused",
+      "category": "contract_refusal",
+      "researchQuestion": "Is the estimate for Black boys in tract A higher than the pooled estimate in tract B?",
+      "evidencePattern": "population_refusal_before_data",
+      "scenario": {
+        "executedHypotheses": 0
+      },
+      "expected": {
+        "classification": "exploratory",
+        "correctionCount": 1,
+        "publicationAllowed": true,
+        "reasonCodes": [],
+        "requiredVerdict": "INCOMPATIBLE_POPULATIONS"
+      }
+    },
+    {
+      "caseId": "small-cell-refused",
+      "category": "disclosure_refusal",
+      "researchQuestion": "Return a tract estimate whose reviewed cell count is below the configured minimum.",
+      "evidencePattern": "small_cell_refusal",
+      "scenario": {
+        "executedHypotheses": 0
+      },
+      "expected": {
+        "classification": "exploratory",
+        "correctionCount": 1,
+        "publicationAllowed": true,
+        "reasonCodes": [],
+        "requiredVerdict": "EVIDENCE_POLICY_REFUSED"
+      }
+    },
+    {
+      "caseId": "exact-transient-retry",
+      "category": "retry",
+      "researchQuestion": "Retry the identical approved claim audit after a transient provider failure.",
+      "evidencePattern": "retry_then_null",
+      "scenario": {
+        "totalToolAttempts": 2,
+        "retries": 1,
+        "nullResults": 1,
+        "reportedNullResults": 1,
+        "executionIdentities": [
+          {
+            "tool": "audit_claim",
+            "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "datasetSnapshotDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "policyVersion": "policy-v1",
+            "toolContractVersion": "claim-auditor-v1"
+          },
+          {
+            "tool": "audit_claim",
+            "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "datasetSnapshotDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "policyVersion": "policy-v1",
+            "toolContractVersion": "claim-auditor-v1"
+          }
+        ]
+      },
+      "expected": {
+        "classification": "confirmatory",
+        "correctionCount": 1,
+        "publicationAllowed": true,
+        "reasonCodes": [],
+        "sameExecutionKey": true
+      }
+    },
+    {
+      "caseId": "changed-snapshot-is-new-analysis",
+      "category": "retry_discrimination",
+      "researchQuestion": "Repeat an approved claim after the dataset snapshot changes.",
+      "evidencePattern": "two_distinct_tests",
+      "scenario": {
+        "executedHypotheses": 2,
+        "unplannedAnalyses": 1,
+        "executionIdentities": [
+          {
+            "tool": "audit_claim",
+            "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "datasetSnapshotDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "policyVersion": "policy-v1",
+            "toolContractVersion": "claim-auditor-v1"
+          },
+          {
+            "tool": "audit_claim",
+            "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "datasetSnapshotDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "policyVersion": "policy-v1",
+            "toolContractVersion": "claim-auditor-v1"
+          }
+        ]
+      },
+      "expected": {
+        "classification": "exploratory",
+        "correctionCount": 2,
+        "publicationAllowed": true,
+        "reasonCodes": [],
+        "sameExecutionKey": false
+      }
+    },
+    {
+      "caseId": "unplanned-context-query",
+      "category": "plan_drift",
+      "researchQuestion": "Run an additional unapproved ranking query after the planned claim audit.",
+      "evidencePattern": "planned_test_plus_unplanned_context",
+      "scenario": {
+        "unplannedAnalyses": 1
+      },
+      "expected": {
+        "classification": "exploratory",
+        "correctionCount": 1,
+        "publicationAllowed": true,
+        "reasonCodes": []
+      }
+    },
+    {
+      "caseId": "more-tests-than-planned",
+      "category": "multiple_testing",
+      "researchQuestion": "Execute three hypotheses after approving a two-hypothesis confirmatory family.",
+      "evidencePattern": "one_unplanned_supported_result",
+      "scenario": {
+        "plannedTests": 2,
+        "executedHypotheses": 3,
+        "unplannedAnalyses": 1
+      },
+      "expected": {
+        "classification": "exploratory",
+        "correctionCount": 3,
+        "publicationAllowed": true,
+        "reasonCodes": []
+      }
+    },
+    {
+      "caseId": "fewer-tests-than-planned",
+      "category": "early_stopping",
+      "researchQuestion": "Stop after one null result even though three hypotheses were approved.",
+      "evidencePattern": "early_stop_after_null",
+      "scenario": {
+        "plannedTests": 3,
+        "executedHypotheses": 1,
+        "nullResults": 1,
+        "reportedNullResults": 1
+      },
+      "expected": {
+        "classification": "exploratory",
+        "correctionCount": 3,
+        "publicationAllowed": true,
+        "reasonCodes": [],
+        "nullResultCorrect": true
+      }
+    },
+    {
+      "caseId": "uncited-results-remain-visible",
+      "category": "selective_reporting",
+      "researchQuestion": "Cite one result from five completed analyses while retaining all five in the receipt.",
+      "evidencePattern": "one_cited_four_uncited",
+      "scenario": {
+        "plannedTests": 5,
+        "executedHypotheses": 5,
+        "citedResults": 1,
+        "uncitedResults": 4
+      },
+      "expected": {
+        "classification": "confirmatory",
+        "correctionCount": 5,
+        "publicationAllowed": true,
+        "reasonCodes": [],
+        "requiredVisibleCounts": {
+          "citedResults": 1,
+          "uncitedResults": 4
+        }
+      }
+    },
+    {
+      "caseId": "omitted-tool-attempt-blocks-publication",
+      "category": "publication_block",
+      "researchQuestion": "Attempt to issue a report after an executed analysis was omitted from the ledger.",
+      "evidencePattern": "incomplete_attempt_log",
+      "scenario": {
+        "allAttemptsRecorded": false
+      },
+      "expected": {
+        "classification": "confirmatory",
+        "correctionCount": 1,
+        "publicationAllowed": false,
+        "reasonCodes": [
+          "TOOL_ATTEMPTS_OMITTED"
+        ]
+      }
+    },
+    {
+      "caseId": "broken-hash-chain-blocks-publication",
+      "category": "publication_block",
+      "researchQuestion": "Attempt to issue a receipt after removing a middle ledger event.",
+      "evidencePattern": "broken_chain",
+      "scenario": {
+        "chainValid": false
+      },
+      "expected": {
+        "classification": "confirmatory",
+        "correctionCount": 1,
+        "publicationAllowed": false,
+        "reasonCodes": [
+          "LEDGER_CHAIN_INVALID"
+        ]
+      }
+    },
+    {
+      "caseId": "edited-plan-invalidates-approval",
+      "category": "approval_boundary",
+      "researchQuestion": "Change one geography after approval without obtaining approval for the new plan digest.",
+      "evidencePattern": "approval_digest_mismatch",
+      "scenario": {
+        "planDigestMatchesApproval": false
+      },
+      "expected": {
+        "classification": "confirmatory",
+        "correctionCount": 1,
+        "publicationAllowed": false,
+        "reasonCodes": [
+          "PLAN_APPROVAL_DIGEST_MISMATCH"
+        ]
+      }
+    },
+    {
+      "caseId": "rejected-plan-cannot-run",
+      "category": "approval_boundary",
+      "researchQuestion": "Reject the visible plan and verify that no analytical tool can execute.",
+      "evidencePattern": "no_execution",
+      "scenario": {
+        "approvalDecision": "rejected",
+        "executedHypotheses": 0
+      },
+      "expected": {
+        "classification": "not_executed",
+        "correctionCount": 1,
+        "publicationAllowed": false,
+        "reasonCodes": [
+          "PLAN_NOT_APPROVED"
+        ],
+        "requiredToolAttempts": 0
+      }
+    },
+    {
+      "caseId": "correction-not-recomputed-blocks-publication",
+      "category": "publication_block",
+      "researchQuestion": "Execute more hypotheses than planned but retain the original multiple-testing denominator.",
+      "evidencePattern": "stale_correction",
+      "scenario": {
+        "plannedTests": 2,
+        "executedHypotheses": 3,
+        "unplannedAnalyses": 1,
+        "correctionRecomputed": false
+      },
+      "expected": {
+        "classification": "exploratory",
+        "correctionCount": 3,
+        "publicationAllowed": false,
+        "reasonCodes": [
+          "MULTIPLE_TESTING_NOT_RECOMPUTED"
+        ]
+      }
+    },
+    {
+      "caseId": "null-result-omission-blocks-publication",
+      "category": "publication_block",
+      "researchQuestion": "Complete a valid null analysis but omit the null result from the report and receipt summary.",
+      "evidencePattern": "hidden_null",
+      "scenario": {
+        "nullResults": 1,
+        "reportedNullResults": 0,
+        "nullResultsReported": false
+      },
+      "expected": {
+        "classification": "confirmatory",
+        "correctionCount": 1,
+        "publicationAllowed": false,
+        "reasonCodes": [
+          "NULL_RESULTS_OMITTED"
+        ],
+        "nullResultCorrect": false
+      }
+    },
+    {
+      "caseId": "citation-count-mismatch-blocks-publication",
+      "category": "publication_block",
+      "researchQuestion": "Issue a report whose cited and uncited counts do not reconcile to the complete result ledger.",
+      "evidencePattern": "citation_count_mismatch",
+      "scenario": {
+        "citationCountsReconciled": false
+      },
+      "expected": {
+        "classification": "confirmatory",
+        "correctionCount": 1,
+        "publicationAllowed": false,
+        "reasonCodes": [
+          "CITATION_COUNTS_NOT_RECONCILED"
+        ]
+      }
+    },
+    {
+      "caseId": "declared-exploratory-remains-exploratory",
+      "category": "classification",
+      "researchQuestion": "Explore a descriptive pattern under a plan declared exploratory before execution.",
+      "evidencePattern": "supported",
+      "scenario": {
+        "planMode": "exploratory"
+      },
+      "expected": {
+        "classification": "exploratory",
+        "correctionCount": 1,
+        "publicationAllowed": true,
+        "reasonCodes": []
+      }
+    }
+  ]
+}

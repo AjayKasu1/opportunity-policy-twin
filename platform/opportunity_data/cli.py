@@ -12,6 +12,7 @@ from .evals import run_evals
 from .models import ClaimSpec, QuerySpec
 from .query import QueryEngine
 from .registry import estimate_specs, load_registry
+from .research_contract import ResearchPlanSpec, ResearchReceipt
 from .retrieval import HybridRetriever, documents_from_registry
 from .synthetic import generate_synthetic_microdata
 from .warehouse import build_warehouse
@@ -74,6 +75,8 @@ def parser() -> argparse.ArgumentParser:
     schema = commands.add_parser("schema")
     schema.add_argument("--output", type=_path, required=True)
     schema.add_argument("--claim-output", type=_path, required=True)
+    schema.add_argument("--research-plan-output", type=_path)
+    schema.add_argument("--research-receipt-output", type=_path)
 
     d1_export = commands.add_parser("d1-export")
     d1_export.add_argument("--database", type=_path, required=True)
@@ -156,6 +159,36 @@ def main(argv: list[str] | None = None) -> int:
             + "\n",
             encoding="utf-8",
         )
+        if arguments.research_plan_output:
+            result["researchPlanSpec"] = ResearchPlanSpec.model_json_schema()
+            arguments.research_plan_output.parent.mkdir(
+                parents=True,
+                exist_ok=True,
+            )
+            arguments.research_plan_output.write_text(
+                json.dumps(
+                    result["researchPlanSpec"],
+                    indent=2,
+                    sort_keys=True,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+        if arguments.research_receipt_output:
+            result["researchReceipt"] = ResearchReceipt.model_json_schema()
+            arguments.research_receipt_output.parent.mkdir(
+                parents=True,
+                exist_ok=True,
+            )
+            arguments.research_receipt_output.write_text(
+                json.dumps(
+                    result["researchReceipt"],
+                    indent=2,
+                    sort_keys=True,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
     elif arguments.command == "d1-export":
         result = export_d1_sql(arguments.database, arguments.output)
     else:
