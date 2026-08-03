@@ -87,6 +87,12 @@ statistical, disclosure, evaluation, and deployment boundaries.
   permitted interpretation. It also exposes rows read, D1 duration, database
   size, edge location, request ID, query digest, and source hash without
   presenting the receipt as a durable audit log.
+- A separate Verified Research Agent substrate now enforces exact-plan human
+  approval through a durable Cloudflare Workflow, stores every research event
+  in an append-only hash chain anchored to the plan digest, distinguishes
+  retries by full execution identity, reconciles planned and executed tests,
+  and blocks publication when verification fails. It does not yet add an LLM
+  planner or MCP server.
 - Hybrid variable discovery fuses BM25 with a local dense latent-semantic index;
   generated vectors are rebuildable Parquet rather than a hosted vector
   database.
@@ -204,10 +210,12 @@ make research-agent-contract-test
 ```
 
 This validates the immutable `ResearchPlanSpec`, plan-anchored receipt and
-ledger rules, schema hashes, and 20-case contract-regression corpus. It does not
-run an agent and is not an MCP server. The contract was frozen before any
-orchestration implementation or agent evaluation. See
-[`platform/research-agent/PREREGISTRATION.md`](platform/research-agent/PREREGISTRATION.md).
+ledger rules, schema hashes, and 20-case contract-regression corpus. The Worker
+suite additionally exercises the implemented Durable Object and Workflow
+approval substrate. There is still no LLM research planner or MCP server. The
+contract was frozen before implementation. See
+[`platform/research-agent/PREREGISTRATION.md`](platform/research-agent/PREREGISTRATION.md)
+and [`docs/RESEARCH_AGENT_EXECUTION.md`](docs/RESEARCH_AGENT_EXECUTION.md).
 
 The deployed gateway was verified on July 30, 2026. Cloudflare reported a
 208,756,736-byte database after the indexed import. A representative

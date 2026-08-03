@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "algorithm": "Ed25519",
+  "keyId": "ed25519_7226ddad8e1b7b30d9cd21e1f52f7850a96334c0eb1c4323ba8ce2bd",
+  "publicJwk": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "p3EhhTKZzfllKy1fjk9v7vhrRnDoqB-6K8EWP_LDkCk",
+    "key_ops": [
+      "verify"
+    ],
+    "ext": true
+  },
+  "signedPayload": "plan_digest || ledger_root",
+  "proofMeaning": "The proof establishes deployment-key origin and post-issuance tamper evidence. It does not independently attest that the recorded analysis occurred as described."
+}

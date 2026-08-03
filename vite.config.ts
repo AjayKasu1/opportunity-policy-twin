@@ -15,6 +15,11 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    build: {
+      // Agents SDK callback routing uses the exported constructor name. Keep
+      // those names stable in the production Rolldown bundle.
+      rolldownOptions: { output: { keepNames: true } },
+    },
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }
       : undefined,

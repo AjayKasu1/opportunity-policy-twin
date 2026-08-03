@@ -182,23 +182,39 @@ structured-controls-only mode. The deterministic Claim Auditor remains
 available. Prompt-cache misses can increase cost and latency but do not change
 the contract.
 
-## 7. The Verified Research Agent is preregistered, not implemented
+## 7. The Verified Research Agent substrate is not an autonomous researcher
 
-The repository now contains a frozen `ResearchPlanSpec`, execution-ledger
-contract, receipt schema, and 20-case contract-regression corpus. There is no
-multi-step research agent and no MCP server in the deployed product. The freeze
-defines what later implementation must obey; it is not evidence that an agent
-already follows those rules.
+The repository contains the frozen `ResearchPlanSpec`, execution-ledger
+contract, receipt schema, and 20-case contract-regression corpus. It now also
+implements durable exact-plan approval, transactional append-only events,
+execution-key retry classification, test-count reconciliation, publication
+blocking, and Ed25519 receipt proofs.
+
+That substrate does not yet plan research, choose hypotheses, call the governed
+query and claim tools as an autonomous sequence, draft a substantive report, or
+expose an MCP server. The current implementation proves the execution rules can
+be enforced. It is not evidence that a future planner asks good questions or
+interprets results correctly.
 
 The regression corpus is visible to future implementation. A pass rate on it
 will measure contract conformance, not held-out or unbiased agent quality. A
 separate planner holdout may be authored only after the planner prompt and
 orchestration policy are frozen.
 
-The planned Ed25519 receipt proof establishes deployment-key origin and
+The implemented Ed25519 receipt proof establishes deployment-key origin and
 post-issuance tamper evidence. It cannot prove that the Worker executed the
 recorded analysis honestly. Independent attestation would require a third party
 observing execution.
+
+That tamper-evidence claim requires the complete verification procedure: first
+recompute the receipt-content commitment and event chain, then verify the
+signed plan digest and ledger root. Checking the signature alone does not
+authenticate fields outside those two digests.
+
+The receipt's `all_attempts_recorded` field covers attempts submitted through
+this governed Agent boundary. It cannot detect analytical work performed outside
+the boundary. A future planner must receive tool access only through this Agent
+for the field to describe its complete run.
 
 ## 8. Disclosure controls are a public-data demonstration
 

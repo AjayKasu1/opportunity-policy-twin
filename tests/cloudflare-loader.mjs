@@ -5,6 +5,18 @@ const workerModule = `
       this.env = env;
     }
   }
+
+  export class RpcTarget {}
+
+  export class WorkflowEntrypoint {
+    constructor(ctx, env) {
+      this.ctx = ctx;
+      this.env = env;
+    }
+  }
+
+  export const exports = {};
+  export const tracing = undefined;
 `;
 
 export async function resolve(specifier, context, nextResolve) {

@@ -419,6 +419,12 @@ def ledger_event_hash(event: LedgerEvent | dict[str, Any]) -> str:
     return sha256_digest(payload)
 
 
+def research_receipt_content_digest(content: dict[str, Any]) -> str:
+    """Commit every receipt field except its final event, root, and proof."""
+
+    return sha256_digest(content)
+
+
 class ApprovalRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -705,6 +711,34 @@ class ResearchReceipt(BaseModel):
             raise ValueError("allowed publication requires a report digest")
         if not self.publication.allowed and self.publication.final_report_digest is not None:
             raise ValueError("blocked publication cannot issue a final report digest")
+        content_digest = research_receipt_content_digest(
+            {
+                "schema_version": self.schema_version,
+                "contract_version": self.contract_version,
+                "plan": self.plan.model_dump(mode="json"),
+                "plan_digest": self.plan_digest,
+                "approval": self.approval.model_dump(mode="json"),
+                "events_before_publication": [
+                    event.model_dump(mode="json") for event in self.events[:-1]
+                ],
+                "summary": self.summary.model_dump(mode="json"),
+                "multiple_testing": self.multiple_testing.model_dump(mode="json"),
+                "verification": self.verification.model_dump(mode="json"),
+                "publication": self.publication.model_dump(mode="json"),
+            }
+        )
+        publication_prefix = (
+            "PUBLICATION_ALLOWED"
+            if self.publication.allowed
+            else "PUBLICATION_BLOCKED"
+        )
+        expected_status = (
+            f"{publication_prefix}:RECEIPT_CONTENT_SHA256:{content_digest}"
+        )
+        if self.events[-1].status_code != expected_status:
+            raise ValueError(
+                "publication event does not commit to the complete receipt content"
+            )
         return self
 
 

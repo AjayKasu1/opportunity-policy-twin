@@ -220,6 +220,13 @@ export type ResearchReceipt = {
   };
 };
 
+export type ResearchReceiptContent = Omit<
+  ResearchReceipt,
+  "events" | "ledger_root" | "proof"
+> & {
+  events_before_publication: LedgerEvent[];
+};
+
 export class ResearchContractValidationError extends Error {
   readonly code = "RESEARCH_CONTRACT_INVALID";
   readonly issues: string[];
@@ -504,6 +511,30 @@ export async function ledgerEventHash(
   const payload = { ...event } as Record<string, unknown>;
   delete payload.event_hash;
   return sha256Text(canonicalJson(payload));
+}
+
+export async function researchReceiptContentDigest(
+  content: ResearchReceiptContent,
+): Promise<string> {
+  const floatPaths = new Set([
+    "plan.dataset_snapshot.minimum_cell_count",
+    "plan.multiple_testing.alpha",
+    "multiple_testing.alpha",
+  ]);
+  content.plan.hypotheses.forEach((_, index) => {
+    floatPaths.add(`plan.hypotheses[]${index}.alpha`);
+  });
+  content.multiple_testing.adjustments.forEach((adjustment, index) => {
+    if (adjustment.raw_p_value !== null) {
+      floatPaths.add(`multiple_testing.adjustments[]${index}.raw_p_value`);
+    }
+    if (adjustment.adjusted_p_value !== null) {
+      floatPaths.add(
+        `multiple_testing.adjustments[]${index}.adjusted_p_value`,
+      );
+    }
+  });
+  return sha256Text(canonicalJson(content, { floatPaths }));
 }
 
 export function correctionCount(
@@ -836,6 +867,28 @@ export async function validateResearchReceipt(
     candidate.publication.allowed
       ? "allowed publication requires a report digest"
       : "blocked publication cannot issue a final report digest",
+  );
+  const publicationEvent = candidate.events.at(-1)!;
+  const contentDigest = await researchReceiptContentDigest({
+    schema_version: candidate.schema_version,
+    contract_version: candidate.contract_version,
+    plan: candidate.plan,
+    plan_digest: candidate.plan_digest,
+    approval: candidate.approval,
+    events_before_publication: candidate.events.slice(0, -1),
+    summary: candidate.summary,
+    multiple_testing: candidate.multiple_testing,
+    verification: candidate.verification,
+    publication: candidate.publication,
+  });
+  const expectedStatus = `${
+    candidate.publication.allowed
+      ? "PUBLICATION_ALLOWED"
+      : "PUBLICATION_BLOCKED"
+  }:RECEIPT_CONTENT_SHA256:${contentDigest}`;
+  assertCondition(
+    publicationEvent.status_code === expectedStatus,
+    "publication event does not commit to the complete receipt content",
   );
   return candidate;
 }

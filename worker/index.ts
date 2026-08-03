@@ -5,6 +5,7 @@ import { handleDataGateway } from "./data-gateway";
 
 export { SessionBudget } from "./session-budget";
 export { CompilerBudget } from "./compiler-budget";
+export { ResearchAgent, ResearchExecutionWorkflow } from "./research-agent";
 
 type OptimizedImageFormat = "image/jpeg" | "image/webp" | "image/avif";
 
