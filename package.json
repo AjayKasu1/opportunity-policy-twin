@@ -20,6 +20,7 @@
     "check:compiler-schema": "node scripts/generate-claim-compiler-schema.mjs --check"
   },
   "dependencies": {
+    "ajv": "8.20.0",
     "next": "16.2.12",
     "react": "19.2.8",
     "react-dom": "19.2.8"
